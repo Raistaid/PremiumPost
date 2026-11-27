@@ -14,6 +14,8 @@ function save(key, value) {
 const customers = {
   regular: {name:'Анна', age:34, gender:'женский', count:4, price:650, plan:'Комфортик', habit:'отправления близким', partner:'упаковка'},
   rare: {name:'Павел', age:57, gender:'мужской', count:1, price:400, plan:'Обнимашки', habit:'подарки к праздникам', partner:'открытки'},
+  gifts: {name:'Вера', age:42, gender:'женский', count:4, price:700, plan:'Обнимашки', habit:'подарки семье и друзьям', partner:'открытки и подарочная упаковка'},
+  seller: {name:'Илья', age:31, gender:'мужской', count:9, price:380, plan:'Движуха', habit:'регулярные отправления заказов', partner:'упаковка для небольших заказов'},
   online: {name:'Саша', age:26, gender:'не указан', count:6, price:500, plan:'Грин Флаг', habit:'предварительное онлайн-оформление', partner:'многоразовая упаковка'}
 };
 const oldPlan = load('pp_profile', profiles[0]);
@@ -201,13 +203,22 @@ $('#waitlist').onclick=()=>{
   $('#register').onclick=()=>{if(!$('#feedback').checked){$('#registration').textContent='Для демо-предзаписи отметьте согласие.';return;}mark('interest');save('pp_interest',true);registered();};
 };
 calculate();
+function downloadFile(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], {type}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function businessView() {
   const total = company.spend ?? Math.round(company.used / .03);
+  const team = ['Алексей · владелец', 'Мария · отправитель', 'Ирина · отправитель', 'Олег · отправитель', 'Антон · отправитель'].slice(0,company.members);
   const admin = company.role !== 'member';
   display('Дело в конверте', `<p>299 ₽ за компанию в месяц. До пяти участников, скидка 3% на отправления. Общий лимит 480 ₽ за период.</p>
     <label>Режим демо<select id="role" class="field"><option value="admin">Владелец команды</option><option value="member" ${admin?'':'selected'}>Участник команды</option></select></label>
     <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 480 ₽')}${row('Выгода после платы',money(company.active?company.used-299:0))}${row('Счёт',company.invoice?'Д-001 · 299 ₽':'Ещё не выставлен')}</div>
-    <div class="modal-actions">${admin&&!company.active?'<button class="btn" data-biz="connect">Подключить в демо</button>':''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
+    <details><summary>Состав команды · ${company.members}</summary><ul>${team.map(person=>`<li>${person}</li>`).join('')}</ul></details><div class="modal-actions">${admin&&company.invoice?'<button class="outline" data-biz="document">Скачать демо-счёт</button>':''}${admin&&!company.active?'<button class="btn" data-biz="connect">Подключить в демо</button>':''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
   $('#role').onchange=()=>{company.role=$('#role').value;save('pp_v2_company',company);businessView();};
   content.querySelectorAll('[data-biz]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.biz;
@@ -218,20 +229,27 @@ function businessView() {
     }
     if(a==='operation') {company.spend=total+1000;company.used=Math.min(480,company.used+30);}
     if(a==='invoice') company.invoice=true;
+    if(a==='document') {
+      const invoice = ['ДЕМОНСТРАЦИОННЫЙ СЧЁТ Д-001', 'Получатель услуги: мастерская «Бумага»', 'Тариф: Дело в конверте', 'Период: один демо-месяц', 'Количество: 1', 'К оплате в демо: 299 ₽', 'Платёжные реквизиты отсутствуют.'].join('\n');
+      downloadFile('Счёт-Д-001.txt',invoice,'text/plain;charset=utf-8');
+      return;
+    }
     if(a==='export') {
       const csv=['Компания;Участники;Расходы;Скидка;Чистая выгода;Счёт',['Мастерская Бумага',company.members,total,company.used,company.used-299,company.invoice?'Д-001':'—'].join(';')].join('\n');
-      const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='Команда-отчёт.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
+      downloadFile('Команда-отчёт.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+      return;
     }
     save('pp_v2_company',company);businessView();
   });
 }
 function economicsView() {
   const inputs=[['users','Платящих клиентов',1000],['benefit','Затраты на льготы, ₽/чел.',75],['margin','Дополнительная маржа, ₽/чел.',20],['cost','Обслуживание, ₽/чел.',15],['churn','Отток в месяц, %',5],['cac','Привлечение клиента, ₽',150]];
-  display('Экономика подписки',`<p>Модель розничной подписки за 99 ₽. Измените параметры, чтобы проверить запас прочности.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p><h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a></div>`);
+  display('Экономика подписки',`<p>Модель розничной подписки за 99 ₽. Измените параметры, чтобы проверить запас прочности.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p><h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a><a class="outline" href="docs/demo.mp4">Демонстрация · видео</a><button class="outline" id="export-events">Скачать этапы воронки</button></div>`);
   function update() {
     const n=id=>Math.max(0,Number($('#eco-'+id).value)||0);
     const churn=Math.min(100,n('churn'))/100, unit=99+n('margin')-n('benefit')-n('cost');
     $('#eco-result').innerHTML=row('MRR',money(n('users')*99))+row('Маржа на клиента',money(unit))+row('Маржа за месяц',money(unit*n('users')))+row('LTV после привлечения',churn?money(unit/churn-n('cac')):'Нет оценки')+row('LTV / CAC',churn&&n('cac')?(unit/churn/n('cac')).toFixed(2):'Нет оценки');
   }
+  $('#export-events').onclick = () => downloadFile('Этапы-воронки.json',JSON.stringify({version:1, scope:'single_demo_browser', stages:funnel},null,2),'application/json');
   content.querySelectorAll('input').forEach(el=>el.oninput=update);update();
 }
