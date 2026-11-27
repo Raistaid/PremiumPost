@@ -1,51 +1,237 @@
-const $ = s => document.querySelector(s);
-const modal = $('#modal'), content = $('#modalContent');
-const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-const RETAIL_PRICE = 99, RETAIL_CAP = 150, BUSINESS_PRICE = 299, BUSINESS_CAP = 480;
-let count = 4, status = load('pp_v2_status', 'inactive'), profile = load('pp_profile', 'Движуха'), history = load('pp_v2_history', []), company = load('pp_v2_company', {active:false, members:1, used:0, invoice:false});
-const money = x => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2}).format(x) + ' ₽';
-function calculate() {
-  const price = Math.max(0, Math.min(100000, Number($('#price').value) || 0));
-  const gross = Math.min(RETAIL_CAP, Math.round(count * price * 5) / 100), net = Math.round((gross - RETAIL_PRICE) * 100) / 100;
-  $('#countDisplay').textContent = count; $('#gross').textContent = money(gross); $('#net').textContent = (net > 0 ? '+' : '') + money(net);
-  $('#resultLabel').textContent = net < 0 ? 'Подписка пока не окупается' : net === 0 ? 'Подписка окупается в ноль' : 'Ваша дополнительная выгода';
-  $('#resultText').textContent = net < 0 ? 'Похоже, сейчас бесплатный вариант для вас выгоднее. Мы не советуем подключать подписку.' : net === 0 ? 'Экономия равна стоимости подписки. Решайте без спешки.' : 'При таких расходах подписка может окупиться в этом месяце.';
-  $('.calc-result').classList.toggle('result-bad', net < 0); $('#joinCalc').textContent = net < 0 ? 'Остаться на бесплатном варианте' : 'Попробовать в демо';
-  $('#joinCalc').onclick = () => net < 0 ? show('free') : show('join');
+const $ = selector => document.querySelector(selector);
+const modal = $('#modal');
+const content = $('#modalContent');
+const profiles = ['Комфортик', 'Грин Флаг', 'Обнимашки', 'Движуха'];
+const vip = 'VIP · Приоритет';
+const money = value => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2}).format(value) + ' ₽';
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
-$('#minus').onclick = () => { count = Math.max(0, count-1); calculate(); }; $('#plus').onclick = () => { count = Math.min(1000, count+1); calculate(); }; $('#price').oninput = calculate;
-$('#close').onclick = () => modal.close(); modal.addEventListener('click', e => { if(e.target === modal) modal.close(); });
-function show(type) {
-  const views = {
-    free: `<h2>Бесплатный профиль</h2><p>При ваших текущих расходах бесплатный вариант выгоднее. Подписка никуда не денется — возвращайтесь, если ваши привычки изменятся.</p><div class="modal-actions"><button class="btn" data-close>Понятно, спасибо</button></div>`,
-    join: `<h2>Давайте познакомимся</h2><p>Профиль «${profile}» — <b>99 ₽ за месяц</b> в этом сценарии. Льгота 5% на допустимые расходы, максимум 150 ₽ за период.</p><div class="modal-box">Это имитация: деньги не списываются, данные карты не нужны. В концепции подписка продлевается ежемесячно; отменить или поставить на паузу можно в кабинете.</div><button class="btn" id="pay">Оплатить в демо</button>`,
-    account: accountView(),
-    recommend: `<h2>Подписка для вас</h2><p>Выберите демонстрационный профиль. Рекомендации учитывают частоту отправлений и используемые услуги. Настоящий личный кабинет Почты не подключён.</p><label for="demo-profile">Демо-профиль</label><select class="field" id="demo-profile"><option value="regular">Регулярные отправления · 4 в месяц</option><option value="rare">Редкие отправления · 1 в месяц</option><option value="online">Онлайн-оформление · 6 в месяц</option></select><p class="muted">Возраст и пол могут присутствовать в синтетическом профиле, но не используются для выбора цены и не передаются партнёрам.</p><label><input type="checkbox" id="recommend-consent"> Разрешить подбор на основе демо-истории</label><div class="modal-actions"><button class="btn" id="recommend-button">Показать рекомендацию</button></div><div id="recommend-result" aria-live="polite"></div>`,
-    vip: `<h2>VIP обслуживание</h2><p>Отдельная подписка — <b>299 ₽ в месяц</b> в демонстрационном сценарии.</p><p>Предполагается приоритетное обслуживание в тех отделениях и для тех операций, где оно будет доступно и согласовано с Почтой. Условия и стоимость пока не утверждены.</p><p>Сценарий не предусматривает изменение штата. До пилота необходимо проверить влияние на ожидание остальных клиентов и сравнить предложение с уже существующими возможностями приоритета.</p><p>Рассчитать личную выгоду от экономии времени пока нельзя: данных о времени ожидания и доступности недостаточно.</p><a class="btn" href="#calc" data-close>Сравнить с обычной подпиской</a>`,
-    quiz: `<h2>Подберём профиль</h2><p>Выберите, какими услугами пользуетесь чаще. Опрос можно пропустить.</p><div class="modal-box"><p>Что вы делаете чаще?</p><div class="modal-actions"><button class="outline" data-vibe="Движуха">Отправляю посылки</button><button class="outline" data-vibe="Комфортик">Получаю заказы</button><button class="outline" data-vibe="Обнимашки">Радую близких</button></div></div><div id="vibeResult"></div><a class="textbtn" href="#calc" data-close>Пропустить и посчитать</a>`,
-    business: businessView(),
-    game: `<h2>Сто добрых движений</h2><p>Нажимайте на конверт или проводите по нему пальцем. Игра только для настроения: без ставок и реальных призов.</p><div class="game-score" id="score">0 / 100</div><button class="game-button" id="gameButton">✉ &nbsp; Отправить тепло</button><p class="muted center" id="gameMessage">Каждое движение — маленькое доброе дело.</p>`,
-    economics: `<h2>Экономика подписки</h2><p class="muted">Демонстрационная модель на месяц: все значения условные. Измените входы и посмотрите результат.</p><div class="economics-fields"><label>Подписчики<input class="field" id="eco-users" type="number" min="0" value="1000"></label><label>Стоимость льгот, ₽ / клиент<input class="field" id="eco-benefit" type="number" min="0" value="75"></label><label>Дополнительная маржа, ₽ / клиент<input class="field" id="eco-margin" type="number" min="0" value="20"></label><label>Переменные расходы, ₽ / клиент<input class="field" id="eco-cost" type="number" min="0" value="15"></label><label>Отток, % в месяц<input class="field" id="eco-churn" type="number" min="0" max="100" value="5"></label><label>CAC, ₽ / клиент<input class="field" id="eco-cac" type="number" min="0" value="150"></label></div><div class="modal-box" id="eco-result" aria-live="polite"></div><p class="muted">MRR — выручка от подписок; маржа не включает постоянные затраты и CAC. Упрощённый LTV = маржа / месячный отток − CAC, без дисконтирования; при нулевом оттоке не рассчитывается. Прогноз не подтверждён пилотом.</p>`
-  };
-  content.innerHTML = `<div class="modal-content">${views[type] || ''}</div>`;
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Демо работает в памяти текущей вкладки. */ }
+}
+const customers = {
+  regular: {name:'Анна', age:34, gender:'женский', count:4, price:650, plan:'Комфортик', habit:'отправления близким', partner:'упаковка'},
+  rare: {name:'Павел', age:57, gender:'мужской', count:1, price:400, plan:'Обнимашки', habit:'подарки к праздникам', partner:'открытки'},
+  online: {name:'Саша', age:26, gender:'не указан', count:6, price:500, plan:'Грин Флаг', habit:'предварительное онлайн-оформление', partner:'многоразовая упаковка'}
+};
+const oldPlan = load('pp_profile', profiles[0]);
+let state = load('pp_account_v3', {
+  status:load('pp_v2_status','inactive'), plan:profiles.includes(oldPlan) ? oldPlan : profiles[0],
+  month:1, used:0, booked:'', customer:'regular', history:load('pp_v2_history',[])
+});
+if (!customers[state.customer]) state.customer = 'regular';
+if (!Array.isArray(state.history)) state.history = [];
+if (!Number.isFinite(state.used)) state.used = 0;
+let company = load('pp_v2_company', {active:false, members:1, used:0, invoice:false});
+let count = 4;
+let selected = profiles[0];
+const funnel = load('pp_funnel', {});
+function mark(stage) { funnel[stage]=true; save('pp_funnel',funnel); }
+mark('visit');
+const fee = plan => plan === vip ? 299 : 99;
+const grossFor = (volume, price) => Math.min(150, Math.round(volume * price * 5) / 100);
+function record(event) {
+  state.history.unshift('Месяц ' + state.month + ' · ' + event);
+  save('pp_account_v3',state);
+}
+function row(label, value) { return `<div class="row"><span>${label}</span><b>${value}</b></div>`; }
+function button(label, action, style='btn') { return `<button class="${style}" data-action="${action}">${label}</button>`; }
+function display(title, body) {
+  content.innerHTML = `<div class="modal-content"><h2 id="dialog-title" tabindex="-1">${title}</h2>${body}</div>`;
   if (!modal.open) modal.showModal();
-  content.querySelectorAll('[data-close]').forEach(x => x.onclick = () => modal.close());
-  if(type === 'join') $('#pay').onclick = () => { status='active'; save('pp_v2_status',status); history.unshift('Подписка подключена · демо-оплата'); save('pp_v2_history',history); show('account'); };
-  if(type === 'account') bindAccount();
-  if(type === 'quiz') content.querySelectorAll('[data-vibe]').forEach(b => b.onclick = () => { $('#vibeResult').innerHTML = `<div class="modal-box"><b>Рекомендуемый профиль — «${b.dataset.vibe}»</b><p>Подберём сценарий по вашим привычкам. Проверьте, окупается ли подписка, прежде чем подключаться.</p><a class="textbtn" href="#calc" data-close>Посчитать выгоду</a></div>`; $('#vibeResult [data-close]').onclick=()=>modal.close(); });
-  if(type === 'business') bindBusiness();
-  if(type === 'recommend') bindRecommendation();
-  if(type === 'economics') bindEconomics();
-  if(type === 'game') { let score=0; const b=$('#gameButton'); const play=()=>{score=Math.min(100,score+1); $('#score').textContent=`${score} / 100`; if(score===100) $('#gameMessage').textContent='Готово! Готово! Спасибо за участие.';}; b.onclick=play; let start=null; b.addEventListener('touchstart',e=>{start=e.touches[0].clientX},{passive:true}); b.addEventListener('touchend',e=>{if(start!==null && Math.abs(e.changedTouches[0].clientX-start)>25){play(); e.preventDefault();} start=null;}); }
+  modal.scrollTop = 0;
+  $('#dialog-title').focus({preventScroll:true});
 }
-function accountView(){const names={inactive:'Не подключена',active:'Активна',pause_scheduled:'Пауза в конце периода',cancel_scheduled:'Отмена в конце периода'}; return `<h2>Моя подписка</h2><div class="modal-box"><div class="row"><span>Статус</span><b>${names[status]}</b></div><div class="row"><span>Тариф</span><b>99 ₽ / месяц</b></div><div class="row"><span>Условия</span><b>5%, до 150 ₽ / период</b></div></div>${status==='inactive'?'<button class="btn" data-action="join">Подключить в демо</button>':`<div class="modal-actions"><button class="btn" data-action="benefit">Активировать демо-бонус</button><button class="outline" data-action="pause">Запланировать паузу</button><button class="outline danger" data-action="cancel">Отменить подписку</button></div>`}<div class="modal-actions"><button class="outline" data-action="recommend">Рекомендации для вас</button></div><h3>История</h3><div class="muted">${history.length ? history.map(x=>`<div class="row">${x}</div>`).join('') : 'Здесь появятся ваши демо-действия.'}</div><p class="small">Состояние хранится только в этом браузере. Даты и реальные платежи не моделируются.</p>`;}
-function bindAccount(){content.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{let a=b.dataset.action;if(a==='join')return show('join'); if(a==='recommend')return show('recommend'); if(a==='pause'){status='pause_scheduled'; history.unshift('Пауза запланирована на конец периода');} if(a==='cancel'){status='cancel_scheduled'; history.unshift('Отмена запланирована на конец периода');} if(a==='benefit')history.unshift('Активирован демонстрационный бонус'); save('pp_v2_status',status);save('pp_v2_history',history);show('account');});}
-function bindRecommendation(){const profiles={regular:{count:4,price:650,theme:'Комфортик',reason:'четыре регулярных отправления в месяц',partner:'упаковка'},rare:{count:1,price:400,theme:'Комфортик',reason:'одно отправление в месяц',partner:'упаковка'},online:{count:6,price:500,theme:'Грин Флаг',reason:'частое онлайн-оформление и планирование визитов',partner:'цифровые сервисы'}};$('#recommend-button').onclick=()=>{const out=$('#recommend-result');if(!$('#recommend-consent').checked){out.innerHTML='<p class="muted">Для подбора отметьте согласие на использование демо-истории. Можно продолжить без рекомендаций.</p>';return;}const p=profiles[$('#demo-profile').value],gross=Math.min(RETAIL_CAP,Math.round(p.count*p.price*5)/100),net=Math.round((gross-RETAIL_PRICE)*100)/100;const outcome=net<=0?'Бесплатный вариант':`Профиль «${p.theme}»`;out.innerHTML=`<div class="modal-box"><b>${outcome}</b><p>Причина: ${p.reason}. Прогноз: ${money(gross)} скидки − ${money(RETAIL_PRICE)} за подписку = <b>${money(net)}</b> в месяц.</p><p>${net<=0?'Подписка не окупается в этом сценарии, поэтому рекомендуем остаться на бесплатных сервисах.':'Оценка основана на демо-расходах и не гарантирует выгоду.'}</p><p class="muted">Интересующая категория партнёров: ${p.partner}. Это гипотеза; договоров, реальных купонов и передачи данных нет.</p></div>`;};}
-function bindEconomics(){const ids=['users','benefit','margin','cost','churn','cac'];function update(){const value=id=>Math.max(0,Number($('#eco-'+id).value)||0),n=value('users'),churn=Math.min(100,value('churn'))/100,cac=value('cac'),unit=RETAIL_PRICE+value('margin')-value('benefit')-value('cost'),ltv=churn>0?unit/churn-cac:null;$('#eco-result').innerHTML=`<div class="row"><span>MRR</span><b>${money(n*RETAIL_PRICE)}</b></div><div class="row"><span>Маржа на клиента до CAC и постоянных затрат</span><b>${money(unit)}</b></div><div class="row"><span>Маржа на всех клиентов</span><b>${money(n*unit)}</b></div><div class="row"><span>Упрощённый LTV после CAC</span><b>${ltv===null?'Недостаточно данных':money(ltv)}</b></div><div class="row"><span>LTV / CAC до вычета CAC</span><b>${churn>0&&cac>0?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(unit/churn/cac):'Недостаточно данных'}</b></div>`;}ids.forEach(id=>$('#eco-'+id).oninput=update);update();}
-function businessView(){return `<h2>Дело в конверте</h2><p>Для продавцов и небольших команд: 299 ₽ в месяц за компанию, до 5 участников, 3% на подходящие расходы, максимум 480 ₽ в период. Всё — демонстрационная гипотеза.</p><div class="modal-box"><div class="row"><span>Компания</span><b>ООО «Демо Селлер»</b></div><div class="row"><span>Статус</span><b>${company.active?'Подключена (демо)':'Не подключена'}</b></div><div class="row"><span>Участники</span><b>${company.members} / 5</b></div><div class="row"><span>Использовано</span><b>${money(company.used)} / 480 ₽</b></div><div class="row"><span>Демо-счёт</span><b>${company.invoice?'Выставлен':'Не выставлен'}</b></div></div><div class="modal-actions"><button class="btn" data-biz="connect">${company.active?'Подключено':'Подключить в демо'}</button><button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="operation">Демо-операция на 1 000 ₽</button><button class="outline" data-biz="invoice">Выставить демо-счёт</button><button class="outline" data-biz="export">Скачать CSV</button></div><p class="small" id="bizMessage">Локальная имитация: роли, серверная защита и многопользовательский доступ не реализованы.</p>`;}
-function bindBusiness(){content.querySelectorAll('[data-biz]').forEach(b=>b.onclick=()=>{const a=b.dataset.biz;if(a==='connect')company.active=true;else if(!company.active){$('#bizMessage').textContent='Сначала подключите демо-компанию.';return;}else if(a==='member'){if(company.members>=5){$('#bizMessage').textContent='В демо-тарифе не более пяти участников.';return;}company.members++;}else if(a==='operation')company.used=Math.min(BUSINESS_CAP,company.used+30);else if(a==='invoice')company.invoice=true;else if(a==='export'){const csv='Компания;Участники;Использовано;Лимит;Подписка\nООО Демо Селлер;'+company.members+';'+company.used+';'+BUSINESS_CAP+';'+BUSINESS_PRICE;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='demo-report.csv';link.click();URL.revokeObjectURL(link.href);return;}save('pp_v2_company',company);show('business');});}
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open));
-document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{profile=b.dataset.profile;save('pp_profile',profile);show('join');});
-$('#waitlist').onclick=()=>{content.innerHTML='<div class="modal-content"><h2>Демо-предзапись</h2><p>Это проверка сценария без настоящих контактов. Мы не сможем связаться с вами по результатам демонстрации.</p><label><input type="checkbox" id="consent"> Согласен на демонстрационную обратную связь</label><div class="modal-actions"><button class="btn" id="waitConfirm">Завершить демо-предзапись</button></div><p class="muted" id="waitResult"></p></div>';modal.showModal();$('#waitConfirm').onclick=()=>{$('#waitResult').textContent='Готово! Демо-предзапись показана; реальные данные не собирались.';};};
+function calculate() {
+  const input = $('#price');
+  const valid = input.value !== '' && input.validity.valid;
+  $('#minus').disabled = count === 0;
+  $('#plus').disabled = count === 1000;
+  $('#countDisplay').textContent = count;
+  $('#joinCalc').disabled = !valid;
+  if (!valid) {
+    $('#payback').textContent = $('#gross').textContent = $('#net').textContent = '—';
+    $('#resultLabel').textContent = 'Уточните стоимость';
+    $('#resultText').textContent = 'Введите сумму от 0 до 100 000 ₽ с точностью до копейки.';
+    $('#joinCalc').textContent = 'Введите цену';
+    $('.calc-result').classList.remove('result-bad');
+    return;
+  }
+  const gross = grossFor(count, Number(input.value));
+  const net = Math.round((gross - 99) * 100) / 100;
+  const threshold = Math.ceil(1980 / Number(input.value));
+  $('#payback').textContent = !Number.isFinite(threshold) ? 'Недостижима при 0 ₽' : threshold <= count ? 'На операции № ' + threshold : 'Ещё операций: ' + (threshold-count);
+  $('#gross').textContent = money(gross);
+  $('#net').textContent = (net > 0 ? '+' : '') + money(net);
+  $('.calc-result').classList.toggle('result-bad', net < 0);
+  $('#resultLabel').textContent = net > 0 ? 'Ваша экономия за месяц' : net < 0 ? 'Подписка пока невыгодна' : 'Скидка покрывает подписку';
+  $('#resultText').textContent = net > 0 ? 'Столько у вас останется после оплаты подписки при таких отправлениях.' : net < 0 ? 'В этом месяце вам лучше без подписки. Оставьте эти деньги на что-нибудь приятное.' : 'С подпиской и без неё расходы одинаковые. Можно остаться на бесплатном профиле.';
+  $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфортик»' : 'Остаться на «Без спешки»';
+  $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
+}
+function selectPlan(name) {
+  selected = name;
+  mark('conditions');
+  if (state.status !== 'inactive') {
+    display('У вас уже есть подписка', `<p>Сейчас действует «${escapeHTML(state.plan)}». Управлять подпиской и завершением периода можно в кабинете.</p>${button('В мой кабинет','account')}`);
+    return;
+  }
+  const terms = name === vip ? 'Приоритетный талон на свободный интервал в пилотном отделении. Доступность проверяется до подключения. Персональная скидка 5% в этот тариф не входит.' : 'Скидка 5% на подходящие отправления и упаковку, максимум 150 ₽ за оплаченный месяц.';
+  display(escapeHTML(name), `<p>${terms}</p><div class="modal-box">${row('За один месяц',money(fee(name)))}${row('Продление','Каждый демо-месяц')}</div><p>Можно поставить на паузу или отменить до следующего периода. Карта и настоящие деньги для демо не нужны.</p>${button('Оплатить в демо · '+money(fee(name)),'pay')}`);
+}
+const statuses = {inactive:'Бесплатный профиль',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
+if (!statuses[state.status]) state.status = 'inactive';
+function account() {
+  const customer = customers[state.customer];
+  const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  let options;
+  if (active) {
+    const benefit = state.plan === vip ? button(state.booked ? 'Посмотреть талон' : 'Выбрать время визита','vip') : button('Применить скидку к отправлению','benefit');
+    options = benefit + (state.status === 'active' ? button('Пауза','pause','outline') + button('Отменить','cancel','outline') : button('Сохранить подписку','retain','outline')) + button('Следующий демо-месяц','next','outline');
+  } else {
+    options = state.status === 'paused' ? button('Возобновить в демо','resume') + button('Завершить подписку','end','outline') : button('Посмотреть подписки','plans');
+  }
+  const condition = state.plan === vip ? row('Приоритетный талон',state.booked || 'Свободен') : row('Скидка за период',money(state.used)+' из 150 ₽');
+  display('Мой кабинет', `<p>Демо-профиль · ${customer.name}</p><div class="modal-box">${row('Подписка',state.status==='inactive'?'Без спешки':escapeHTML(state.plan))}${row('Статус',statuses[state.status])}${active ? row('Период','Месяц '+state.month) + condition : ''}</div><div class="modal-actions">${options}</div><h3>Ваши привычки</h3><p>В демо-истории ${customer.count} отправл. в месяц по ${money(customer.price)}. ${customer.habit}.</p>${button('Для вас · подобрать профиль','recommend','outline')}<h3>История действий</h3>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}`);
+}
+function recommend() {
+  display('Для вас', `<p>Посмотрим на обычный месяц в вашем демо-кабинете. При редких отправлениях предложим бесплатный профиль.</p><label for="customer">История из кабинета</label><select class="field" id="customer">${Object.entries(customers).map(([key,c])=>`<option value="${key}" ${state.customer===key?'selected':''}>${c.name} · ${c.count} отправл. по ${money(c.price)}</option>`).join('')}</select><p class="small">В анкете есть возраст и пол. Для подбора используем расходы и привычки, цена одинакова для всех.</p><label><input type="checkbox" id="consent"> Учесть выбранную демо-историю</label><div class="modal-actions">${button('Посмотреть рекомендацию','suggest')}</div><div id="suggestion" aria-live="polite"></div>`);
+  $('#customer').onchange = () => { $('#suggestion').replaceChildren(); $('#consent').checked=false; };
+}
+function suggest() {
+  if (!$('#consent').checked) { $('#suggestion').textContent = 'Подтвердите использование демо-истории или воспользуйтесь калькулятором без неё.'; return; }
+  state.customer = $('#customer').value;
+  save('pp_account_v3',state);
+  const c = customers[state.customer], gain = grossFor(c.count,c.price), positive = gain > 99;
+  $('#suggestion').innerHTML = `<div class="modal-box"><b>${positive ? c.plan : 'Без спешки'}</b><p>${c.count} × ${money(c.price)} за месяц дают скидку ${money(gain)}. После оплаты подписки ${money(gain-99)}.</p><p>${positive ? 'Профиль соответствует вашей привычке — '+c.habit+'. Категория для партнёрского предложения — '+c.partner+'. Это пример подбора без передачи анкеты партнёрам.' : 'Вам выгоднее пользоваться бесплатными сервисами.'}</p>${positive ? `<button class="btn" data-profile="${c.plan}">Посмотреть условия</button>` : button('Открыть бесплатный профиль','free')}</div>`;
+}
+function vipView() {
+  const subscribed = state.plan === vip && ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  display(vip, `<p>299 ₽ за месяц. Приоритет в очереди действует для одного предварительно оформленного отправления за период, в резервном интервале. Пилот при прежнем штате.</p><label for="office">Проверить демо-отделение</label><select id="office" class="field"><option value="open">Сосновое · свободный интервал</option><option value="full">Заречное · полная загрузка</option></select><div id="slot" class="modal-box" aria-live="polite"></div><p class="small">Это пример доступности. Денежная выгода от времени в калькуляторе не учитывается.</p>`);
+  function availability() {
+    const out = $('#slot');
+    if (subscribed && state.booked) out.innerHTML = `<b>Талон П-07 · ${state.booked}</b><p>Период ${state.month}, демо-отделение Сосновое.</p>${button('В кабинет','account')}`;
+    else if ($('#office').value === 'full') out.textContent = 'Свободных интервалов нет. Обычная очередь работает как прежде. Выберите другое отделение.';
+    else out.innerHTML = `<b>Сосновое · 14:20–14:30</b><p>Есть место для одного визита.</p>${subscribed ? button('Получить демо-талон','book') : button('Подключить VIP в демо','join-vip')}`;
+  }
+  $('#office').onchange = availability; availability();
+}
+function postcard() {
+  display('Открытка для близких', `<label>Марка<select class="field" id="art"><option value="care">Ласточки</option><option value="comfort">Чай у окна</option><option value="green">Хвойная ветка</option><option value="move">Почтовый поезд</option></select></label><label>Пара строк <textarea id="message" maxlength="80" rows="2">Просто хочу сказать, что скучаю.</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><button class="btn" id="download">Сохранить открытку PNG</button><p class="small">Текст остаётся в этой вкладке.</p>`);
+  const canvas=$('#card'), ctx=canvas.getContext('2d');
+  let seq=0;
+  async function draw() {
+    const current=++seq, art=new Image(); art.src='assets/'+$('#art').value+'.webp'; await art.decode();
+    if(current!==seq) return;
+    ctx.fillStyle='#fff4dd'; ctx.fillRect(0,0,960,540);
+    ctx.fillStyle='#273da0'; ctx.font='bold 26px Golos, sans-serif';ctx.fillText('ПОЧТОВАЯ ОТКРЫТКА',48,70);
+    ctx.drawImage(art,730,38,170,170);ctx.strokeStyle='#ada38d';
+    [324,391,458].forEach(y=>{ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(904,y);ctx.stroke();});
+    ctx.fillStyle='#263568';ctx.font='italic 36px Georgia, serif';
+    const lines=['']; for (const char of Array.from($('#message').value)) {
+      const i=lines.length-1;
+      if(char==='\n' || ctx.measureText(lines[i]+char).width>840) lines.push(char==='\n'?'':char);
+      else lines[i]+=char;
+    }
+    lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,54,310+i*67));
+  }
+  $('#art').onchange=draw; $('#message').oninput=draw;
+  $('#download').onclick=async()=>{await draw(); const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='Почтовая открытка.png';link.click();};
+  draw();
+}
+function show(type) {
+  if(type==='account') return account();
+  if(type==='recommend') return recommend();
+  if(type==='vip') return vipView();
+  if(type==='postcard') return postcard();
+  if(type==='business') return businessView();
+  if(type==='economics') return economicsView();
+  if(type==='free') return display('Без спешки',`<p>0 ₽ в месяц. Отследите посылку, найдите отделение или подпишите открытку в клубе. Подключение и карта не нужны.</p><div class="modal-actions">${button('В почтовый клуб','postcard')}${button('К сервисам Почты','services','outline')}</div>`);
+  if(type==='game') {
+    display('Сто добрых движений', '<p>Нажмите на конверт или смахните его в сторону. Соберите 100 движений и подпишите открытку.</p><div class="game-score" id="score">0 / 100</div><button class="game-button" id="gameButton">✉ Отправить тепло</button><p id="finish" aria-live="polite"></p>');
+    let score=0, start=null;
+    function play(){score=Math.min(100,score+1); $('#score').textContent=score+' / 100'; if(score===100){$('#gameButton').disabled=true;$('#finish').innerHTML=button('Подписать открытку','postcard');}}
+    const b=$('#gameButton');b.style.touchAction='pan-y';b.onclick=e=>{if(e.detail===0)play();};
+    b.onpointerdown=e=>{start=e.clientX;b.setPointerCapture(e.pointerId);};b.onpointercancel=()=>{start=null;};
+    b.onpointerup=()=>{if(start!==null)play();start=null;};
+  }
+}
+function action(name) {
+  if(['account','free','vip','recommend','postcard'].includes(name)) return show(name);
+  if(['plans','services'].includes(name)){modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;}
+  if(name==='suggest') return suggest();
+  if(name==='join-vip') return selectPlan(vip);
+  if(name==='pay' && state.status==='inactive'){
+    mark('paid');state.plan=selected;state.status='active';state.used=0;state.booked='';record('Демо-оплата · '+selected+' · '+money(fee(selected)));
+  } else if(name==='benefit'){
+    const discount=Math.min(32.5,150-state.used);
+    if(discount<=0) return display('Лимит исчерпан',button('В кабинет','account'));
+    mark('benefit');state.used+=discount;record('Отправление на 650 ₽ · скидка '+money(discount));
+  } else if(name==='book'){state.booked='14:20–14:30';record('Приоритетный талон П-07 · Сосновое');return vipView();}
+  else if(name==='pause'){state.status='pause_scheduled';record('Пауза с конца периода');}
+  else if(name==='cancel'){state.status='cancel_scheduled';record('Отмена с конца периода');}
+  else if(name==='next'){
+    state.month++;state.used=0;state.booked='';
+    if(state.status==='cancel_scheduled') state.status='inactive';
+    if(state.status==='pause_scheduled') state.status='paused';
+    record(state.status==='active'?'Демо-продление · '+money(fee(state.plan)):'Наступил новый период · без списания');
+  } else if(name==='resume' || name==='retain'){state.status='active';record(name==='resume'?'Возобновлена · демо-оплата '+money(fee(state.plan)):'Подписка сохранена');}
+  else if(name==='end'){state.status='inactive';record('Подписка завершена');}
+  account();
+}
+document.addEventListener('click', event=>{
+  const b=event.target.closest('[data-open],[data-profile],[data-action]');
+  if (!b) return;
+  if(b.dataset.open) show(b.dataset.open);
+  if(b.dataset.profile) selectPlan(b.dataset.profile);
+  if(b.dataset.action) action(b.dataset.action);
+});
+$('#minus').onclick=()=>{count=Math.max(0,count-1);calculate();};
+$('#plus').onclick=()=>{count=Math.min(1000,count+1);calculate();};
+$('#service').onchange=()=>{$('#price').value=$('#service').value;calculate();};
+$('#price').oninput=()=>{mark('calculator');calculate();};
+$('#close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
+$('#waitlist').onclick=()=>{
+  display('Демо-предзапись','<p>Оставьте отметку об интересе на этом устройстве. Телефон и почту вводить не нужно.</p><label><input id="feedback" type="checkbox"> Согласен на обратную связь в рамках демо</label><div class="modal-actions"><button class="btn" id="register">Мне интересно</button></div><p id="registration" role="status"></p>');
+  const registered=()=>{$('#register').disabled=true;$('#registration').textContent='Ваш интерес отмечен в этом браузере. Спасибо!';};
+  if(load('pp_interest',false)) registered();
+  $('#register').onclick=()=>{if(!$('#feedback').checked){$('#registration').textContent='Для демо-предзаписи отметьте согласие.';return;}mark('interest');save('pp_interest',true);registered();};
+};
 calculate();
+function businessView() {
+  const total = company.spend ?? Math.round(company.used / .03);
+  const admin = company.role !== 'member';
+  display('Дело в конверте', `<p>299 ₽ за компанию в месяц. До пяти участников, скидка 3% на отправления. Общий лимит 480 ₽ за период.</p>
+    <label>Режим демо<select id="role" class="field"><option value="admin">Владелец команды</option><option value="member" ${admin?'':'selected'}>Участник команды</option></select></label>
+    <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 480 ₽')}${row('Выгода после платы',money(company.active?company.used-299:0))}${row('Счёт',company.invoice?'Д-001 · 299 ₽':'Ещё не выставлен')}</div>
+    <div class="modal-actions">${admin&&!company.active?'<button class="btn" data-biz="connect">Подключить в демо</button>':''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
+  $('#role').onchange=()=>{company.role=$('#role').value;save('pp_v2_company',company);businessView();};
+  content.querySelectorAll('[data-biz]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.biz;
+    if(a==='connect') company.active=true;
+    if(a==='member') {
+      if(company.members>=5){$('#biz-message').textContent='Все пять мест в команде заняты.';return;}
+      company.members++;
+    }
+    if(a==='operation') {company.spend=total+1000;company.used=Math.min(480,company.used+30);}
+    if(a==='invoice') company.invoice=true;
+    if(a==='export') {
+      const csv=['Компания;Участники;Расходы;Скидка;Чистая выгода;Счёт',['Мастерская Бумага',company.members,total,company.used,company.used-299,company.invoice?'Д-001':'—'].join(';')].join('\n');
+      const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='Команда-отчёт.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
+    }
+    save('pp_v2_company',company);businessView();
+  });
+}
+function economicsView() {
+  const inputs=[['users','Платящих клиентов',1000],['benefit','Затраты на льготы, ₽/чел.',75],['margin','Дополнительная маржа, ₽/чел.',20],['cost','Обслуживание, ₽/чел.',15],['churn','Отток в месяц, %',5],['cac','Привлечение клиента, ₽',150]];
+  display('Экономика подписки',`<p>Модель розничной подписки за 99 ₽. Измените параметры, чтобы проверить запас прочности.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p><h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a></div>`);
+  function update() {
+    const n=id=>Math.max(0,Number($('#eco-'+id).value)||0);
+    const churn=Math.min(100,n('churn'))/100, unit=99+n('margin')-n('benefit')-n('cost');
+    $('#eco-result').innerHTML=row('MRR',money(n('users')*99))+row('Маржа на клиента',money(unit))+row('Маржа за месяц',money(unit*n('users')))+row('LTV после привлечения',churn?money(unit/churn-n('cac')):'Нет оценки')+row('LTV / CAC',churn&&n('cac')?(unit/churn/n('cac')).toFixed(2):'Нет оценки');
+  }
+  content.querySelectorAll('input').forEach(el=>el.oninput=update);update();
+}
