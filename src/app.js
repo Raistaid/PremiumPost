@@ -188,9 +188,9 @@ document.addEventListener('click', event=>{
   if(b.dataset.profile) selectPlan(b.dataset.profile);
   if(b.dataset.action) action(b.dataset.action);
 });
-$('#minus').onclick=()=>{count=Math.max(0,count-1);calculate();};
-$('#plus').onclick=()=>{count=Math.min(1000,count+1);calculate();};
-$('#service').onchange=()=>{$('#price').value=$('#service').value;calculate();};
+$('#minus').onclick=()=>{count=Math.max(0,count-1);mark('calculator');calculate();};
+$('#plus').onclick=()=>{count=Math.min(1000,count+1);mark('calculator');calculate();};
+$('#service').onchange=()=>{$('#price').value=$('#service').value;mark('calculator');calculate();};
 $('#price').oninput=()=>{mark('calculator');calculate();};
 $('#close').onclick=()=>modal.close();
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
