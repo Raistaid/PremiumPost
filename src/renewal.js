@@ -92,6 +92,12 @@ function initLetterExample() {
   }
   function render() {
     const periods = annaPeriods(story.decision);
+    const orders = state.postConnected ? (state.postOrders || loadPostDemo().orders) : loadPostDemo().orders;
+    periods.slice(0, 2).forEach((period, index) => {
+      period.count = 0; period.spendKop = 0; period.creditKop = 0;
+      orders.filter(order => order.date.endsWith(index === 0 ? '.10.2026' : '.11.2026'))
+        .forEach(order => applyShipments(period, 1, order.priceKop));
+    });
     const page = Math.min(Math.max(0, Number(story.page) || 0), periods.length - 1);
     const finished = periods.length === 3;
     let controls = '';
@@ -109,7 +115,8 @@ function initLetterExample() {
     } else {
       controls = finished && page !== 2 ? '<button class="btn" data-month="2">Итог декабря →</button>' : '<button class="outline" data-choice="restart">Начать пример заново</button>';
     }
-    const firstName = 'Анна';
+    const nameParts = (state.personal?.name || 'Анна').trim().split(/\s+/);
+    const firstName = nameParts.length > 1 ? nameParts[1] : nameParts[0];
     root.innerHTML = `<div class="month-switch" role="group" aria-label="Месяц Анны">${periods.map((_,i)=>`<button data-month="${i}" aria-pressed="${i===page}">${labels[i]}</button>`).join('')}</div>
       ${monthLetter(periods[page], firstName, labels[page])}<div class="letter-actions">${controls}</div>`;
   }

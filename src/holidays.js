@@ -180,10 +180,12 @@ function holidaysView() {
   const group = (title, plans) => plans.length ? `<h3>${title} · ${plans.length}</h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div>` : '';
   display('Праздничные подписки', `<p class="plan-rate">99 ₽ за месяц</p><ul class="plan-benefits"><li>Подключение открывается за неделю до праздника</li><li>Подписка действует один месяц без продления</li><li>После праздника предложение возвращается в следующем году</li></ul>${holidayDemo ? '<p>Включён демо-режим даты.</p>' : ''}
     <label class="holiday-demo">Режим показа даты<select class="field" id="holiday-demo">${holidayDemoOptions(now)}</select></label>
+    <p class="small">Демо-режим даты показывает окно любого праздника; заказы в нём не влияют на реальные даты.</p>
     ${activeBlock}
     ${live.length ? group('Доступны сейчас', live) : '<h3>Доступны сейчас</h3><p>Праздничных подписок сейчас нет. Ближайшая откроется за неделю до праздника.</p>'}
     ${upcoming.length ? `<details class="holiday-archive"><summary>Скоро откроются · ${upcoming.length}</summary><div class="holiday-grid">${upcoming.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
-    ${archived.length ? `<details class="holiday-archive"><summary>Архив · ${archived.length}</summary><div class="holiday-grid">${archived.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}`);
+    ${archived.length ? `<details class="holiday-archive"><summary>Архив · ${archived.length}</summary><div class="holiday-grid">${archived.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
+    <p class="small">Все праздничные подписки — демонстрационные гипотезы; цены, бонусы и условия уточняются. Реальных платежей нет.</p>`);
   const select = $('#holiday-demo');
   if (select) select.onchange = () => {
     holidayDemo = select.value ? holidayParseDate(select.value) : null;
@@ -222,27 +224,13 @@ function holidayAccountBlock() {
   }).join('')}</div></details>` : '';
   return `<h3>Праздничные подписки</h3>${activeHtml}${passedHtml}`;
 }
-function holidayNearestView() {
-  const now = new Date();
-  const nearest = holidayPlans.map(plan => ({plan, state: holidayPhase(plan, now)})).sort((a, b) => a.state.days - b.state.days)[0];
-  if (!nearest) return holidaysView();
-  display('Праздничная подписка', holidayCard(nearest.plan, now) + `<div class="modal-actions">${button('Все праздники','holidays','outline')}</div>`);
-}
 function initHolidayBanner() {
   const now = new Date();
   const nearestAny = holidayPlans
     .map(plan => ({plan, state: holidayPhase(plan, now)}))
     .sort((a, b) => a.state.days - b.state.days)[0];
-  const card = document.getElementById('holiday-plan-card');
-  if (card && nearestAny) {
-    const p = nearestAny.plan, st = nearestAny.state;
-    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-    set('holiday-plan-name', p.subscription || p.title);
-    set('holiday-plan-icon', p.icon);
-    set('holiday-plan-date', holidayDateText(st.next, st.next.getFullYear() !== now.getFullYear()));
-    set('holiday-plan-tagline', p.tagline);
-    set('holiday-plan-desc', p.description);
-  }
+  const nameEl = document.getElementById('holiday-plan-name');
+  if (nameEl && nearestAny) nameEl.textContent = nearestAny.plan.subscription || nearestAny.plan.title;
   const host = document.getElementById('holiday-banner');
   if (!host) return;
   const nearest = holidayPlans

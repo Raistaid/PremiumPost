@@ -23,7 +23,6 @@ let state = load('pp_account_v3', {
   status:load('pp_v2_status','inactive'), plan:profiles.includes(oldPlan) ? oldPlan : profiles[0],
   month:1, used:0, booked:'', customer:'regular', history:load('pp_v2_history',[])
 });
-if (!state.syntheticOnlyV1) { delete state.personal; state.postConnected = false; delete state.postOrders; state.syntheticOnlyV1 = true; save('pp_account_v3',state); }
 if (state.postConnected && state.postDemoVersion !== 3) { state.postOrders = loadPostDemo().orders; state.postDemoVersion = 3; save('pp_account_v3', state); }
 if (!customers[state.customer]) state.customer = 'regular';
 if (!Array.isArray(state.history)) state.history = [];
@@ -37,13 +36,7 @@ const businessCreditKop = spend => Math.min(60000, Math.round(spend * 5 / 100));
 let count = 4;
 let selected = profiles[0];
 const funnel = load('pp_funnel', {});
-const eventLog = load('pp_events_v1', []);
-function mark(stage) {
-  funnel[stage]=true; save('pp_funnel',funnel);
-  eventLog.push({stage, timestamp:new Date().toISOString(), scope:'synthetic_local_demo'});
-  if (eventLog.length>500) eventLog.shift();
-  save('pp_events_v1',eventLog);
-}
+function mark(stage) { funnel[stage]=true; save('pp_funnel',funnel); }
 mark('visit');
 const fee = plan => plan === care ? 199 : 99;
 const wbPercent = 5;
@@ -107,14 +100,13 @@ function calculate() {
   $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфорт»' : 'Остаться на «Без спешки»';
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
-const comfortBenefits = '<ul class="plan-benefits"><li>10% на отправления и упаковку, до 200 ₽ за месяц</li><li>Итог фактически использованных скидок перед продлением</li><li>Электронная открытка для близких</li></ul>';
+const comfortBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку</li><li>До 200 ₽ скидки за месяц</li><li>Скидка 5% на заказы Wildberries в ПВЗ, до 300 ₽</li><li>Тематическая открытка каждый месяц</li></ul>';
 const careBenefits = '<ul class="plan-benefits"><li>Доставка лекарств и продуктов — 2 в месяц</li><li>Помощь с Госуслугами и печатью</li><li>Измерение здоровья в отделении</li><li>Пресса или «Дерево Добра»</li><li>Скидка 5% на заказы Wildberries в ПВЗ</li><li>Куратор-почтальон и запись без очереди</li></ul>';
 let selectedTerm = 1;
 const termPrice = (monthly, months) => monthly * months * (months === 12 ? 0.8 : months === 6 ? 0.9 : 1);
-function termOptions(monthly) { return `<option value="1">1 месяц — ${money(monthly)}</option>`; }
+function termOptions(monthly) { return [1,6,12].map(months => `<option value="${months}" ${months === selectedTerm ? 'selected' : ''}>${months === 1 ? '1 месяц' : months === 6 ? '6 месяцев · скидка 10%' : '12 месяцев · скидка 20%'} — ${money(termPrice(monthly, months))}</option>`).join(''); }
 
 function selectPlan(name) {
-  if (name === care) return careView();
   selected = name;
   mark('conditions');
   if (state.status !== 'inactive') {
@@ -122,7 +114,7 @@ function selectPlan(name) {
     return;
   }
   const terms = name === care ? careBenefits : comfortBenefits;
-  display(escapeHTML(name), `${terms}<label>Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label><p>Ежемесячно ${money(fee(name))}. Следующее списание — при переходе в новый демо-месяц. Пауза и отмена отключают последующее продление; льготы сохраняются до конца периода. Реальная оплата не проводится.</p>${button('Оплатить в демо','pay')}`);
+  display(escapeHTML(name), `${terms}<label>Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label><p>Оплата за выбранный срок целиком. Продление и пауза доступны после окончания оплаченного срока.</p>${button('Оплатить в демо','pay')}`);
 
 }
 const statuses = {inactive:'Бесплатно',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
@@ -177,25 +169,46 @@ function account() {
   }
   const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
   const accountStatus = `<div class="account-status"><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-badge-row"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
-  const planSwitch = '';
+  const planSwitch = `<div class="plan-switch" role="group" aria-label="Сменить подписку">
+    <button type="button" class="${state.status !== 'inactive' && state.plan === profiles[0] ? 'is-active' : ''}" data-action="switch-plan:${profiles[0]}"><span>Комфорт</span><b>99 ₽</b></button>
+    <button type="button" class="${state.status !== 'inactive' && state.plan === care ? 'is-active' : ''}" data-action="switch-plan:${care}"><span>Забота</span><b>199 ₽</b></button>
+  </div>`;
   const postAccount = `<div class="modal-box post-account">${state.postConnected ? '<p><b>Демо-аккаунт подключён</b> · данные не загружаются</p><div class="modal-actions">' + button('Обновить','post-refresh','outline') + button('Отключить','post-disconnect','outline') + '</div>' : '<p>Свяжите демо-аккаунт с Премиум, чтобы посмотреть подключение.</p>' + button('Подключить аккаунт Почты','post-connect')}</div>`;
-  const personalForm = '<p class="small">Доступны только встроенные синтетические профили. Реальные контакты, адреса и платёжные данные не вводятся и не сохраняются.</p>';
+  const personalForm = `<form id="personal-form"><label>ФИО<input class="field" name="name" maxlength="100" required value="${escapeHTML(personal.name || customer.name)}"></label><label>Телефон<input class="field" name="phone" type="tel" maxlength="40" value="${escapeHTML(personal.phone || '')}"></label><label>Электронная почта<input class="field" name="email" type="email" maxlength="254" value="${escapeHTML(personal.email || '')}"></label><label>Адрес<input class="field" name="address" maxlength="250" value="${escapeHTML(personal.address || '')}"></label><button class="btn" type="submit">Сохранить данные</button><p id="personal-status" role="status"></p></form>`;
   const orderItems = `${postOrders.length ? postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}`;
 
   display('Мой кабинет', `<section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}${planSwitch}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
-    
+    ${wbAccountTools()}
     <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
     <details class="cabinet-section"><summary>Печатные открытки · ${(state.printOrders || []).length}</summary>${(state.printOrders || []).length ? state.printOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.title)}</b><strong>${money(order.price)}</strong></div><div class="order-compact-meta"><span>${order.format === 'a6' ? 'A6' : '10×15'} · ${order.delivery === 'pickup' ? 'самовывоз' : 'доставка'} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : '<p>Печатных открыток пока нет.</p>'}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
-    <div class="modal-actions">${button('Для вас · подобрать профиль','recommend','outline')}</div>`);
+    <div class="modal-actions">${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}</div>`);
+  $('#personal-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = form.elements.name.value.trim();
+    if (!name) { form.elements.name.setCustomValidity('Введите имя'); form.elements.name.reportValidity(); form.elements.name.setCustomValidity(''); return; }
+    state.personal = {name, phone:form.elements.phone.value.trim(), email:form.elements.email.value.trim(), address:form.elements.address.value.trim()};
+    save('pp_account_v3', state);
+    $('#personal-status').textContent = 'Данные сохранены на этом устройстве.';
+    if (window.refreshAccountLetter) window.refreshAccountLetter();
+  });
   bindRetailOperation();
   bindWbOperation();
 }
 function choosePlan(plan) {
-  if (plan === care) return careView();
-  if (plan !== profiles[0]) return;
-  return state.status !== 'inactive' ? account() : selectPlan(plan);
+  if (![profiles[0], care].includes(plan)) return;
+  if (state.status !== 'inactive') {
+    if (state.plan === plan && state.status === 'active') return account();
+    state.plan = plan;
+    startPaidPeriod();
+    record('Смена подписки · ' + plan + ' · ' + money(fee(plan)));
+    save('pp_account_v3', state);
+    renderPlanProgress();
+    return account();
+  }
+  return selectPlan(plan);
 }
 function wbAccountTools() {
   if (!['active','pause_scheduled','cancel_scheduled'].includes(state.status)) return '';
@@ -277,11 +290,11 @@ function quizResult(answers) {
     cta = button('Открыть кабинет компании','business');
   } else if (carePlan) {
     title = 'Забота'; price = 199;
-    benefits = ['Доставки лекарств и продуктов', 'Помощь с Госуслугами', 'Здоровье и пресса', 'Партнёрские предложения требуют согласования'];
+    benefits = ['Доставки лекарств и продуктов', 'Помощь с Госуслугами', 'Здоровье и пресса', 'Скидка 5% на Wildberries в ПВЗ'];
     cta = button('Посмотреть «Забота»','care');
   } else if (active) {
     title = 'Комфорт'; price = 99;
-    benefits = ['Скидка 10% на отправления, до 200 ₽', 'Тематическая открытка каждый месяц'];
+    benefits = ['Скидка 10% на отправления, до 200 ₽', 'Скидка 5% на Wildberries в ПВЗ', 'Тематическая открытка каждый месяц'];
     cta = '<button class="btn" data-profile="Комфорт">Посмотреть «Комфорт»</button>';
   } else {
     title = 'Без спешки'; price = 0;
@@ -290,7 +303,7 @@ function quizResult(answers) {
   }
   save('pp_quiz', {answers, plan: title});
   save('pp_quiz_done', true);
-  $('#quiz-result').innerHTML = `<div class="quiz-result"><span class="quiz-result-kicker">Готово</span><h3>Возможно, вам подойдёт «${escapeHTML(title)}»</h3><p class="quiz-price">${price === 0 ? 'Бесплатно' : money(price) + ' / мес'}</p><ul class="plan-benefits">${benefits.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul><div class="modal-actions">${cta}</div></div>`;
+  $('#quiz-result').innerHTML = `<div class="quiz-result"><span class="quiz-result-kicker">Готово</span><h3>Вам выделена особая подписка «${escapeHTML(title)}»</h3><p class="quiz-price">${price === 0 ? 'Бесплатно' : money(price) + ' / мес'}</p><ul class="plan-benefits">${benefits.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul><div class="modal-actions">${cta}</div></div>`;
   $('#quiz-result').scrollIntoView({block:'nearest'});
 }
 function recommend() {
@@ -305,7 +318,8 @@ function suggest() {
   $('#suggestion').innerHTML = `<div class="modal-box"><b>${positive ? c.plan : 'Без спешки'}</b><p>${c.count} × ${money(c.price)} за месяц дают скидку ${money(gain)}. После оплаты подписки ${money(gain - retailPriceKop / 100)}.</p><p>${positive ? 'Профиль соответствует вашей привычке — '+c.habit+'. Категория для партнёрского предложения — '+c.partner+'. Это пример подбора без передачи анкеты партнёрам.' : 'Вам выгоднее пользоваться бесплатными сервисами.'}</p>${positive ? `<button class="btn" data-profile="${c.plan}">Посмотреть условия</button>` : button('Открыть бесплатный профиль','free')}</div>`;
 }
 function careView() {
-  display('Забота · гипотеза следующего этапа', '<p>Помощь близким и доставка могут стать отдельным направлением после проверки доступности и себестоимости в конкретном отделении.</p><p>В основной тариф не включены. Партнёрства, бесплатные доставки и выделенный сотрудник не обещаются.</p>');
+  const subscribed = state.plan === care && ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  display(care, `<p class="plan-rate">199 ₽ в месяц</p>${careBenefits}<p>Подписка-забота для родителей и близких: доставки, Госуслуги, здоровье, пресса и куратор-почтальон.</p><p class="small">Семейный тариф — 299 ₽ на 2–3 близких. Это демо: реальных платежей и доставок нет.</p><div class="modal-actions">${subscribed ? button('В кабинет','account','outline') : button('Подключить в демо · 199 ₽','join-care')}</div>`);
 }
 function postcard(holidayId, presetMessage, presetArt) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
@@ -401,7 +415,6 @@ function show(type) {
   if(type==='business') return businessView();
   if(type==='economics') return economicsView();
   if(type==='holidays') return holidaysView();
-  if(type==='holiday') return holidayNearestView();
   if(type==='free') return display('Без спешки',`<p class="plan-rate">Бесплатно</p><ul class="plan-benefits"><li>Отслеживание посылок</li><li>Поиск отделений</li><li>Открытки в почтовом клубе</li></ul><div class="modal-actions">${button('В почтовый клуб','postcard')}${button('К сервисам Почты','services','outline')}</div>`);
   if(type==='game') {
     display('Сто добрых движений', '<p>Нажмите на конверт или смахните его в сторону. Соберите 100 движений и подпишите открытку.</p><div class="game-score" id="score">0 / 100</div><button class="game-button" id="gameButton">✉ Отправить тепло</button><p id="finish" aria-live="polite"></p>');
@@ -419,7 +432,7 @@ function action(name) {
   }
   if (name.startsWith('holiday-card:')) return postcard(name.slice(13));
   if (name.startsWith('switch-plan:')) return choosePlan(name.slice(12));
-  if (['business','economics','account','free','care','recommend','postcard','holidays','quiz'].includes(name)) return show(name);
+  if (['account','free','care','recommend','postcard','holidays','quiz'].includes(name)) return show(name);
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
   }
@@ -428,7 +441,7 @@ function action(name) {
   if (name === 'post-disconnect') { state.postConnected = false; delete state.postOrders; save('pp_account_v3', state); return account(); }
   if (name === 'benefit') return; // The shipment form validates and submits with either mouse or keyboard.
   if (name === 'suggest') return suggest();
-  if (name === 'join-care') return careView();
+  if (name === 'join-care') return selectPlan(care);
   if (name === 'pay' && state.status === 'inactive') {
     mark('paid');
     state.plan = selected;
@@ -438,7 +451,7 @@ function action(name) {
     startPaidPeriod();
     record('Демо-оплата · '+selected+' · '+months+' мес. · '+money(termPrice(fee(selected), months)));
   } else if ((name === 'pause' || name === 'cancel') && !(state.termRemaining > 1)) {
-    mark(name);
+
     state.status = name === 'pause' ? 'pause_scheduled' : 'cancel_scheduled';
     record(name === 'pause' ? 'Пауза с конца периода' : 'Отмена с конца периода');
   } else if (name === 'next') {
@@ -451,7 +464,6 @@ function action(name) {
     if (state.termRemaining > 1) state.termRemaining--; else { state.termRemaining = 1; state.termMonthlyKop = inKopecks(fee(state.plan)); }
     if (state.status === 'active') startPaidPeriod();
     else state.lastChargeKop=0;
-    mark(state.status === 'active' ? 'renewed' : state.status === 'paused' ? 'paused' : 'ended');
     record(state.status === 'active' ? (state.termRemaining > 1 ? 'Начат оплаченный демо-месяц · списано 0 ₽' : 'Следующий демо-месяц') : 'Наступил новый период · списано 0 ₽');
   } else if (name === 'resume' && state.status === 'paused') {
     startPaidPeriod();
@@ -489,7 +501,9 @@ calculate();
 renderPlanProgress();
 initLetterExample();
 if (typeof initHolidayBanner === 'function') initHolidayBanner();
-
+if (!load('pp_quiz_done', false) && !new URLSearchParams(location.search).get('view')) {
+  setTimeout(() => { if (!modal.open) quizView(); }, 600);
+}
 function downloadFile(name, data, type) {
   const url = URL.createObjectURL(new Blob([data], {type}));
   const link = document.createElement('a');
@@ -502,23 +516,15 @@ function businessView() {
   const total = company.spend ?? Math.round(company.used / .05);
   const team = workshopTeam.slice(0,company.members).map((name,i)=>name+(i ? ' · отправитель' : ' · владелец'));
   const admin = company.role !== 'member';
-  display('Дело в конверте', `<p class="overline">Рабочее пространство компании · синтетические данные</p><p class="plan-rate">299 ₽ в месяц за команду</p><ul class="plan-benefits"><li>До 5 участников</li><li>Скидка 5% на отправления, до 600 ₽ за период на команду</li><li>Общий реестр и счёт</li></ul>
-    <div class="business-overview"><div><span>Общий лимит скидки</span><strong>${money(Math.max(0,600-company.used))}</strong><span>осталось из 600 ₽</span><div class="business-meter"><i style="width:${Math.min(100,company.used/6)}%"></i></div></div><div><span>Команда</span><strong>${company.members} / 5</strong><span>владелец и отправители</span></div><div><span>Запланировано визитов</span><strong>${(company.visits || []).length}</strong><span>реестры доступны в плане</span></div></div>
+  display('Дело в конверте', `<p class="plan-rate">299 ₽ в месяц за команду</p><ul class="plan-benefits"><li>До 5 участников</li><li>Скидка 5% на отправления, до 600 ₽ за период на команду</li><li>Общий реестр и счёт</li></ul>
     <label>Режим демо<select id="role" class="field"><option value="admin">Владелец команды</option><option value="member" ${admin?'':'selected'}>Участник команды</option></select></label>
     ${company.active ? '<div class="dispatch-entry"><b>Одна сдача для мастерской</b><p>Выберите день, отделение и ответственного за готовые заказы.</p><button class="btn" data-biz="dispatch">План визитов</button></div>' : ''}
     <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${company.active ? row('Оплаченный срок', (company.termMonths || 1)+' мес. · '+money(company.termTotal || businessFee)) : ''}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 600 ₽')}${row('Выгода после платы',money(company.active?company.used-(company.termTotal || businessFee)/(company.termMonths || 1):0))}${row('Счёт',company.invoice?'Д-001 · '+money(company.termTotal || businessFee):'Ещё не выставлен')}</div>
-    <h3>Команда и доступ</h3><table class="business-table"><thead><tr><th>Участник</th><th>Роль</th><th>Доступ</th></tr></thead><tbody>${workshopTeam.slice(0,company.members).map((name,i)=>`<tr><td>${name}</td><td>${i?'Отправитель':'Владелец'}</td><td>${i?'Отправления и реестры':'Команда, счета, отчёты'}</td></tr>`).join('')}</tbody></table><div class="modal-actions">${admin&&company.invoice?'<button class="outline" data-biz="document">Скачать демо-счёт</button>':''}${admin&&!company.active?`<label>Срок подписки<select id="business-term" class="field">${termOptions(businessFee)}</select></label><button class="btn" data-biz="connect">Подключить в демо</button>`:''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?`<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button><button class="outline" data-biz="next">Закрыть месяц</button><button class="textbtn" data-biz="cancel">${company.cancelScheduled?'Вернуть продление':'Отключить продление'}</button>`:''}</div>${company.cancelScheduled?'<p class="dispatch-notice">Продление отключено. Доступ сохранится до конца месяца.</p>':''}${(company.periods || []).length?`<details><summary>Закрытые месяцы · ${company.periods.length}</summary>${company.periods.map((p,i)=>row('Месяц '+(i+1),money(p.credit-p.fee)+' после платы')).join('')}</details>`:''}<p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
+    <details><summary>Состав команды · ${company.members}</summary><ul>${team.map(person=>`<li>${person}</li>`).join('')}</ul></details><div class="modal-actions">${admin&&company.invoice?'<button class="outline" data-biz="document">Скачать демо-счёт</button>':''}${admin&&!company.active?`<label>Срок подписки<select id="business-term" class="field">${termOptions(businessFee)}</select></label><button class="btn" data-biz="connect">Подключить в демо</button>`:''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
   $('#role').onchange=()=>{company.role=$('#role').value;save('pp_v2_company',company);businessView();};
   content.querySelectorAll('[data-biz]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.biz;
     if(a==='dispatch') return dispatchView();
-    if (['connect','member','invoice','document','export','next','cancel'].includes(a) && company.role === 'member') return;
-    if(a==='cancel') company.cancelScheduled = !company.cancelScheduled;
-    if(a==='next') {
-      company.periods = [...(company.periods || []), {spend:total,credit:company.used,fee:businessFee}];
-      company.spend=0;company.used=0;company.invoice=false;
-      if(company.cancelScheduled) {company.active=false;company.cancelScheduled=false;}
-    }
     if(a==='connect') { company.termMonths = Number($('#business-term').value); company.termTotal = termPrice(businessFee, company.termMonths); company.active=true; }
     if(a==='member') {
       if(company.members>=5){$('#biz-message').textContent='Все пять мест в команде заняты.';return;}
@@ -527,7 +533,7 @@ function businessView() {
     if(a==='operation') {company.spend=total+1000;company.used=businessCreditKop(inKopecks(company.spend))/100;}
     if(a==='invoice') company.invoice=true;
     if(a==='document') {
-      const invoice = ['ДЕМОНСТРАЦИОННЫЙ СЧЁТ Д-001 · МЕСЯЦ '+((company.periods || []).length+1), 'Получатель услуги: мастерская «Бумага»', 'Тариф: Дело в конверте', 'Период: '+(company.termMonths || 1)+' мес.', 'Количество: 1', 'К оплате в демо: '+money(company.termTotal || businessFee), 'Платёжные реквизиты отсутствуют.'].join('\n');
+      const invoice = ['ДЕМОНСТРАЦИОННЫЙ СЧЁТ Д-001', 'Получатель услуги: мастерская «Бумага»', 'Тариф: Дело в конверте', 'Период: '+(company.termMonths || 1)+' мес.', 'Количество: 1', 'К оплате в демо: '+money(company.termTotal || businessFee), 'Платёжные реквизиты отсутствуют.'].join('\n');
       downloadFile('Счёт-Д-001.txt',invoice,'text/plain;charset=utf-8');
       return;
     }
@@ -541,7 +547,7 @@ function businessView() {
 }
 function economicsView() {
   const inputs=[['users','Платящих клиентов',1000],['benefit','Затраты на льготы, ₽/чел.',120],['margin','Дополнительная маржа, ₽/чел.',60],['cost','Обслуживание, ₽/чел.',15],['churn','Отток в месяц, %',5],['cac','Привлечение клиента, ₽',150]];
-  display('Экономика подписки',`${basketModelView()}<h3>Модель когорты</h3><p>Розничная подписка «Комфорт» за 99 ₽: скидка 10% с лимитом 200 ₽. Здесь стоимость льгот задаётся в среднем по всем платящим клиентам.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p><h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a><a class="outline" href="docs/demo.mp4">Демонстрация · видео</a><button class="outline" id="export-events">Скачать этапы воронки</button></div>`);
+  display('Экономика подписки',`${basketModelView()}<h3>Модель когорты</h3><p>Розничная подписка «Комфорт» за 99 ₽: скидка 10% с лимитом 200 ₽. Здесь стоимость льгот задаётся в среднем по всем платящим клиентам.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p>${typeof holidayEconomicsView === 'function' ? holidayEconomicsView() : ''}<h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a><a class="outline" href="docs/demo.mp4">Демонстрация · видео</a><button class="outline" id="export-events">Скачать этапы воронки</button></div>`);
   bindBasket();
   if (typeof bindHolidayEconomics === 'function') bindHolidayEconomics();
   function update() {
@@ -549,7 +555,7 @@ function economicsView() {
     const churn=Math.min(100,n('churn'))/100, unit=99+n('margin')-n('benefit')-n('cost');
     $('#eco-result').innerHTML=row('MRR',money(n('users')*99))+row('Маржа на клиента',money(unit))+row('Маржа за месяц',money(unit*n('users')))+row('LTV после привлечения',churn?money(unit/churn-n('cac')):'Нет оценки')+row('LTV / CAC',churn&&n('cac')?(unit/churn/n('cac')).toFixed(2):'Нет оценки');
   }
-  $('#export-events').onclick = () => downloadFile('Этапы-воронки.json',JSON.stringify({version:2, scope:'single_demo_browser', stages:funnel, events:eventLog},null,2),'application/json');
+  $('#export-events').onclick = () => downloadFile('Этапы-воронки.json',JSON.stringify({version:1, scope:'single_demo_browser', stages:funnel},null,2),'application/json');
   content.querySelectorAll('.economics-fields input').forEach(el=>el.oninput=update);update();
 }
 
