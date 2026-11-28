@@ -240,7 +240,7 @@ function initHolidayBanner() {
   host.hidden = false;
   host.innerHTML = `<button class="holiday-banner" data-open="holidays">
     <span class="holiday-banner-icon" aria-hidden="true">${plan.icon}</span>
-    <span class="holiday-banner-text"><b>${state.days === 0 ? 'Сегодня' : 'Через ' + holidayPlural(state.days)} — «${escapeHTML(plan.title)}»</b><small>Праздничная подписка открыта · только на один месяц, без продления</small></span>
+    <span class="holiday-banner-text"><b>${state.days === 0 ? 'Сегодня' : 'Через ' + holidayPlural(state.days)} — «${escapeHTML(plan.title)}»</b><small>Праздничная подписка</small></span>
     <i>Открыть →</i>
   </button>`;
 }

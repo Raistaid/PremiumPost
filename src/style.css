@@ -122,3 +122,4 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .calc-inputs .overline.calc-kicker {display:inline-block;font-size:.82rem;letter-spacing:.08em;color:#fff;background:var(--blue);padding:6px 12px;border-radius:999px;margin:0 0 14px}
 .service-row a {display:flex;align-items:center;gap:8px}
 .service-icon {display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef1fb;font-size:1rem;flex:none}
+main.wrap {padding-bottom:clamp(30px,4vw,60px)}
