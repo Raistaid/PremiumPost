@@ -88,8 +88,8 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .holiday-archive summary {cursor:pointer;font-weight:600;color:#243aa1;margin-bottom:4px}
 @media(max-width:740px){.holiday-grid{grid-template-columns:1fr}.holiday-card h3,.modal-content .holiday-card h3{font-size:18px}}
 #holiday-banner[hidden] {display:none}
-.holiday-banner {width:min(100%,1100px);margin:10px auto 0;display:flex;align-items:center;gap:12px;padding:12px 20px;border:0;border-radius:16px;background:linear-gradient(120deg,#2f6b47,#4a8a63);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #2f6b4726}
-.holiday-banner:hover {background:#255a3a}
+.holiday-banner {width:100%;margin:24px auto 0;display:flex;align-items:center;gap:12px;padding:12px 20px;border:0;border-radius:22px;background:linear-gradient(120deg,#224e3e,#2f5f4a);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #224e3e26}
+.holiday-banner:hover {background:#1b4033}
 .holiday-banner-icon {display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ffffff24;font-size:1.3rem;flex:none}
 .holiday-banner-text {flex:1;min-width:0}
 .holiday-banner-text b {display:block;font-size:1rem;color:#fffaf0}
@@ -119,7 +119,7 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .plan-progress-steps .is-done {color:#25622c;font-weight:800}
 .hero-actions .btn b {display:inline-flex;align-items:center}
 @media(max-width:740px){.plan-progress-steps{flex-wrap:wrap;gap:4px 10px}}
-.calc-inputs .overline.calc-kicker {display:inline-block;font-size:.82rem;letter-spacing:.08em;color:#fff;background:var(--blue);padding:6px 12px;border-radius:999px;margin:0 0 14px}
+.calc-inputs .overline.calc-kicker {display:block;width:max-content;font-size:.82rem;letter-spacing:.08em;color:#fff;background:var(--blue);padding:6px 12px;border-radius:999px;margin:0 0 14px auto}
 .service-row a {display:flex;align-items:center;gap:8px}
 .service-icon {display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef1fb;font-size:1rem;flex:none}
 main.wrap {padding-bottom:clamp(30px,4vw,60px)}
@@ -296,7 +296,7 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .letter-actions .outline:hover {background:#e6f0e6}
 
 /* «Перед продлением» — заметнее */
-.letter-intro .overline {display:inline-block;font-size:.76rem;letter-spacing:.12em;color:#2f6b47;background:#dcebdd;padding:5px 11px;border-radius:999px;font-weight:700;margin-bottom:14px}
+.letter-intro .overline {display:block;width:max-content;font-size:.76rem;letter-spacing:.12em;color:#2f6b47;background:#dcebdd;padding:5px 11px;border-radius:999px;font-weight:700;margin:0 0 14px auto}
 
 /* Сервисы Почты: бенто-сетка */
 .services-section .section-head {align-items:flex-end}
