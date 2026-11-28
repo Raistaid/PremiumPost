@@ -217,6 +217,76 @@ function bindWbOperation() {
     result.innerHTML = `<div class="modal-box">${row('Заказ', formatKop(amountKop))}${row('Скидка', formatKop(discount))}${row('Остаток лимита', formatKop(wbCapKop - state.wbUsedKop))}</div>`;
   });
 }
+function quizView() {
+  display('Подберём подписку', `<p>Ответьте на несколько вопросов — соберём персональную подписку под ваши привычки.</p>
+    <form id="quiz-form">
+      <fieldset class="quiz-field"><legend>Какими сервисами пользуетесь чаще?</legend>
+        <label><input type="checkbox" name="services" value="post"> 📦 Посылки и письма</label>
+        <label><input type="checkbox" name="services" value="wb"> 🛍️ Заказы Wildberries и Ozon</label>
+        <label><input type="checkbox" name="services" value="gov"> 🏛️ ЖКХ и Госуслуги</label>
+        <label><input type="checkbox" name="services" value="health"> 💊 Лекарства и здоровье</label>
+        <label><input type="checkbox" name="services" value="press"> 📰 Газеты и журналы</label>
+        <label><input type="checkbox" name="services" value="seller"> 📦 Отправляю заказы как продавец</label>
+      </fieldset>
+      <fieldset class="quiz-field"><legend>Для кого подписка?</legend>
+        <label><input type="radio" name="who" value="self" checked> Для себя</label>
+        <label><input type="radio" name="who" value="family"> Для родителей и близких</label>
+        <label><input type="radio" name="who" value="team"> Для команды или бизнеса</label>
+        <label><input type="radio" name="who" value="browse"> Пока просто смотрю</label>
+      </fieldset>
+      <fieldset class="quiz-field"><legend>Как часто отправляете?</legend>
+        <label><input type="radio" name="frequency" value="weekly"> Каждую неделю</label>
+        <label><input type="radio" name="frequency" value="monthly" checked> Несколько раз в месяц</label>
+        <label><input type="radio" name="frequency" value="rare"> Редко</label>
+        <label><input type="radio" name="frequency" value="never"> Не отправляю</label>
+      </fieldset>
+      <fieldset class="quiz-field"><legend>Что для вас важнее?</legend>
+        <label><input type="radio" name="priority" value="discount" checked> Скидка на отправления</label>
+        <label><input type="radio" name="priority" value="care"> Забота о близких</label>
+        <label><input type="radio" name="priority" value="speed"> Скорость и приоритет</label>
+        <label><input type="radio" name="priority" value="digital"> Цифровые сервисы и пресса</label>
+      </fieldset>
+      <div class="modal-actions"><button class="btn" type="submit">Подобрать подписку</button><button class="textbtn" type="button" id="quiz-skip">Пропустить →</button></div>
+    </form>
+    <div id="quiz-result" aria-live="polite"></div>`);
+  $('#quiz-form').onsubmit = event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const services = [...form.querySelectorAll('[name="services"]:checked')].map(input => input.value);
+    const who = form.querySelector('[name="who"]:checked')?.value || 'self';
+    const frequency = form.querySelector('[name="frequency"]:checked')?.value || 'monthly';
+    const priority = form.querySelector('[name="priority"]:checked')?.value || 'discount';
+    quizResult({services, who, frequency, priority});
+  };
+  $('#quiz-skip').onclick = () => { save('pp_quiz_done', true); modal.close(); };
+}
+function quizResult(answers) {
+  const business = answers.who === 'team' || answers.services.includes('seller');
+  const carePlan = answers.who === 'family' || answers.priority === 'care' || answers.services.includes('health') || answers.services.includes('gov');
+  const active = answers.services.includes('post') || answers.services.includes('wb') || answers.frequency !== 'never';
+  let title, price, benefits, cta;
+  if (business) {
+    title = 'Дело в конверте'; price = 299;
+    benefits = ['До 5 участников', 'Скидка 5% на отправления, до 600 ₽', 'Общий реестр и счёт'];
+    cta = button('Открыть кабинет компании','business');
+  } else if (carePlan) {
+    title = 'Забота'; price = 199;
+    benefits = ['Доставки лекарств и продуктов', 'Помощь с Госуслугами', 'Здоровье и пресса', 'Скидка 5% на Wildberries в ПВЗ'];
+    cta = button('Посмотреть «Забота»','care');
+  } else if (active) {
+    title = 'Комфорт'; price = 99;
+    benefits = ['Скидка 10% на отправления, до 200 ₽', 'Скидка 5% на Wildberries в ПВЗ', 'Тематическая открытка каждый месяц'];
+    cta = '<button class="btn" data-profile="Комфорт">Посмотреть «Комфорт»</button>';
+  } else {
+    title = 'Без спешки'; price = 0;
+    benefits = ['Отслеживание посылок', 'Поиск отделений', 'Открытки в почтовом клубе'];
+    cta = button('Открыть «Без спешки»','free');
+  }
+  save('pp_quiz', {answers, plan: title});
+  save('pp_quiz_done', true);
+  $('#quiz-result').innerHTML = `<div class="quiz-result"><span class="quiz-result-kicker">Готово</span><h3>Вам выделена особая подписка «${escapeHTML(title)}»</h3><p class="quiz-price">${price === 0 ? 'Бесплатно' : money(price) + ' / мес'}</p><ul class="plan-benefits">${benefits.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul><div class="modal-actions">${cta}</div></div>`;
+  $('#quiz-result').scrollIntoView({block:'nearest'});
+}
 function recommend() {
   display('Для вас', `<p>Посмотрим на обычный месяц в вашем демо-кабинете. При редких отправлениях предложим бесплатный профиль.</p><label for="customer">История из кабинета</label><select class="field" id="customer" ${state.status === 'inactive' ? '' : 'disabled'}>${Object.entries(customers).map(([key,c])=>`<option value="${key}" ${state.customer===key?'selected':''}>${c.name} · ${c.count} отправл. по ${money(c.price)}</option>`).join('')}</select><p class="small">В анкете есть возраст и пол. Для подбора используем расходы и привычки, цена одинакова для всех.</p><label><input type="checkbox" id="consent"> Учесть выбранную демо-историю</label><div class="modal-actions">${button('Посмотреть рекомендацию','suggest')}</div><div id="suggestion" aria-live="polite"></div>`);
   $('#customer').onchange = () => { $('#suggestion').replaceChildren(); $('#consent').checked=false; };
@@ -265,6 +335,7 @@ function show(type) {
   if(type==='account') return account();
   if(type==='recommend') return recommend();
   if(type==='care') return careView();
+  if(type==='quiz') return quizView();
   if(type==='postcard') return postcard();
   if(type==='business') return businessView();
   if(type==='economics') return economicsView();
@@ -285,7 +356,7 @@ function action(name) {
     return orderHoliday(parts[1], parts[2]);
   }
   if (name.startsWith('holiday-card:')) return postcard(name.slice(13));
-  if (['account','free','care','recommend','postcard','holidays'].includes(name)) return show(name);
+  if (['account','free','care','recommend','postcard','holidays','quiz'].includes(name)) return show(name);
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
   }
@@ -354,6 +425,9 @@ calculate();
 renderPlanProgress();
 initLetterExample();
 if (typeof initHolidayBanner === 'function') initHolidayBanner();
+if (!load('pp_quiz_done', false) && !new URLSearchParams(location.search).get('view')) {
+  setTimeout(() => { if (!modal.open) quizView(); }, 600);
+}
 function downloadFile(name, data, type) {
   const url = URL.createObjectURL(new Blob([data], {type}));
   const link = document.createElement('a');

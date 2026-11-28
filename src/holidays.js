@@ -4,8 +4,7 @@
 const HOLIDAY_MS = 86400000;
 const HOLIDAY_WINDOW_DAYS = 7;
 const HOLIDAY_OFFERS = {
-  full: {price: 99, label: 'Праздничная'},
-  card: {price: 49, label: 'Открыточная'}
+  full: {price: 99, label: 'Праздничная'}
 };
 
 const holidayPlans = [
@@ -131,8 +130,7 @@ function holidayCard(plan, now = holidayNow()) {
     actions = '<span class="holiday-badge active">Активна</span>';
   } else if (state.phase === 'live') {
     foot = holidayStatusLine(plan, now);
-    actions = button('Оформить · ' + HOLIDAY_OFFERS.full.price + ' ₽', 'holiday-order:' + plan.id + ':full') +
-      button('Только открытка · ' + HOLIDAY_OFFERS.card.price + ' ₽', 'holiday-order:' + plan.id + ':card', 'outline');
+    actions = button('Оформить · ' + HOLIDAY_OFFERS.full.price + ' ₽', 'holiday-order:' + plan.id + ':full');
   } else {
     foot = holidayStatusLine(plan, now);
     actions = state.phase === 'archived' ? '<span class="holiday-badge">Архив</span>' : '<span class="holiday-badge">Скоро</span>';
@@ -145,7 +143,6 @@ function holidayCard(plan, now = holidayNow()) {
     <details class="holiday-offer"><summary>Что входит</summary>
       <ul>
         <li><b>Праздничная · ${HOLIDAY_OFFERS.full.price} ₽ / месяц</b>: скидка 10% на праздничные отправления (до 200 ₽), тематическая открытка и приоритетный слот в праздничную неделю.</li>
-        <li><b>Открыточная · ${HOLIDAY_OFFERS.card.price} ₽</b>: только тематическая открытка, без скидки и приоритета.</li>
       </ul>
       <p class="small">Гипотеза: цены и бонусы демонстрационные. Продления нет.</p>
     </details>
@@ -181,7 +178,7 @@ function holidaysView() {
     return row(escapeHTML(plan ? plan.title : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</div>` : '';
   const group = (title, plans) => plans.length ? `<h3>${title} · ${plans.length}</h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div>` : '';
-  display('Праздничные подписки', `<p class="plan-rate">От 49 ₽ за месяц</p><ul class="plan-benefits"><li>Подключение открывается за неделю до праздника</li><li>Подписка действует один месяц без продления</li><li>После праздника предложение возвращается в следующем году</li></ul>${holidayDemo ? '<p>Включён демо-режим даты.</p>' : ''}
+  display('Праздничные подписки', `<p class="plan-rate">99 ₽ за месяц</p><ul class="plan-benefits"><li>Подключение открывается за неделю до праздника</li><li>Подписка действует один месяц без продления</li><li>После праздника предложение возвращается в следующем году</li></ul>${holidayDemo ? '<p>Включён демо-режим даты.</p>' : ''}
     <label class="holiday-demo">Режим показа даты<select class="field" id="holiday-demo">${holidayDemoOptions(now)}</select></label>
     <p class="small">Демо-режим даты показывает окно любого праздника; заказы в нём не влияют на реальные даты.</p>
     ${activeBlock}
