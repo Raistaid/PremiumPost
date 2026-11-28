@@ -46,7 +46,7 @@ function monthLetter(period, person, monthLabel) {
     note = 'В старом кабинете сохранилась сумма применённых скидок. Для точного итога за этот месяц не хватает данных об оплате.';
   } else if (period.chargedKop === 0) {
     headline = `${name}, в этом месяце списаний нет`;
-    note = 'Подписка на паузе. Бесплатные сервисы Почты по-прежнему доступны.';
+    note = 'Подписка не продлена. Бесплатные сервисы Почты по-прежнему доступны.';
   } else if (!period.count) {
     headline = `${name}, отправлений пока нет`;
     note = 'Здесь появится ваша экономия после первого применения скидки.';
@@ -105,10 +105,10 @@ function initLetterExample() {
       controls = '<button class="btn" data-month="1">Прочитать за ноябрь →</button>';
     } else if (page === 1 && !finished) {
       if (story.decision === 'undecided') {
-        controls = '<button class="btn" data-choice="pause">Взять паузу</button><button class="outline" data-choice="continue">Продолжить за 99 ₽</button>';
+        controls = '<button class="outline" data-choice="pause">Отмена подписки</button><button class="btn" data-choice="continue">Продолжить за 99 ₽</button>';
       } else {
         const paused = story.decision === 'pause';
-        controls = `<p class="choice-note">${paused ? 'Пауза с 1 декабря. К списанию — 0 ₽.' : 'Продление с 1 декабря. К списанию — 99 ₽.'}</p>
+        controls = `<p class="choice-note">${paused ? 'Подписка отменена с 1 декабря. К списанию — 0 ₽.' : 'Продление с 1 декабря. К списанию — 99 ₽.'}</p>
           <button class="btn" data-choice="${paused ? 'paused' : 'renewed'}">Открыть декабрь →</button>
           <button class="textbtn" data-choice="undecided">Изменить решение</button>`;
       }
