@@ -52,7 +52,7 @@ function monthLetter(period, person, monthLabel) {
     note = 'Здесь появится ваша экономия после первого применения скидки.';
   } else if (net > 0) {
     headline = `${name}, вы сэкономили ${formatKop(net)}`;
-    note = 'Это сумма, которая осталась у вас после оплаты подписки.';
+    note = '';
   } else if (net === 0) {
     headline = `${name}, подписка окупилась ровно`;
     note = 'Скидки покрыли стоимость подписки. В следующем месяце можно снова сравнить варианты.';
@@ -63,7 +63,7 @@ function monthLetter(period, person, monthLabel) {
   return `<article class="month-letter" aria-label="Итог за период">
     <div class="letter-top"><div><div class="letter-label">Почтовая карточка</div><div class="letter-period">${escapeHTML(monthLabel)}</div></div>
     <img class="letter-stamp" width="72" height="72" src="assets/care.webp" alt=""></div>
-    <h3>${headline}</h3><p>${note}</p>
+    <h3>${headline}</h3>${note ? `<p>${note}</p>` : ''}
     <dl class="letter-ledger">
       <div><dt>Отправления</dt><dd>${period.partial ? 'Нет полных данных' : `${period.count} шт · ${formatKop(period.spendKop)}`}</dd></div>
       <div><dt>Применённые скидки</dt><dd>${formatKop(period.creditKop)}</dd></div>
