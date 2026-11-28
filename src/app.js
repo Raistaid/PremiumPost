@@ -110,12 +110,21 @@ function selectPlan(name) {
   selected = name;
   mark('conditions');
   if (state.status !== 'inactive') {
-    display('У вас уже есть подписка', `<p>Сейчас действует «${escapeHTML(state.plan)}». Управлять подпиской и завершением периода можно в кабинете.</p>${button('В мой кабинет','account')}`);
+    display('У вас уже есть подписка', `<div class="purchase"><div class="purchase-head"><div><span class="purchase-kicker">Активная подписка</span><strong>${escapeHTML(state.plan)}</strong></div></div><p class="purchase-lead">Управлять подпиской и завершением периода можно в кабинете.</p><div class="modal-actions">${button('В мой кабинет','account')}</div></div>`);
     return;
   }
-  const terms = name === care ? careBenefits : comfortBenefits;
-  display(escapeHTML(name), `${terms}<label>Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label><p>Оплата за выбранный срок целиком. Продление и пауза доступны после окончания оплаченного срока.</p>${button('Оплатить в демо','pay')}`);
-
+  const isCare = name === care;
+  display('Подключение', `<div class="purchase">
+    <div class="purchase-head"><div><span class="purchase-kicker">${isCare ? 'Забота о близких' : 'Для регулярных отправлений'}</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
+    <p class="purchase-lead">${isCare ? 'Помощь родителям и близким: доставки, Госуслуги, здоровье, пресса и куратор.' : 'Скидка на отправления и упаковку, открытка и честный итог перед продлением.'}</p>
+    <div class="purchase-benefits">${isCare ? careBenefits : comfortBenefits}</div>
+    <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
+    <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(fee(name))}</strong></div>
+    <p class="small">Оплата за выбранный срок целиком. Продление и пауза доступны после окончания оплаченного срока. Реальная оплата не проводится.</p>
+    <div class="modal-actions">${button('Оплатить в демо','pay')}</div>
+  </div>`);
+  const term = document.getElementById('retail-term');
+  if (term) term.onchange = () => { document.getElementById('purchase-total').textContent = money(termPrice(fee(name), Number(term.value))); };
 }
 const statuses = {inactive:'Бесплатно',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
 if (!statuses[state.status]) state.status = 'inactive';
@@ -163,16 +172,16 @@ function account() {
 
   let current = '';
   if (active && state.plan === care) {
-    current = `<div class="modal-box">${row('Доставки лекарств и продуктов','2 из 2')}${row('Помощь с Госуслугами','Демо-оператор')}${row('Здоровье','Измерение в отделении')}${row('Куратор','Демо-почтальон')}</div>${button('Открыть «Заботу»','care','outline')}`;
+    current = `<div class="benefit-panel"><h4>Что входит</h4><ul class="benefit-list"><li>Доставки лекарств и продуктов <b>2 из 2</b></li><li>Помощь с Госуслугами <b>демо-оператор</b></li><li>Здоровье <b>измерение в отделении</b></li><li>Куратор <b>демо-почтальон</b></li></ul>${button('Открыть «Заботу»','care','textbtn')}</div>`;
   } else if (active) {
     current = monthLetter(state.period, state.period.person || customer.name, `Месяц ${state.month}`) + retailAccountTools();
   }
   const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
   const accountStatus = `<div class="account-status"><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-badge-row"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
-  const planSwitch = `<div class="plan-switch" role="group" aria-label="Сменить подписку">
-    <button type="button" class="${state.status !== 'inactive' && state.plan === profiles[0] ? 'is-active' : ''}" data-action="switch-plan:${profiles[0]}"><span>Комфорт</span><b>99 ₽</b></button>
-    <button type="button" class="${state.status !== 'inactive' && state.plan === care ? 'is-active' : ''}" data-action="switch-plan:${care}"><span>Забота</span><b>199 ₽</b></button>
-  </div>`;
+  const planSwitch = `<div class="plan-switch" role="group" aria-label="Сменить подписку"><div class="plan-switch-head"><span>Сменить тариф</span><small>Текущий выделен</small></div><div class="plan-switch-grid">
+    <button type="button" class="switch-card ${state.status !== 'inactive' && state.plan === profiles[0] ? 'is-active' : ''}" data-action="switch-plan:${profiles[0]}"><span class="switch-name">Комфорт</span><span class="switch-desc">Скидка на отправления</span><b>99 ₽ / мес</b></button>
+    <button type="button" class="switch-card ${state.status !== 'inactive' && state.plan === care ? 'is-active' : ''}" data-action="switch-plan:${care}"><span class="switch-name">Забота</span><span class="switch-desc">Помощь близким</span><b>199 ₽ / мес</b></button>
+  </div></div>`;
   const postAccount = `<div class="modal-box post-account">${state.postConnected ? '<p><b>Демо-аккаунт подключён</b> · данные не загружаются</p><div class="modal-actions">' + button('Обновить','post-refresh','outline') + button('Отключить','post-disconnect','outline') + '</div>' : '<p>Свяжите демо-аккаунт с Премиум, чтобы посмотреть подключение.</p>' + button('Подключить аккаунт Почты','post-connect')}</div>`;
   const personalForm = `<form id="personal-form"><label>ФИО<input class="field" name="name" maxlength="100" required value="${escapeHTML(personal.name || customer.name)}"></label><label>Телефон<input class="field" name="phone" type="tel" maxlength="40" value="${escapeHTML(personal.phone || '')}"></label><label>Электронная почта<input class="field" name="email" type="email" maxlength="254" value="${escapeHTML(personal.email || '')}"></label><label>Адрес<input class="field" name="address" maxlength="250" value="${escapeHTML(personal.address || '')}"></label><button class="btn" type="submit">Сохранить данные</button><p id="personal-status" role="status"></p></form>`;
   const orderItems = `${postOrders.length ? postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}`;
@@ -214,12 +223,14 @@ function wbAccountTools() {
   if (!['active','pause_scheduled','cancel_scheduled'].includes(state.status)) return '';
   if (![profiles[0], care].includes(state.plan)) return '';
   const used = Math.min(wbCapKop, Math.max(0, Math.round(state.wbUsedKop || 0)));
-  return `<div class="wb-block"><h3>Wildberries в ПВЗ Почты</h3>
-    <p>Скидка ${wbPercent}% на заказы Wildberries при получении в ПВЗ Почты, до ${money(wbCapKop / 100)} в месяц.</p>
+  const pct = Math.min(100, Math.round(used / wbCapKop * 100));
+  return `<section class="wb-block"><div class="wb-head"><div><span class="wb-kicker">Партнёрская скидка</span><h3>Wildberries в ПВЗ Почты</h3></div><span class="wb-badge">до ${money(wbCapKop / 100)}</span></div>
+    <p>Скидка ${wbPercent}% на заказы Wildberries при получении в ПВЗ Почты.</p>
+    <div class="wb-meter"><i style="width:${pct}%"></i></div>
     <p class="small">Использовано: <span id="wb-used">${money(used / 100)}</span> из ${money(wbCapKop / 100)}.</p>
     <form id="wb-form" class="wb-form"><label>Сумма заказа, ₽<input class="field" name="amount" type="number" min="1" max="100000" step="0.01" value="3000" required></label><button class="btn" type="submit">Рассчитать скидку</button></form>
     <div id="wb-result" aria-live="polite"></div>
-    <p class="small">Гипотеза: скидка действует при наличии договора с Wildberries. Демо не связано с реальными заказами.</p></div>`;
+    <p class="small">Гипотеза: скидка действует при наличии договора с Wildberries. Демо не связано с реальными заказами.</p></section>`;
 }
 function bindWbOperation() {
   const form = document.getElementById('wb-form');
@@ -236,6 +247,7 @@ function bindWbOperation() {
     save('pp_account_v3', state);
     record('Wildberries в ПВЗ · заказ ' + formatKop(amountKop) + ' · скидка ' + formatKop(discount));
     $('#wb-used').textContent = money(state.wbUsedKop / 100);
+    const meter = document.querySelector('.wb-meter i'); if (meter) meter.style.width = Math.min(100, Math.round(state.wbUsedKop / wbCapKop * 100)) + '%';
     result.innerHTML = `<div class="modal-box">${row('Заказ', formatKop(amountKop))}${row('Скидка', formatKop(discount))}${row('Остаток лимита', formatKop(wbCapKop - state.wbUsedKop))}</div>`;
   });
 }
@@ -319,7 +331,14 @@ function suggest() {
 }
 function careView() {
   const subscribed = state.plan === care && ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
-  display(care, `<p class="plan-rate">199 ₽ в месяц</p>${careBenefits}<p>Подписка-забота для родителей и близких: доставки, Госуслуги, здоровье, пресса и куратор-почтальон.</p><p class="small">Семейный тариф — 299 ₽ на 2–3 близких. Это демо: реальных платежей и доставок нет.</p><div class="modal-actions">${subscribed ? button('В кабинет','account','outline') : button('Подключить в демо · 199 ₽','join-care')}</div>`);
+  display('Забота', `<div class="purchase">
+    <div class="purchase-head"><div><span class="purchase-kicker">Подписка-забота</span><strong>Забота</strong></div><div class="purchase-price"><b>199 ₽</b><span>/ месяц</span></div></div>
+    <p class="purchase-lead">Помощь родителям и близким: доставки, Госуслуги, здоровье, пресса и куратор-почтальон.</p>
+    <div class="purchase-benefits">${careBenefits}</div>
+    <div class="purchase-note"><b>Семейный тариф — 299 ₽</b><span>на 2–3 близких</span></div>
+    <p class="small">Демо: реальных платежей и доставок нет.</p>
+    <div class="modal-actions">${subscribed ? button('В кабинет','account','outline') : button('Подключить в демо · 199 ₽','join-care')}</div>
+  </div>`);
 }
 function postcard(holidayId, presetMessage, presetArt) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
