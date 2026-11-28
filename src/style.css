@@ -163,6 +163,7 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .plan-switch button b {color:var(--blue);white-space:nowrap}
 .plan-switch button.is-active {border-color:var(--blue);background:#eef1fb;box-shadow:inset 0 0 0 1px var(--blue)}
 .plan-switch button:hover {border-color:var(--blue)}
+.print-preview {width:100%;max-width:280px;border-radius:8px;display:block;margin:10px 0;border:1px solid var(--line)}
 
 .plan-benefits {padding-inline-start:1.2em; margin:12px 0 20px; display:grid; gap:.45em; line-height:1.4}
 .plan-benefits li::marker {color:var(--tone,var(--blue))}

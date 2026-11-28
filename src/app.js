@@ -28,6 +28,7 @@ if (!customers[state.customer]) state.customer = 'regular';
 if (!Array.isArray(state.history)) state.history = [];
 if (!Number.isFinite(state.used)) state.used = 0;
 if (!Number.isFinite(state.wbUsedKop)) state.wbUsedKop = 0;
+if (!Array.isArray(state.printOrders)) state.printOrders = [];
 if (![...profiles, care].includes(state.plan)) state.plan = profiles[0];
 let company = load('pp_v2_company', {active:false, members:1, used:0, invoice:false});
 const businessFee = 299;
@@ -180,6 +181,7 @@ function account() {
     ${wbAccountTools()}
     <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
+    <details class="cabinet-section"><summary>Печатные открытки · ${(state.printOrders || []).length}</summary>${(state.printOrders || []).length ? state.printOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.title)}</b><strong>${money(order.price)}</strong></div><div class="order-compact-meta"><span>${order.format === 'a6' ? 'A6' : '10×15'} · ${order.delivery === 'pickup' ? 'самовывоз' : 'доставка'} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : '<p>Печатных открыток пока нет.</p>'}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
     <div class="modal-actions">${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}</div>`);
   $('#personal-form').addEventListener('submit', event => {
@@ -319,14 +321,14 @@ function careView() {
   const subscribed = state.plan === care && ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
   display(care, `<p class="plan-rate">199 ₽ в месяц</p>${careBenefits}<p>Подписка-забота для родителей и близких: доставки, Госуслуги, здоровье, пресса и куратор-почтальон.</p><p class="small">Семейный тариф — 299 ₽ на 2–3 близких. Это демо: реальных платежей и доставок нет.</p><div class="modal-actions">${subscribed ? button('В кабинет','account','outline') : button('Подключить в демо · 199 ₽','join-care')}</div>`);
 }
-function postcard(holidayId) {
+function postcard(holidayId, presetMessage, presetArt) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
-  const art = holiday ? holiday.stamp : 'care';
-  const message = holiday ? holiday.greeting : 'Просто хочу сказать, что скучаю.';
+  const art = presetArt || (holiday ? holiday.stamp : 'care');
+  const message = presetMessage || (holiday ? holiday.greeting : 'Просто хочу сказать, что скучаю.');
   const heading = holiday ? 'Открытка · ' + holiday.title : 'Открытка для близких';
   const artOptions = [['care','Ласточки'],['comfort','Чай у окна'],['green','Хвойная ветка'],['move','Почтовый поезд']]
     .map(([value, label]) => `<option value="${value}" ${value === art ? 'selected' : ''}>${label}</option>`).join('');
-  display(heading, `<label>Марка<select class="field" id="art">${artOptions}</select></label><label>Пара строк <textarea id="message" maxlength="80" rows="2">${escapeHTML(message)}</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><button class="btn" id="download">Сохранить открытку PNG</button><p class="small">Текст остаётся в этой вкладке.</p>`);
+  display(heading, `<label>Марка<select class="field" id="art">${artOptions}</select></label><label>Пара строк <textarea id="message" maxlength="80" rows="2">${escapeHTML(message)}</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><div class="modal-actions"><button class="btn" id="download">Сохранить PNG</button><button class="outline" id="print-card">Напечатать и отправить</button></div><p class="small">Текст остаётся в этой вкладке.</p>`);
   const canvas=$('#card'), ctx=canvas.getContext('2d');
   let seq=0;
   async function draw() {
@@ -346,7 +348,63 @@ function postcard(holidayId) {
   }
   $('#art').onchange=draw; $('#message').oninput=draw;
   $('#download').onclick=async()=>{await draw(); const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='Почтовая открытка.png';link.click();};
+  $('#print-card').onclick=()=>printView(holidayId, canvas.toDataURL('image/png'), $('#message').value, $('#art').value);
   draw();
+}
+function printView(holidayId, imageData, message, art) {
+  const plan = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(p => p.id === holidayId) : null;
+  const today = holidayStartOfDay();
+  const holidayDate = plan ? holidayPhase(plan, new Date()).next : null;
+  const pickupCut = holidayDate ? new Date(holidayDate.getFullYear(), holidayDate.getMonth(), holidayDate.getDate()) : null;
+  const deliveryCut = holidayDate ? new Date(holidayDate.getFullYear(), holidayDate.getMonth(), holidayDate.getDate() - 3) : null;
+  const pickupOk = !pickupCut || today <= pickupCut;
+  const deliveryOk = !deliveryCut || today <= deliveryCut;
+  const subscribed = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  const pickupPrice = subscribed ? 119 : 149;
+  const deliveryPrice = subscribed ? 199 : 249;
+  const title = plan ? (plan.subscription || plan.title) : 'Открытка';
+  const defaultDelivery = pickupOk ? 'pickup' : 'delivery';
+  display('Печать и отправка', `<p>Печатная открытка с вашим макетом${plan ? ' — успейте к празднику' : ''}.</p>
+    ${imageData ? `<img class="print-preview" src="${imageData}" alt="Предпросмотр открытки">` : ''}
+    <form id="print-form">
+      <fieldset class="quiz-field"><legend>Формат</legend>
+        <label><input type="radio" name="format" value="10x15" checked> 10×15 см — открытка</label>
+        <label><input type="radio" name="format" value="a6"> A6 10,5×14,8 см — премиум (+40 ₽)</label>
+      </fieldset>
+      <fieldset class="quiz-field"><legend>Как получить</legend>
+        <label><input type="radio" name="delivery" value="pickup" ${defaultDelivery === 'pickup' ? 'checked' : ''}> Самовывоз в отделении — ${money(pickupPrice)} · 1–2 дня${pickupOk ? '' : ' · к празднику не успеваем'}</label>
+        <label><input type="radio" name="delivery" value="delivery" ${defaultDelivery === 'delivery' ? 'checked' : ''}> Доставка до двери — ${money(deliveryPrice)} · 3–5 дней${deliveryOk ? '' : ' · к празднику не успеваем'}</label>
+      </fieldset>
+      <label>Кому (демо)<input class="field" name="recipient" maxlength="60" value="Близкий человек" required></label>
+      <label>Куда (демо)<input class="field" name="address" maxlength="120" value="Отделение Сосновое" required></label>
+      <div class="modal-box" id="print-total" aria-live="polite"></div>
+      <div class="modal-actions"><button class="btn" type="submit">Оформить печать в демо</button><button class="textbtn" type="button" id="print-back">← Назад к открытке</button></div>
+    </form>
+    <p class="small">${plan ? 'К празднику: ' + holidayDateText(holidayDate) + '. ' : ''}Демо: реальная печать и доставка не выполняются. Партнёр — гипотеза netPrint.</p>`);
+  const form = $('#print-form');
+  function updateTotal() {
+    const format = form.querySelector('[name="format"]:checked').value;
+    const delivery = form.querySelector('[name="delivery"]:checked').value;
+    const base = delivery === 'pickup' ? pickupPrice : deliveryPrice;
+    const extra = format === 'a6' ? 40 : 0;
+    const warning = (delivery === 'pickup' && !pickupOk) || (delivery === 'delivery' && !deliveryOk) ? '<p class="small">К празднику не успеваем — открытка придёт после.</p>' : '';
+    $('#print-total').innerHTML = row('Печать и конверт', money(base + extra)) + row('Получение', delivery === 'pickup' ? 'Самовывоз' : 'Доставка') + `<p class="small"><b>Итого: ${money(base + extra)}</b>${subscribed ? ' · скидка подписчика учтена' : ''}</p>${warning}`;
+  }
+  form.addEventListener('change', updateTotal);
+  updateTotal();
+  $('#print-back').onclick = () => postcard(holidayId, message, art);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const format = form.querySelector('[name="format"]:checked').value;
+    const delivery = form.querySelector('[name="delivery"]:checked').value;
+    const price = (delivery === 'pickup' ? pickupPrice : deliveryPrice) + (format === 'a6' ? 40 : 0);
+    if (!Array.isArray(state.printOrders)) state.printOrders = [];
+    state.printOrders.unshift({id: Date.now(), holidayId: plan ? plan.id : null, title, format, delivery, recipient: form.elements.recipient.value.trim(), address: form.elements.address.value.trim(), price, status: 'Печать', date: holidayFormatDate(today)});
+    save('pp_account_v3', state);
+    record('Печать открытки · ' + title + ' · ' + money(price));
+    display('Заказ печати оформлен', `<p>«${escapeHTML(title)}» — ${format === 'a6' ? 'A6' : '10×15'}, ${delivery === 'pickup' ? 'самовывоз' : 'доставка'}.</p><div class="modal-box">${row('Сумма', money(price))}${row('Статус', 'Печать')}${plan ? row('К празднику', holidayDateText(holidayDate)) : ''}</div><p>Демо: реальная печать и доставка не выполняются. Заказ виден в кабинете.</p><div class="modal-actions">${button('В кабинет','account')}</div>`);
+  });
 }
 function show(type) {
   if(type==='account') return account();
