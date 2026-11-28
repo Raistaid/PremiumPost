@@ -27,6 +27,7 @@ if (state.postConnected && state.postDemoVersion !== 3) { state.postOrders = loa
 if (!customers[state.customer]) state.customer = 'regular';
 if (!Array.isArray(state.history)) state.history = [];
 if (!Number.isFinite(state.used)) state.used = 0;
+if (!Number.isFinite(state.wbUsedKop)) state.wbUsedKop = 0;
 if (![...profiles, care].includes(state.plan)) state.plan = profiles[0];
 let company = load('pp_v2_company', {active:false, members:1, used:0, invoice:false});
 const businessFee = 299;
@@ -37,6 +38,9 @@ const funnel = load('pp_funnel', {});
 function mark(stage) { funnel[stage]=true; save('pp_funnel',funnel); }
 mark('visit');
 const fee = plan => plan === care ? 199 : 99;
+const wbPercent = 5;
+const wbCapKop = 30000;
+const wbDiscountKop = spendKop => Math.min(wbCapKop, Math.round(spendKop * wbPercent / 100));
 const grossFor = (volume, price) => retailCredit(volume * inKopecks(price)) / 100;
 function record(event) {
   state.history.unshift('Месяц ' + state.month + ' · ' + event);
@@ -93,8 +97,8 @@ function calculate() {
   $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфорт»' : 'Остаться на «Без спешки»';
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
-const comfortBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку</li><li>До 200 ₽ скидки за месяц</li><li>Тематическая открытка каждый месяц</li></ul>';
-const careBenefits = '<ul class="plan-benefits"><li>Доставка лекарств и продуктов — 2 в месяц</li><li>Помощь с Госуслугами и печатью</li><li>Измерение здоровья в отделении</li><li>Пресса или «Дерево Добра»</li><li>Куратор-почтальон и запись без очереди</li></ul>';
+const comfortBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку</li><li>До 200 ₽ скидки за месяц</li><li>Скидка 5% на заказы Wildberries в ПВЗ, до 300 ₽</li><li>Тематическая открытка каждый месяц</li></ul>';
+const careBenefits = '<ul class="plan-benefits"><li>Доставка лекарств и продуктов — 2 в месяц</li><li>Помощь с Госуслугами и печатью</li><li>Измерение здоровья в отделении</li><li>Пресса или «Дерево Добра»</li><li>Скидка 5% на заказы Wildberries в ПВЗ</li><li>Куратор-почтальон и запись без очереди</li></ul>';
 function selectPlan(name) {
   selected = name;
   mark('conditions');
@@ -111,6 +115,7 @@ restorePeriods(state);
 function startPaidPeriod() {
   state.status='active';
   state.used=0;
+  state.wbUsedKop=0;
   state.booked='';
   state.lastChargeKop=inKopecks(fee(state.plan));
   state.period=newPeriod(state.month,state.plan,state.lastChargeKop);
@@ -161,7 +166,7 @@ function account() {
     <h3>Личные данные</h3>${state.postConnected ? '<p class="small">Данные загружены из локальной демо-базы. Изменения сохраняются в браузере; обновление демо-данных заменит их исходным примером.</p>' : ''}<form id="personal-form"><label>ФИО<input class="field" name="name" maxlength="100" required value="${escapeHTML(personal.name || customer.name)}"></label><label>Телефон<input class="field" name="phone" type="tel" maxlength="40" value="${escapeHTML(personal.phone || '')}"></label><label>Электронная почта<input class="field" name="email" type="email" maxlength="254" value="${escapeHTML(personal.email || '')}"></label><label>Адрес<input class="field" name="address" maxlength="250" value="${escapeHTML(personal.address || '')}"></label><button class="btn" type="submit">Сохранить данные</button><p id="personal-status" role="status"></p></form>
     <details class="account-orders"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${postOrders.length ? '<p class="small">Отправления из условной базы Почты России. При активной розничной подписке они учитываются один раз в текущем демо-периоде.</p>' + postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}</details>
     <section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}
-    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
+    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>${wbAccountTools()}
     <h3>Ваши привычки</h3><p>В демо-истории ${customer.count} отправл. в месяц по ${money(customer.price)}. Обычный сценарий — ${customer.habit}.</p>
     ${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}
     <h3>История действий</h3>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}`);
@@ -176,6 +181,36 @@ function account() {
     if (window.refreshAccountLetter) window.refreshAccountLetter();
   });
   bindRetailOperation();
+  bindWbOperation();
+}
+function wbAccountTools() {
+  if (!['active','pause_scheduled','cancel_scheduled'].includes(state.status)) return '';
+  if (![profiles[0], care].includes(state.plan)) return '';
+  const used = Math.min(wbCapKop, Math.max(0, Math.round(state.wbUsedKop || 0)));
+  return `<div class="wb-block"><h3>Wildberries в ПВЗ Почты</h3>
+    <p>Скидка ${wbPercent}% на заказы Wildberries при получении в ПВЗ Почты, до ${money(wbCapKop / 100)} в месяц.</p>
+    <p class="small">Использовано: <span id="wb-used">${money(used / 100)}</span> из ${money(wbCapKop / 100)}.</p>
+    <form id="wb-form" class="wb-form"><label>Сумма заказа, ₽<input class="field" name="amount" type="number" min="1" max="100000" step="0.01" value="3000" required></label><button class="btn" type="submit">Рассчитать скидку</button></form>
+    <div id="wb-result" aria-live="polite"></div>
+    <p class="small">Гипотеза: скидка действует при наличии договора с Wildberries. Демо не связано с реальными заказами.</p></div>`;
+}
+function bindWbOperation() {
+  const form = document.getElementById('wb-form');
+  if (!form) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const amountKop = inKopecks(form.elements.amount.value);
+    const used = Math.max(0, Math.round(state.wbUsedKop || 0));
+    const discount = Math.min(Math.max(0, wbCapKop - used), wbDiscountKop(amountKop));
+    const result = $('#wb-result');
+    if (discount <= 0) { result.textContent = 'Лимит скидки на этот месяц исчерпан.'; return; }
+    state.wbUsedKop = used + discount;
+    save('pp_account_v3', state);
+    record('Wildberries в ПВЗ · заказ ' + formatKop(amountKop) + ' · скидка ' + formatKop(discount));
+    $('#wb-used').textContent = money(state.wbUsedKop / 100);
+    result.innerHTML = `<div class="modal-box">${row('Заказ', formatKop(amountKop))}${row('Скидка', formatKop(discount))}${row('Остаток лимита', formatKop(wbCapKop - state.wbUsedKop))}</div>`;
+  });
 }
 function recommend() {
   display('Для вас', `<p>Посмотрим на обычный месяц в вашем демо-кабинете. При редких отправлениях предложим бесплатный профиль.</p><label for="customer">История из кабинета</label><select class="field" id="customer" ${state.status === 'inactive' ? '' : 'disabled'}>${Object.entries(customers).map(([key,c])=>`<option value="${key}" ${state.customer===key?'selected':''}>${c.name} · ${c.count} отправл. по ${money(c.price)}</option>`).join('')}</select><p class="small">В анкете есть возраст и пол. Для подбора используем расходы и привычки, цена одинакова для всех.</p><label><input type="checkbox" id="consent"> Учесть выбранную демо-историю</label><div class="modal-actions">${button('Посмотреть рекомендацию','suggest')}</div><div id="suggestion" aria-live="polite"></div>`);
