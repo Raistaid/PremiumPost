@@ -149,6 +149,10 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .quiz-progress > span {font-size:.82rem;color:var(--soft);font-weight:600}
 .quiz-progress-track {height:6px;border-radius:999px;background:#e7e5dc;margin-top:6px;overflow:hidden}
 .quiz-progress-track i {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#243aa1,#3b57c9);transition:width .3s ease}
+.post-account {padding:12px 14px;font-size:.9rem}
+.post-account p {margin:0 0 8px}
+.post-account .modal-actions {margin:0;gap:8px}
+.post-account .outline {padding:7px 11px;font-size:.82rem}
 
 .plan-benefits {padding-inline-start:1.2em; margin:12px 0 20px; display:grid; gap:.45em; line-height:1.4}
 .plan-benefits li::marker {color:var(--tone,var(--blue))}
