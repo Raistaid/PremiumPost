@@ -23,6 +23,7 @@ let state = load('pp_account_v3', {
   status:load('pp_v2_status','inactive'), plan:profiles.includes(oldPlan) ? oldPlan : profiles[0],
   month:1, used:0, booked:'', customer:'regular', history:load('pp_v2_history',[])
 });
+if (state.postConnected && state.postDemoVersion !== 3) { state.postOrders = loadPostDemo().orders; state.postDemoVersion = 3; save('pp_account_v3', state); }
 if (!customers[state.customer]) state.customer = 'regular';
 if (!Array.isArray(state.history)) state.history = [];
 if (!Number.isFinite(state.used)) state.used = 0;
@@ -97,8 +98,25 @@ function startPaidPeriod() {
   state.period=newPeriod(state.month,state.plan,state.lastChargeKop);
   state.period.person=customers[state.customer].name;
 }
+function syncDemoOrders() {
+  if (!state.postConnected || !state.period || state.plan === vip || !['active','pause_scheduled','cancel_scheduled'].includes(state.status)) return;
+  const orders = state.postOrders || loadPostDemo().orders;
+  if (!Array.isArray(state.importedPostOrders)) state.importedPostOrders = [];
+  let changed = false;
+  orders.forEach(order => {
+    if (state.importedPostOrders.includes(order.tracking)) return;
+    applyShipments(state.period, 1, order.priceKop);
+    state.importedPostOrders.push(order.tracking);
+    changed = true;
+  });
+  if (changed) { state.used = state.period.creditKop / 100; save('pp_account_v3', state); }
+}
 function account() {
+  syncDemoOrders();
+  if (window.refreshAccountLetter) window.refreshAccountLetter();
   const customer = customers[state.customer];
+  const personal = state.personal || (state.postConnected ? loadPostDemo().profile : {});
+  const postOrders = state.postConnected ? (state.postOrders || loadPostDemo().orders) : [];
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
   let choices;
   if (active) {
@@ -120,11 +138,25 @@ function account() {
   }
   const nextCharge = state.status === 'active' ? fee(state.plan) : 0;
   const accountStatus = `<div class="modal-box">${row('Профиль',state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan))}${row('Статус',statuses[state.status])}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div>`;
-  display('Мой кабинет', `<p>Демо-профиль · ${customer.name}</p>${current}${accountStatus}
-    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}
+  display('Мой кабинет', `<p>Демо-кабинет · данные сохраняются в этом браузере</p>
+    <h3>Аккаунт Почты России</h3><div class="modal-box">${state.postConnected ? '<p><b>Демо-аккаунт подключён</b></p><p>Связь показана только на этом устройстве. Данные Почты России не загружаются.</p>' + button('Обновить демо-данные','post-refresh','outline') + ' ' + button('Отключить','post-disconnect','outline') : '<p>Свяжите демо-аккаунт с Премиум, чтобы посмотреть, как будет выглядеть подключение.</p>' + button('Подключить аккаунт Почты','post-connect')}</div>
+    <h3>Личные данные</h3>${state.postConnected ? '<p class="small">Данные загружены из локальной демо-базы. Изменения сохраняются в браузере; обновление демо-данных заменит их исходным примером.</p>' : ''}<form id="personal-form"><label>ФИО<input class="field" name="name" maxlength="100" required value="${escapeHTML(personal.name || customer.name)}"></label><label>Телефон<input class="field" name="phone" type="tel" maxlength="40" value="${escapeHTML(personal.phone || '')}"></label><label>Электронная почта<input class="field" name="email" type="email" maxlength="254" value="${escapeHTML(personal.email || '')}"></label><label>Адрес<input class="field" name="address" maxlength="250" value="${escapeHTML(personal.address || '')}"></label><button class="btn" type="submit">Сохранить данные</button><p id="personal-status" role="status"></p></form>
+    <details class="account-orders"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${postOrders.length ? '<p class="small">Отправления из условной базы Почты России. При активной розничной подписке они учитываются один раз в текущем демо-периоде.</p>' + postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}</details>
+    <section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}
+    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}</section>
     <h3>Ваши привычки</h3><p>В демо-истории ${customer.count} отправл. в месяц по ${money(customer.price)}. Обычный сценарий — ${customer.habit}.</p>
     ${button('Для вас · подобрать профиль','recommend','outline')}
     <h3>История действий</h3>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}`);
+  $('#personal-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = form.elements.name.value.trim();
+    if (!name) { form.elements.name.setCustomValidity('Введите имя'); form.elements.name.reportValidity(); form.elements.name.setCustomValidity(''); return; }
+    state.personal = {name, phone:form.elements.phone.value.trim(), email:form.elements.email.value.trim(), address:form.elements.address.value.trim()};
+    save('pp_account_v3', state);
+    $('#personal-status').textContent = 'Данные сохранены на этом устройстве.';
+    if (window.refreshAccountLetter) window.refreshAccountLetter();
+  });
   bindRetailOperation();
 }
 function recommend() {
@@ -194,6 +226,9 @@ function action(name) {
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
   }
+  if (name === 'post-connect') return display('Подключение аккаунта Почты', `<p>Это демонстрация подключения. Вход в настоящий аккаунт и обмен данными с Почтой России не выполняются.</p><div class="modal-box"><b>Демо-аккаунт</b><p>Подключение будет сохранено только в этом браузере. Пример профиля и отправлений загрузится из локальной демо-базы и заменит текущие данные профиля.</p></div><div class="modal-actions">${button('Подтвердить демо-подключение','post-confirm')}${button('Назад','account','outline')}</div>`);
+  if (name === 'post-confirm' || name === 'post-refresh') { const data = loadPostDemo(); state.postConnected = true; state.personal = data.profile; state.postOrders = data.orders; state.postDemoVersion = 3; save('pp_account_v3', state); return account(); }
+  if (name === 'post-disconnect') { state.postConnected = false; delete state.postOrders; save('pp_account_v3', state); return account(); }
   if (name === 'benefit') return; // The shipment form validates and submits with either mouse or keyboard.
   if (name === 'suggest') return suggest();
   if (name === 'join-vip') return selectPlan(vip);
@@ -325,6 +360,8 @@ window.addEventListener('storage',event=>{
   }
   if (event.key === 'pp_account_v3') {
     state = load('pp_account_v3',state);
+    restorePeriods(state);
+    if (window.refreshAccountLetter) window.refreshAccountLetter();
     restorePeriods(state);
     if (screen === 'Мой кабинет' || (screen && state.status !== 'inactive' && document.querySelector('[data-action="pay"]'))) account();
   }

@@ -61,3 +61,12 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .paired-results span {font-size:.85rem}.paired-results strong {line-height:1.25;font-size:1.65rem;letter-spacing:-.04em}
 @media(max-width:740px){.letter-section{grid-template-columns:1fr;gap:16px}.letter-intro h2 br{display:none}.letter-intro h2 br:after{content:" "}.letter-intro>p:not(.overline){max-width:52ch;margin-top:9px}.letter-intro h2{max-width:16ch}}
 @media(max-width:380px){.compact-fields{grid-template-columns:1fr;gap:0}.month-switch button{padding:6px 9px}.letter-section{padding:16px}.paired-results div{padding:10px}}
+
+.account-orders {margin:24px 0; border:1px solid var(--line); border-radius:12px; padding:16px;}
+.account-orders summary {color:var(--blue); font-size:1.05rem;}
+.account-subscription {border-top:1px solid var(--line); margin-top:24px; padding-top:4px;}
+
+.order-compact {padding:11px 0; border-top:1px solid var(--line); font-size:.9rem;}
+.order-compact-head,.order-compact-meta {display:flex; justify-content:space-between; gap:8px 16px; align-items:baseline;}
+.order-compact-head strong {white-space:nowrap;}
+.order-compact-meta {color:var(--soft); font-size:.8rem; margin-top:4px; flex-wrap:wrap;}
