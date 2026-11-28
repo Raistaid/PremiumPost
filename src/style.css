@@ -127,6 +127,7 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .wb-form {display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}
 .wb-form label {flex:1;min-width:150px;font-size:.91rem}
 .wb-form .field {width:100%}
+.wb-form .btn {width:100%}
 .account-status {padding:18px;border-radius:14px;background:#eef1fb;border:1px solid #c9d2f0;margin:12px 0 16px}
 .account-status-head {display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .account-status-label {display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#555c70;font-weight:650}
@@ -277,7 +278,7 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .plan-switch .switch-card {display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .16s,background .16s}
 .plan-switch .switch-card .switch-name {font-weight:700;font-size:1.02rem}
 .plan-switch .switch-card .switch-desc {font-size:.8rem;color:var(--soft)}
-.plan-switch .switch-card b {margin-top:6px;color:var(--blue);white-space:nowrap}
+.plan-switch .switch-card b {margin-top:6px;color:var(--blue);white-space:nowrap;font-weight:400}
 .plan-switch .switch-card.is-active {border-color:var(--blue);background:#eef1fb;box-shadow:inset 0 0 0 1px var(--blue)}
 .plan-switch .switch-card:hover {border-color:var(--blue)}
 .wb-block {margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
@@ -287,9 +288,10 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .wb-badge {font-size:.78rem;font-weight:700;color:#243aa1;background:#eef1fb;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .wb-meter {height:8px;border-radius:999px;background:#ecebe3;overflow:hidden;margin:12px 0 6px}
 .wb-meter i {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#243aa1,#3b57c9)}
-.wb-form {display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.wb-form {display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:12px 0}
 .wb-form label {flex:1;min-width:150px;font-size:.91rem}
 .wb-form .field {width:100%}
+.wb-form .btn {width:100%}
 
 /* Письмо Анны: зелёные действия */
 .letter-actions .btn {background:#2f6b47;color:#fff}
@@ -348,7 +350,7 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .cabinet .modal-actions {gap:12px;margin:16px 0}
 .cabinet .row {padding:9px 0}
 .cabinet .benefit-list {gap:10px}
-.cabinet .plan-switch {margin:22px 0 8px}
+.cabinet .plan-switch {margin:30px 0 8px}
 .cabinet .cabinet-section {margin-top:22px;padding-top:14px}
 .cabinet .modal-box {margin:18px 0}
 

@@ -244,7 +244,7 @@ function wbAccountTools() {
     <p class="small">Использовано: <span id="wb-used">${money(used / 100)}</span> из ${money(wbCapKop / 100)}.</p>
     <form id="wb-form" class="wb-form"><label>Сумма заказа, ₽<input class="field" name="amount" type="number" min="1" max="100000" step="0.01" value="3000" required></label><button class="btn" type="submit">Рассчитать скидку</button></form>
     <div id="wb-result" aria-live="polite"></div>
-    <p class="small">Гипотеза: скидка действует при наличии договора с Wildberries. Демо не связано с реальными заказами.</p></section>`;
+    </section>`;
 }
 function bindWbOperation() {
   const form = document.getElementById('wb-form');
