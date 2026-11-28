@@ -88,12 +88,12 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .holiday-archive summary {cursor:pointer;font-weight:600;color:#243aa1;margin-bottom:4px}
 @media(max-width:740px){.holiday-grid{grid-template-columns:1fr}.holiday-card h3,.modal-content .holiday-card h3{font-size:18px}}
 #holiday-banner[hidden] {display:none}
-.holiday-banner {width:min(100%,900px);margin:10px auto 0;display:flex;align-items:center;gap:14px;padding:18px 22px;border:0;border-radius:18px;background:linear-gradient(120deg,#224e3e,#2f5f4a);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #224e3e26}
-.holiday-banner:hover {background:#1b4033}
-.holiday-banner-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:1.45rem;flex:none}
+.holiday-banner {width:min(100%,1100px);margin:10px auto 0;display:flex;align-items:center;gap:12px;padding:12px 20px;border:0;border-radius:16px;background:linear-gradient(120deg,#2f6b47,#4a8a63);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #2f6b4726}
+.holiday-banner:hover {background:#255a3a}
+.holiday-banner-icon {display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ffffff24;font-size:1.3rem;flex:none}
 .holiday-banner-text {flex:1;min-width:0}
-.holiday-banner-text b {display:block;font-size:1.05rem;color:#fffaf0}
-.holiday-banner-text small {display:block;color:#d9e6dd;font-size:.84rem}
+.holiday-banner-text b {display:block;font-size:1rem;color:#fffaf0}
+.holiday-banner-text small {display:inline;color:#e3f0e7;font-size:.8rem}
 .holiday-banner i {font-style:normal;color:#fffaf0;font-weight:650;white-space:nowrap}
 .holiday-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .holiday-icon {display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fff0cc;font-size:1.05rem;flex:none}
@@ -240,7 +240,8 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .holiday-demo summary {cursor:pointer;font-weight:600;color:#243aa1}
 .holiday-demo label {display:block;margin:10px 0 0;font-size:.9rem}
 .holiday-demo .field {margin-top:5px;display:block;width:100%}
-.holiday-banner-text em {display:block;font-style:normal;color:#f0d7b0;font-size:.8rem;margin-top:2px}
+.holiday-banner-text em {display:inline;font-style:normal;color:#ffe9b8;font-size:.8rem;margin-left:8px}
+.holiday-banner-text em:before {content:'· ';opacity:.7}
 
 /* Экран оплаты и кабинет */
 .purchase {display:flex;flex-direction:column;gap:14px}
@@ -293,3 +294,6 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .letter-actions .btn:hover {background:#255a3a}
 .letter-actions .outline {border-color:#2f6b47;color:#2f6b47}
 .letter-actions .outline:hover {background:#e6f0e6}
+
+/* «Перед продлением» — заметнее */
+.letter-intro .overline {display:inline-block;font-size:.76rem;letter-spacing:.12em;color:#2f6b47;background:#dcebdd;padding:5px 11px;border-radius:999px;font-weight:700;margin-bottom:14px}
