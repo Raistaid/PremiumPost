@@ -57,14 +57,14 @@ function display(title, body) {
 function renderPlanProgress() {
   const host = document.getElementById('plan-progress');
   if (!host) return;
-  const steps = ['Без спешки', 'Комфорт', 'Забота', 'Дело в конверте'];
+  const steps = ['Комфорт', 'Забота', 'Дело в конверте'];
   const privateActive = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
   const paused = state.status === 'paused';
-  let index = 0, label = 'Без спешки', price = 0, badge = 'Бесплатно', on = false;
-  if ((privateActive || paused) && state.plan === care) { index = 2; label = 'Забота'; price = 199; badge = paused ? 'На паузе' : 'Оформлена'; on = !paused; }
-  else if ((privateActive || paused) && state.plan !== care) { index = 1; label = 'Комфорт'; price = 99; badge = paused ? 'На паузе' : 'Оформлена'; on = !paused; }
-  else if (typeof company !== 'undefined' && company.active) { index = 3; label = 'Дело в конверте'; price = 299; badge = 'Оформлена'; on = true; }
-  const fill = Math.round(index / (steps.length - 1) * 100);
+  let index = -1, label = 'Без спешки', price = 0, badge = 'Бесплатно', on = false;
+  if ((privateActive || paused) && state.plan === care) { index = 1; label = 'Забота'; price = 199; badge = paused ? 'На паузе' : 'Оформлена'; on = !paused; }
+  else if ((privateActive || paused) && state.plan !== care) { index = 0; label = 'Комфорт'; price = 99; badge = paused ? 'На паузе' : 'Оформлена'; on = !paused; }
+  else if (typeof company !== 'undefined' && company.active) { index = 2; label = 'Дело в конверте'; price = 299; badge = 'Оформлена'; on = true; }
+  const fill = index < 0 ? 0 : Math.round((index + 1) / steps.length * 100);
   host.innerHTML = `<div class="plan-progress-head"><span>${label} · ${price} ₽</span><span class="plan-progress-badge${on ? ' is-on' : ''}">${badge}</span></div>
     <div class="plan-progress-track" role="progressbar" aria-label="Текущая подписка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}"><span style="width:${fill}%"></span></div>
     <div class="plan-progress-steps">${steps.map((step, i) => `<span class="${i === index ? 'is-current' : i < index ? 'is-done' : ''}">${step}</span>`).join('')}</div>`;
