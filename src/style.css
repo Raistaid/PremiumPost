@@ -156,7 +156,9 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .modal-head strong {font-size:1.05rem;font-weight:700}
 .account-subscription {border-top:0;margin-top:0;padding-top:0}
 .cabinet-section {border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
-.cabinet-section > summary {cursor:pointer;font-weight:650;color:#243aa1;font-size:1.02rem}
+.cabinet-section > summary {cursor:pointer;font-weight:700;color:var(--ink);font-size:1.06rem;padding:6px 4px;border-radius:8px;transition:background .16s}
+.cabinet-section > summary:hover {background:#f4f3ec}
+.cabinet-section > summary::marker {color:var(--ink)}
 .cabinet-section[open] > summary {margin-bottom:8px}
 .plan-switch {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .plan-switch button {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:600;color:var(--ink)}
@@ -325,3 +327,7 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .plan-subscribed {font-size:1.05rem;font-weight:700;color:#25622c;background:#e3f2e3;border-radius:999px;padding:7px 14px;white-space:nowrap}
 
 #holiday-banner {width:100%}
+
+/* Кабинет: заметные кнопки внизу */
+.cabinet-actions .outline {color:var(--ink);border-color:#c5c3ba;font-weight:600}
+.cabinet-actions .outline:hover {background:#f1efe6}

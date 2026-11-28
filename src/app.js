@@ -206,7 +206,7 @@ function account() {
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
     <details class="cabinet-section"><summary>Печатные открытки · ${(state.printOrders || []).length}</summary>${(state.printOrders || []).length ? state.printOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.title)}</b><strong>${money(order.price)}</strong></div><div class="order-compact-meta"><span>${order.format === 'a6' ? 'A6' : '10×15'} · ${order.delivery === 'pickup' ? 'самовывоз' : 'доставка'} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : '<p>Печатных открыток пока нет.</p>'}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
-    <div class="modal-actions">${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}</div>`);
+    <div class="modal-actions cabinet-actions">${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}</div>`);
   $('#personal-form').addEventListener('submit', event => {
     event.preventDefault();
     const form = event.currentTarget;
