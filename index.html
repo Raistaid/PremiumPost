@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#243ba0"><meta name="description" content="Сравните профили Почты Премиум, посчитайте выгоду и загляните в демо-кабинет. Концепция для PostCode Challenge.">
-<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=21">
+<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=22">
 </head><body><a class="skip" href="#plans">К подпискам</a>
 <header class="wrap"><a class="brand" href="#home" aria-label="Почта Премиум, на главную"><span class="wordmark">ПОЧТА<br>РОССИИ</span><i></i><strong>Премиум</strong></a>
 <nav aria-label="Разделы сайта"><a href="#plans">Подписки</a><a href="#calc">Калькулятор</a><a href="#business">Бизнесу</a><a href="#club">Почтовый клуб</a></nav>
@@ -12,7 +12,7 @@
 <div class="hero-text"><div class="overline hero-kicker"><span class="mail-lines" aria-hidden="true"></span>Почта Премиум</div>
 <h1 id="h-title">Ближе,<br>даже издалека.</h1><p>Посылки родным — со скидкой. Перед продлением покажем, сколько вы сэкономили и стоит ли продолжать.</p>
 <div class="hero-actions"><a class="btn white" href="#plans">Выбрать подписку <b aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></b></a></div></div></section>
-<section id="plans" class="section"><div class="section-head"><div><h2>Ваша подписка</h2></div><button class="textbtn" data-open="recommend">Для вас · подобрать профиль <span>→</span></button></div>
+<section id="plans" class="section"><div class="section-head"><div><h2>Ваша подписка</h2></div></div>
 <div id="plan-progress" class="plan-progress" aria-live="polite"></div>
 <div class="plan-grid">
 <article class="plan comfort"><div class="stamp-holder"><img class="stamp" src="assets/comfort.webp" alt="" width="100" height="100"></div><div class="plan-badge">Базовая</div><h3>Комфорт</h3><p>Скидка 10% на отправления и упаковку, до 200 ₽ в месяц. И открытка каждый месяц.</p><button class="plan-button" data-profile="Комфорт" aria-label="Посмотреть условия базовой подписки Комфорт"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
@@ -27,10 +27,19 @@
   </div>
   <div id="anna-story"></div>
 </section>
-<section id="calc" class="section calculator"><div class="calc-inputs"><p class="overline">Калькулятор подписки</p><h2>Окупится ли <br>подписка?</h2><p>Возьмём ваши обычные расходы за месяц с учётом уже действующих скидок.</p><label class="input-row">Что посчитать? <select id="service" class="field"><option value="650">Посылки</option><option value="180">Упаковку</option><option value="120">Письма</option></select></label><div class="input-row"><span id="countLabel">Количество за месяц</span><div class="stepper" role="group" aria-labelledby="countLabel"><button id="minus" aria-label="На одно меньше">−</button><b id="countDisplay">4</b><button id="plus" aria-label="На одно больше">+</button></div></div>
+<section id="calc" class="section calculator"><div class="calc-inputs"><p class="overline calc-kicker">Калькулятор подписки</p><h2>Окупится ли <br>подписка?</h2><p>Возьмём ваши обычные расходы за месяц с учётом уже действующих скидок.</p><label class="input-row">Что посчитать? <select id="service" class="field"><option value="650">Посылки</option><option value="180">Упаковку</option><option value="120">Письма</option></select></label><div class="input-row"><span id="countLabel">Количество за месяц</span><div class="stepper" role="group" aria-labelledby="countLabel"><button id="minus" aria-label="На одно меньше">−</button><b id="countDisplay">4</b><button id="plus" aria-label="На одно больше">+</button></div></div>
 <label class="input-row" for="price">Цена за единицу, ₽ <input id="price" type="number" min="0" max="100000" step="0.01" value="650"></label></div>
 <div class="receipt calc-result" aria-live="polite"><div class="receipt-head">ПОЧТА ПРЕМИУМ <span>РАСЧЁТ</span></div><p id="resultLabel"></p><strong id="net"></strong><div class="row"><span>Скидка за месяц</span><b id="gross"></b></div><div class="row"><span>Стоимость подписки</span><b>−99 ₽</b></div><div class="row"><span>До окупаемости</span><b id="payback"></b></div><p id="resultText"></p><button class="btn wide" id="joinCalc">Посмотреть профиль</button></div></section>
-<section id="services" class="section"><div class="section-head"><h2>Сервисы Почты</h2><span class="context">На сайте pochta.ru ↗</span></div><div class="service-row"><a href="https://www.pochta.ru/tracking">Отследить отправление ↗</a><a href="https://www.pochta.ru/shipment">Отправить посылку ↗</a><a href="https://www.pochta.ru/offices">Найти отделение ↗</a><a href="https://podpiska.pochta.ru/">Выписать журнал ↗</a></div></section>
+<section id="services" class="section"><div class="section-head"><h2>Сервисы Почты</h2><span class="context">На сайте pochta.ru</span></div><div class="service-row">
+<a href="https://www.pochta.ru/tracking"><span class="service-icon" aria-hidden="true">📦</span>Отследить отправление</a>
+<a href="https://www.pochta.ru/shipment"><span class="service-icon" aria-hidden="true">✉️</span>Отправить посылку</a>
+<a href="https://www.pochta.ru/offices"><span class="service-icon" aria-hidden="true">📍</span>Найти отделение</a>
+<a href="https://www.pochta.ru/shipment"><span class="service-icon" aria-hidden="true">🧮</span>Рассчитать доставку</a>
+<a href="https://www.pochta.ru/shipment"><span class="service-icon" aria-hidden="true">💌</span>Отправить письмо</a>
+<a href="https://podpiska.pochta.ru/"><span class="service-icon" aria-hidden="true">📰</span>Выписать журнал</a>
+<a href="https://www.pochtabank.ru/"><span class="service-icon" aria-hidden="true">💳</span>Почта Банк</a>
+<a href="https://www.pochta.ru/support"><span class="service-icon" aria-hidden="true">💬</span>Помощь и поддержка</a>
+</div></section>
 <section class="section duo"><article id="business" class="feature biz"><p class="overline">Для бизнеса</p><h2>Дело в конверте</h2><p>Соберите готовые заказы в одну сдачу, назначьте ответственного и скачайте реестр. Один счёт и общий лимит на команду.</p><button class="btn" data-open="business">Открыть кабинет компании</button></article>
 <article id="club" class="feature club"><p class="overline">Почтовый клуб</p><h2>Пара тёплых строк</h2><p>Выберите марку и подпишите открытку. Её можно сохранить и отправить близким.</p><button class="btn ink" data-open="postcard">Подписать открытку</button><button class="textbtn" data-open="game">Играть в Swipe100 →</button></article></section>
 <section class="section faq"><div><p class="overline">О подписке</p><h2>Частые вопросы</h2></div><div>
@@ -40,11 +49,11 @@
 <details><summary>Как поставить подписку на паузу?</summary><p>Откройте «Мой кабинет» и выберите паузу или отмену. Льготы действуют до конца демо-периода. В кабинете можно перейти к следующему месяцу и проверить результат.</p></details>
 <details><summary>Это действующие тарифы Почты России?</summary><p>Это хакатонная концепция. Цены и профили демонстрационные. Платежи, партнёрские договоры и очередь в отделении имитируются.</p></details>
 <button class="textbtn" id="waitlist">Попробовать демо-предзапись →</button></div></section>
-</main><footer><div class="wrap"><div><p>Концепция для PostCode Challenge. Все данные демонстрационные.</p></div><button class="textbtn" data-open="economics">Экономика проекта →</button></div></footer>
+</main><footer><div class="wrap"><div></div><button class="textbtn" data-open="economics">Экономика проекта →</button></div></footer>
 <dialog id="modal" aria-labelledby="dialog-title"><div class="modal-head"><strong>Почта Премиум</strong><button id="close" aria-label="Закрыть">×</button></div><div id="modalContent"></div></dialog>
-<script src="src/renewal.js?v=21" defer></script>
-<script src="src/dispatch.js?v=21" defer></script>
-<script src="src/basket.js?v=21" defer></script>
-<script src="src/holidays.js?v=21" defer></script>
-<script src="src/post-demo-db.js?v=21" defer></script>
-<script src="src/app.js?v=21" defer></script></body></html>
+<script src="src/renewal.js?v=22" defer></script>
+<script src="src/dispatch.js?v=22" defer></script>
+<script src="src/basket.js?v=22" defer></script>
+<script src="src/holidays.js?v=22" defer></script>
+<script src="src/post-demo-db.js?v=22" defer></script>
+<script src="src/app.js?v=22" defer></script></body></html>
