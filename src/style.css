@@ -6,3 +6,58 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 @media(max-width:740px){.wrap{width:calc(100% - 32px)}header{height:auto;min-height:66px;flex-wrap:wrap;gap:0;padding:14px 0 10px}.brand{gap:10px}.brand strong{font-size:1.17rem}nav{order:3;width:100%;justify-content:space-between;padding-top:12px;font-size:.82rem}header .account-btn{font-size:.83rem;padding:8px 12px}.hero{display:flex;flex-direction:column;border-radius:16px}.hero-text{width:100%;padding:26px 23px 0}.hero-text h1{font-size:clamp(45px,9vw,64px);margin:11px 0}.hero-image{position:relative;inset:auto;order:2;height:clamp(195px,50vw,320px);margin-top:8px}.hero-image img{object-fit:contain}.hero-image:after{background:linear-gradient(#233698,transparent 20%)}.hero-actions{gap:14px;margin-top:17px}.hero-actions .btn{padding:10px 13px}.plan-grid{grid-template-columns:1fr 1fr}.more-plans{grid-template-columns:1fr}.more-plans button{flex-wrap:nowrap;padding:12px}.more-plans i{margin-left:auto}.section{margin-top:36px}.section-head{align-items:center}.intro{font-size:.94rem}.calculator,.faq,.duo{grid-template-columns:1fr}.service-row{grid-template-columns:1fr 1fr}.duo{gap:12px}.calc-inputs h2 br{display:none}.calc-inputs h2 br:after{content:" "}.feature .textbtn{margin:12px 0 0;display:block}.plan p{font-size:.86rem}.modal-content{padding:17px}.stamp-holder{height:73px}.stamp{width:62px;height:62px}footer .wrap{align-items:flex-start;flex-direction:column}}@media(max-width:375px){.hero-actions{align-items:flex-start;flex-direction:column}.plan{padding:12px}.section-head{flex-wrap:wrap}.economics-fields{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 @media(max-width:740px){.service-row{grid-template-columns:repeat(2,minmax(0,1fr))}.service-row a{overflow-wrap:anywhere;padding:12px}.input-row .field{max-width:52%;margin:0;padding:8px 4px}.input-row,.calculator>*{min-width:0}}
 @media(max-width:375px){nav{gap:5px;font-size:.76rem}.stepper{gap:4px}.plan h3{font-size:22px}.calculator{padding:18px}}
+
+/* A printed monthly statement, shared by the sample and the account. */
+.letter-section {
+  display:grid;
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:clamp(25px,5vw,74px);
+  padding:clamp(23px,3.6vw,56px);
+  border:1px solid #d5dcd9;
+  border-radius:20px;
+  background:#e9eee9;
+}
+.letter-intro > p:not(.overline) {max-width:37ch;margin-top:18px}
+.letter-intro .story-intro {color:#394d43;font-size:.93rem}
+#anna-story {min-width:0}
+.month-switch {display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.month-switch button {padding:6px 14px;background:transparent;color:#315443;border:1px solid #829989;border-radius:18px;font-size:.87rem}
+.month-switch [aria-pressed=true] {background:#2c4d3d;color:white;border-color:#2c4d3d}
+.month-letter {position:relative;padding:22px clamp(18px,2.4vw,32px);background:#fff9e9;color:#272e31;border:1px solid #d5cbb3;box-shadow:0 3px 8px #34341c0c;border-radius:5px;overflow:hidden}
+.month-letter:before {content:"";position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(125deg,#314786 0 13px,#f9f2df 13px 25px,#b95b4c 25px 38px,#f9f2df 38px 50px)}
+.letter-top {display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.letter-label,.letter-period {font-size:.73rem;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
+.letter-label {color:#635641}.letter-period {margin-top:3px;color:#3c4860;font-size:.86rem}
+.letter-stamp {width:62px;height:62px;object-fit:cover;background:#fffcf4;padding:4px;transform:rotate(5deg);outline:2px dotted #b0a48c;outline-offset:-1px}
+.month-letter h3,.modal-content .month-letter h3 {font-size:clamp(23px,2vw,32px);line-height:1.12;margin:10px 0 8px;max-width:24ch}
+.month-letter p,.modal-content .month-letter p {font-size:.94rem;line-height:1.45;margin:7px 0 14px;max-width:48ch}
+.letter-ledger {border-top:1px dashed #beb399;margin:0;padding-top:7px}
+.letter-ledger div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:.84rem}
+.letter-ledger dd {font-weight:630;margin:0;text-align:right}
+.letter-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.choice-note {flex-basis:100%;font-size:.91rem;font-weight:600}
+.compact-fields {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0}
+.compact-fields > label {min-width:0;font-size:.91rem}
+.compact-fields .field {width:100%;min-width:0}
+.retail-operation {margin-top:20px}
+.archive-letters {margin:18px 0}.archive-letters summary,.modal-content details summary {cursor:pointer;font-weight:600}
+.archive-letters .month-letter {margin-top:12px}
+.dispatch-entry {padding:16px 18px;border-radius:12px;background:#e5ecf7}
+.dispatch-entry b {font-size:1.1rem}
+.order-list {border:0;padding:0;margin:18px 0}
+.order-list legend {font-weight:620;margin-bottom:6px}
+.order-entry {display:flex;align-items:flex-start;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.order-entry input {margin-top:5px}
+.order-entry b,.order-entry small,.order-entry em {display:block}
+.order-entry small {font-size:.8rem;color:#475260}.order-entry em {font-style:normal;font-size:.82rem;color:#7a412b}
+.saved-visit,.dispatch-notice {border-radius:9px;padding:12px 16px;background:#e8eee7;margin-bottom:10px}
+.saved-visit .textbtn {margin-right:16px}
+.basket-model {padding-bottom:16px;border-bottom:1px solid var(--line)}
+.paired-results {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.paired-results div {border-radius:10px;padding:12px 14px;background:#e6eee4}
+.paired-results div+div {background:#e8ebf8}
+.paired-results span,.paired-results strong {display:block}
+.paired-results span {font-size:.85rem}.paired-results strong {line-height:1.25;font-size:1.65rem;letter-spacing:-.04em}
+@media(max-width:740px){.letter-section{grid-template-columns:1fr;gap:16px}.letter-intro h2 br{display:none}.letter-intro h2 br:after{content:" "}.letter-intro>p:not(.overline){max-width:52ch;margin-top:9px}.letter-intro h2{max-width:16ch}}
+@media(max-width:380px){.compact-fields{grid-template-columns:1fr;gap:0}.month-switch button{padding:6px 9px}.letter-section{padding:16px}.paired-results div{padding:10px}}
