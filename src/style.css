@@ -351,3 +351,6 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .cabinet .plan-switch {margin:22px 0 8px}
 .cabinet .cabinet-section {margin-top:22px;padding-top:14px}
 .cabinet .modal-box {margin:18px 0}
+
+/* Карточка подписки: статус в левом верхнем углу */
+.account-status-topline {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
