@@ -95,6 +95,9 @@ function calculate() {
 }
 const comfortBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку</li><li>До 200 ₽ скидки за месяц</li><li>Тематическая открытка каждый месяц</li></ul>';
 const vipBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку, до 200 ₽ за месяц</li><li>Тематическая открытка каждый месяц</li><li>Визит в отделение по записи</li><li>Бесплатная упаковка</li><li>Персональная поддержка</li></ul>';
+let selectedTerm = 1;
+const termPrice = (monthly, months) => monthly * months * (months === 12 ? 0.8 : months === 6 ? 0.9 : 1);
+function termOptions(monthly) { return [1,6,12].map(months => `<option value="${months}" ${months === selectedTerm ? 'selected' : ''}>${months === 1 ? '1 месяц' : months === 6 ? '6 месяцев · скидка 10%' : '12 месяцев · скидка 20%'} — ${money(termPrice(monthly, months))}</option>`).join(''); }
 function selectPlan(name) {
   selected = name;
   mark('conditions');
@@ -103,7 +106,7 @@ function selectPlan(name) {
     return;
   }
   const terms = name === vip ? vipBenefits : comfortBenefits;
-  display(escapeHTML(name), `${terms}<div class="modal-box">${row('За один месяц',money(fee(name)))}${row('Продление','Каждый демо-месяц')}</div><p>Можно поставить на паузу или отменить до следующего периода. Карта и настоящие деньги для демо не нужны.</p>${button('Оплатить в демо · '+money(fee(name)),'pay')}`);
+  display(escapeHTML(name), `${terms}<label>Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label><p>Оплата за выбранный срок целиком. Продление и пауза доступны после окончания оплаченного срока.</p>${button('Оплатить в демо','pay')}`);
 }
 const statuses = {inactive:'Бесплатный профиль',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
 if (!statuses[state.status]) state.status = 'inactive';
@@ -112,7 +115,7 @@ function startPaidPeriod() {
   state.status='active';
   state.used=0;
   state.booked='';
-  state.lastChargeKop=inKopecks(fee(state.plan));
+  state.lastChargeKop=state.termMonthlyKop || inKopecks(fee(state.plan));
   state.period=newPeriod(state.month,state.plan,state.lastChargeKop);
   state.period.person=customers[state.customer].name;
 }
@@ -138,7 +141,7 @@ function account() {
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
   let choices;
   if (active) {
-    choices = state.status === 'active'
+    choices = state.termRemaining > 1 ? '' : state.status === 'active'
       ? button('Пауза','pause','outline') + button('Отменить','cancel','outline')
       : button('Сохранить подписку','retain','outline');
     choices += button('Следующий демо-месяц','next','outline');
@@ -154,8 +157,8 @@ function account() {
   } else if (active) {
     current = monthLetter(state.period, state.period.person || customer.name, `Месяц ${state.month}`) + retailAccountTools();
   }
-  const nextCharge = state.status === 'active' ? fee(state.plan) : 0;
-  const accountStatus = `<div class="modal-box">${row('Профиль',state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan))}${row('Статус',statuses[state.status])}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div>`;
+  const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
+  const accountStatus = `<div class="modal-box">${row('Профиль',state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan))}${row('Статус',statuses[state.status])}${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div>`;
   display('Мой кабинет', `<p>Демо-кабинет · данные сохраняются в этом браузере</p>
     <h3>Аккаунт Почты России</h3><div class="modal-box">${state.postConnected ? '<p><b>Демо-аккаунт подключён</b></p><p>Связь показана только на этом устройстве. Данные Почты России не загружаются.</p>' + button('Обновить демо-данные','post-refresh','outline') + ' ' + button('Отключить','post-disconnect','outline') : '<p>Свяжите демо-аккаунт с Премиум, чтобы посмотреть, как будет выглядеть подключение.</p>' + button('Подключить аккаунт Почты','post-connect')}</div>
     <h3>Личные данные</h3>${state.postConnected ? '<p class="small">Данные загружены из локальной демо-базы. Изменения сохраняются в браузере; обновление демо-данных заменит их исходным примером.</p>' : ''}<form id="personal-form"><label>ФИО<input class="field" name="name" maxlength="100" required value="${escapeHTML(personal.name || customer.name)}"></label><label>Телефон<input class="field" name="phone" type="tel" maxlength="40" value="${escapeHTML(personal.phone || '')}"></label><label>Электронная почта<input class="field" name="email" type="email" maxlength="254" value="${escapeHTML(personal.email || '')}"></label><label>Адрес<input class="field" name="address" maxlength="250" value="${escapeHTML(personal.address || '')}"></label><button class="btn" type="submit">Сохранить данные</button><p id="personal-status" role="status"></p></form>
@@ -265,13 +268,16 @@ function action(name) {
   if (name === 'pay' && state.status === 'inactive') {
     mark('paid');
     state.plan = selected;
+    const months = Number($('#retail-term')?.value || 1);
+    state.termRemaining = months;
+    state.termMonthlyKop = Math.round(inKopecks(termPrice(fee(selected), months)) / months);
     startPaidPeriod();
-    record('Демо-оплата · '+selected+' · '+money(fee(selected)));
+    record('Демо-оплата · '+selected+' · '+months+' мес. · '+money(termPrice(fee(selected), months)));
   } else if (name === 'book') {
     state.booked = '14:20–14:30';
     record('Приоритетный талон П-07 · Сосновое');
     return vipView();
-  } else if (name === 'pause' || name === 'cancel') {
+  } else if ((name === 'pause' || name === 'cancel') && !(state.termRemaining > 1)) {
     state.status = name === 'pause' ? 'pause_scheduled' : 'cancel_scheduled';
     record(name === 'pause' ? 'Пауза с конца периода' : 'Отмена с конца периода');
   } else if (name === 'next') {
@@ -281,9 +287,10 @@ function action(name) {
     state.booked='';
     if (state.status === 'cancel_scheduled') state.status='inactive';
     if (state.status === 'pause_scheduled') state.status='paused';
+    if (state.termRemaining > 1) state.termRemaining--; else { state.termRemaining = 1; state.termMonthlyKop = inKopecks(fee(state.plan)); }
     if (state.status === 'active') startPaidPeriod();
     else state.lastChargeKop=0;
-    record(state.status === 'active' ? 'Демо-продление · '+money(fee(state.plan)) : 'Наступил новый период · списано 0 ₽');
+    record(state.status === 'active' ? (state.termRemaining > 1 ? 'Начат оплаченный демо-месяц · списано 0 ₽' : 'Следующий демо-месяц') : 'Наступил новый период · списано 0 ₽');
   } else if (name === 'resume' && state.status === 'paused') {
     startPaidPeriod();
     record('Возобновлена · демо-оплата '+money(fee(state.plan)));
@@ -335,13 +342,13 @@ function businessView() {
   display('Дело в конверте', `<p class="plan-rate">299 ₽ в месяц за команду</p><ul class="plan-benefits"><li>До 5 участников</li><li>Скидка 5% на отправления, до 600 ₽ за период на команду</li><li>Общий реестр и счёт</li></ul>
     <label>Режим демо<select id="role" class="field"><option value="admin">Владелец команды</option><option value="member" ${admin?'':'selected'}>Участник команды</option></select></label>
     ${company.active ? '<div class="dispatch-entry"><b>Одна сдача для мастерской</b><p>Выберите день, отделение и ответственного за готовые заказы.</p><button class="btn" data-biz="dispatch">План визитов</button></div>' : ''}
-    <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 600 ₽')}${row('Выгода после платы',money(company.active?company.used-299:0))}${row('Счёт',company.invoice?'Д-001 · 299 ₽':'Ещё не выставлен')}</div>
-    <details><summary>Состав команды · ${company.members}</summary><ul>${team.map(person=>`<li>${person}</li>`).join('')}</ul></details><div class="modal-actions">${admin&&company.invoice?'<button class="outline" data-biz="document">Скачать демо-счёт</button>':''}${admin&&!company.active?'<button class="btn" data-biz="connect">Подключить в демо</button>':''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
+    <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${company.active ? row('Оплаченный срок', (company.termMonths || 1)+' мес. · '+money(company.termTotal || businessFee)) : ''}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 600 ₽')}${row('Выгода после платы',money(company.active?company.used-(company.termTotal || businessFee)/(company.termMonths || 1):0))}${row('Счёт',company.invoice?'Д-001 · '+money(company.termTotal || businessFee):'Ещё не выставлен')}</div>
+    <details><summary>Состав команды · ${company.members}</summary><ul>${team.map(person=>`<li>${person}</li>`).join('')}</ul></details><div class="modal-actions">${admin&&company.invoice?'<button class="outline" data-biz="document">Скачать демо-счёт</button>':''}${admin&&!company.active?`<label>Срок подписки<select id="business-term" class="field">${termOptions(businessFee)}</select></label><button class="btn" data-biz="connect">Подключить в демо</button>`:''}${company.active?'<button class="btn" data-biz="operation">Отправление на 1 000 ₽</button>':''}${admin&&company.active?'<button class="outline" data-biz="member">Добавить участника</button><button class="outline" data-biz="invoice">Выставить счёт</button><button class="outline" data-biz="export">Скачать отчёт CSV</button>':''}</div><p class="small" id="biz-message" role="status">${admin?'Владелец управляет составом команды и отчётами.':'Участник может регистрировать отправления. Финансовыми документами управляет владелец.'}</p>`);
   $('#role').onchange=()=>{company.role=$('#role').value;save('pp_v2_company',company);businessView();};
   content.querySelectorAll('[data-biz]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.biz;
     if(a==='dispatch') return dispatchView();
-    if(a==='connect') company.active=true;
+    if(a==='connect') { company.termMonths = Number($('#business-term').value); company.termTotal = termPrice(businessFee, company.termMonths); company.active=true; }
     if(a==='member') {
       if(company.members>=5){$('#biz-message').textContent='Все пять мест в команде заняты.';return;}
       company.members++;
@@ -349,12 +356,12 @@ function businessView() {
     if(a==='operation') {company.spend=total+1000;company.used=businessCreditKop(inKopecks(company.spend))/100;}
     if(a==='invoice') company.invoice=true;
     if(a==='document') {
-      const invoice = ['ДЕМОНСТРАЦИОННЫЙ СЧЁТ Д-001', 'Получатель услуги: мастерская «Бумага»', 'Тариф: Дело в конверте', 'Период: один демо-месяц', 'Количество: 1', 'К оплате в демо: 299 ₽', 'Платёжные реквизиты отсутствуют.'].join('\n');
+      const invoice = ['ДЕМОНСТРАЦИОННЫЙ СЧЁТ Д-001', 'Получатель услуги: мастерская «Бумага»', 'Тариф: Дело в конверте', 'Период: '+(company.termMonths || 1)+' мес.', 'Количество: 1', 'К оплате в демо: '+money(company.termTotal || businessFee), 'Платёжные реквизиты отсутствуют.'].join('\n');
       downloadFile('Счёт-Д-001.txt',invoice,'text/plain;charset=utf-8');
       return;
     }
     if(a==='export') {
-      const csv=['Компания;Участники;Расходы;Скидка;Чистая выгода;Счёт;Запланированные визиты',['Мастерская Бумага',company.members,total,company.used,company.used-businessFee,company.invoice?'Д-001':'—',(company.visits || []).length].join(';')].join('\n');
+      const csv=['Компания;Участники;Расходы;Скидка;Чистая выгода;Счёт;Запланированные визиты',['Мастерская Бумага',company.members,total,company.used,company.used-(company.termTotal || businessFee)/(company.termMonths || 1),company.invoice?'Д-001':'—',(company.visits || []).length].join(';')].join('\n');
       downloadFile('Команда-отчёт.csv','\ufeff'+csv,'text/csv;charset=utf-8');
       return;
     }
@@ -402,3 +409,13 @@ window.addEventListener('storage',event=>{
     renderPlanProgress();
   }
 });
+
+const termButtons = document.querySelectorAll('[data-term]');
+function updateTermDisplay() {
+  termButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.term) === selectedTerm)));
+  document.querySelectorAll('.plan-periods').forEach(periods => {
+    periods.querySelectorAll(':scope > span').forEach((item, index) => { item.hidden = [1, 6, 12][index] !== selectedTerm; });
+  });
+}
+termButtons.forEach(button => button.addEventListener('click', () => { selectedTerm = Number(button.dataset.term); updateTermDisplay(); }));
+updateTermDisplay();
