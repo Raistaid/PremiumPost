@@ -165,7 +165,7 @@ function bindRetailOperation() {
 }
 
 function pastLetters(customerName) {
-  const letters = state.closedPeriods.filter(period=>period.plan !== vip);
+  const letters = state.closedPeriods.filter(period=>period.plan !== care);
   if (!letters.length) return '';
   return `<details class="archive-letters"><summary>Архив открыток · ${letters.length}</summary>
     ${letters.slice().reverse().map(period=>monthLetter(period, period.person || customerName, `Месяц ${period.number}`)).join('')}</details>`;

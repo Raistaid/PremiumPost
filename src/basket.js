@@ -8,7 +8,7 @@ function currentBaskets() {
   for (const [index,period] of annaPeriods('undecided').entries()) {
     baskets['anna'+index] = {label:index ? 'Анна · ноябрь' : 'Анна · октябрь',spend:period.spendKop,credit:period.creditKop,charged:period.chargedKop};
   }
-  if (state.period && state.period.plan !== vip && !state.period.partial) {
+  if (state.period && state.period.plan !== care && !state.period.partial) {
     const p = state.period;
     baskets.personal = {label:'Мой кабинет · текущий месяц',spend:p.spendKop,credit:p.creditKop,charged:p.chargedKop};
   }
