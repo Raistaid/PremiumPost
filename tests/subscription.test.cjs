@@ -11,8 +11,8 @@ for (const file of ['renewal.js','dispatch.js']) {
 }
 
 test('fractional credits accrue once per period regardless of grouping',()=>{
-  const grouped=app.newPeriod(1,'Комфортик',9900);
-  const separate=app.newPeriod(1,'Комфортик',9900);
+  const grouped=app.newPeriod(1,'Комфорт',9900);
+  const separate=app.newPeriod(1,'Комфорт',9900);
   const all=app.applyShipments(grouped,4,49499);
   let sum=0;
   for(let i=0;i<4;i++) sum+=app.applyShipments(separate,1,49499);
@@ -25,7 +25,7 @@ test('fractional credits accrue once per period regardless of grouping',()=>{
 });
 
 test('legacy credit survives migration and cannot be redeemed twice',()=>{
-  const user={status:'active',plan:'Комфортик',month:8,used:140};
+  const user={status:'active',plan:'Комфорт',month:8,used:140};
   app.restorePeriods(user);
   assert.equal(user.period.chargedKop,null);
   assert.equal(user.period.partial,true);
@@ -34,7 +34,7 @@ test('legacy credit survives migration and cannot be redeemed twice',()=>{
   const last=user.closedPeriods[0];
   assert.equal(last.number,8);
   assert.equal(last.creditKop,15000);
-  user.period=app.newPeriod(9,'Комфортик',9900);
+  user.period=app.newPeriod(9,'Комфорт',9900);
   app.applyShipments(user.period,1,40000);
   assert.equal(last.creditKop,15000);
   assert.equal(user.period.creditKop-user.period.chargedKop,-7900);

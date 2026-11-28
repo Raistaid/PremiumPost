@@ -1,9 +1,11 @@
 const retailPriceKop = 9900;
-const retailCapKop = 15000;
+const retailCapKop = 20000;
+const retailPercent = 10;
+const retailBreakEvenKop = Math.ceil(retailPriceKop * 100 / retailPercent);
 const inKopecks = rubles => Math.round(Number(rubles) * 100);
 const formatKop = amount => money(amount / 100);
 const signedKop = amount => (amount > 0 ? '+' : '') + formatKop(amount);
-const retailCredit = spendKop => Math.min(retailCapKop, Math.round(spendKop / 20));
+const retailCredit = spendKop => Math.min(retailCapKop, Math.round(spendKop * retailPercent / 100));
 
 function newPeriod(number, plan, chargedKop) {
   return {number, plan, chargedKop, count:0, spendKop:0, creditKop:0, carriedKop:0, partial:false};
@@ -70,13 +72,13 @@ function monthLetter(period, person, monthLabel) {
 }
 
 function annaPeriods(decision) {
-  const october = newPeriod(1,'Комфортик',retailPriceKop);
-  const november = newPeriod(2,'Комфортик',retailPriceKop);
+  const october = newPeriod(1,'Комфорт',retailPriceKop);
+  const november = newPeriod(2,'Комфорт',retailPriceKop);
   applyShipments(october,4,65000);
   applyShipments(november,1,40000);
   const periods = [october,november];
   if (decision === 'paused' || decision === 'renewed') {
-    periods.push(newPeriod(3,'Комфортик',decision === 'renewed' ? retailPriceKop : 0));
+    periods.push(newPeriod(3,'Комфорт',decision === 'renewed' ? retailPriceKop : 0));
   }
   return periods;
 }

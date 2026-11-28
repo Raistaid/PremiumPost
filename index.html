@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#243ba0"><meta name="description" content="Сравните профили Почты Премиум, посчитайте выгоду и загляните в демо-кабинет. Концепция для PostCode Challenge.">
-<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=13">
+<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=20">
 </head><body><a class="skip" href="#plans">К подпискам</a>
 <div class="utility"><div class="wrap"><span>PostCode Challenge · Демо сервиса</span><a href="#services">Сервисы Почты ↗</a></div></div>
 <header class="wrap"><a class="brand" href="#home" aria-label="Почта Премиум, на главную"><span class="wordmark">ПОЧТА<br>РОССИИ</span><i></i><strong>Премиум</strong></a>
@@ -14,14 +14,16 @@
 <h1 id="h-title">Ближе,<br>даже издалека.</h1><p>Посылки родным — со скидкой. Перед продлением покажем, сколько вы сэкономили и стоит ли продолжать.</p>
 <div class="hero-actions"><a class="btn white" href="#plans">Выбрать подписку <b aria-hidden="true">↓</b></a><a class="hero-link" href="#letter">Открыть письмо Анны →</a></div></div></section>
 <section id="plans" class="section"><div class="section-head"><div><p class="overline">Частным клиентам</p><h2>Ваша подписка</h2></div><button class="textbtn" data-open="recommend">Для вас · подобрать профиль <span>→</span></button></div>
-<p class="intro">Четыре профиля по 99 ₽ в месяц. Выберите один. У каждого скидка 5% на отправления и упаковку, до 150 ₽ за месяц.</p>
-<div class="plan-grid"><article class="plan comfort"><div class="stamp-holder"><img class="stamp" src="assets/comfort.webp" alt="" width="100" height="100"></div><h3>Комфортик</h3><p>Часто отправляете посылки родным или друзьям.</p><button class="plan-button" data-profile="Комфортик" aria-label="Посмотреть условия профиля Комфортик"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
-<article class="plan green"><div class="stamp-holder"><img class="stamp" src="assets/green.webp" alt="" width="100" height="100"></div><h3>Грин Флаг</h3><p>Готовите отправление дома и планируете визит.</p><button class="plan-button" data-profile="Грин Флаг" aria-label="Посмотреть условия профиля Грин Флаг"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
-<article class="plan care"><div class="stamp-holder"><img class="stamp" src="assets/care.webp" alt="" width="100" height="100"></div><h3>Обнимашки</h3><p>Собираете подарки и подписываете открытки.</p><button class="plan-button" data-profile="Обнимашки" aria-label="Посмотреть условия профиля Обнимашки"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
-<article class="plan move"><div class="stamp-holder"><img class="stamp" src="assets/move.webp" alt="" width="100" height="100"></div><h3>Движуха</h3><p>Регулярно отправляете заказы и обмены.</p><button class="plan-button" data-profile="Движуха" aria-label="Посмотреть условия профиля Движуха"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article></div>
-<div class="more-plans"><button data-open="free"><span class="mini-icon sun">☼</span><span><b>Без спешки</b><small>Бесплатный профиль</small></span><i>0 ₽</i></button>
-<button data-open="vip"><span class="mini-icon gold">★</span><span><b>VIP · Приоритет</b><small>Визит в отделение</small></span><i>299 ₽/мес</i></button>
-<button data-open="business"><span class="mini-icon blue">▤</span><span><b>Дело в конверте</b><small>До пяти участников</small></span><i>299 ₽/мес</i></button></div></section>
+<p class="intro">Три подписки: базовая «Комфорт» для себя, VIP для тех, кто ценит время, и «Дело в конверте» для команды. Бесплатный профиль «Без спешки» остаётся всем.</p>
+<div class="sticker-strip" aria-hidden="true"><span>💌</span><span>✉️</span><span>🌷</span><span>🎁</span><span>☕</span><span>🧸</span><span>🕊️</span></div>
+<div class="plan-grid">
+<article class="plan comfort"><div class="stamp-holder"><img class="stamp" src="assets/comfort.webp" alt="" width="100" height="100"></div><div class="plan-badge">Базовая</div><h3>Комфорт</h3><p>Скидка 10% на отправления и упаковку, до 200 ₽ в месяц. И открытка каждый месяц.</p><button class="plan-button" data-profile="Комфорт" aria-label="Посмотреть условия базовой подписки Комфорт"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
+<article class="plan vip"><div class="stamp-holder"><img class="stamp" src="assets/care.webp" alt="" width="100" height="100"></div><div class="plan-badge">Для себя</div><h3>VIP</h3><p>Всё из «Комфорта» плюс приоритетный слот, упаковка и поддержка.</p><button class="plan-button" data-open="vip" aria-label="Посмотреть условия VIP"><strong>199 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
+<article class="plan holiday"><div class="stamp-holder"><img class="stamp" src="assets/green.webp" alt="" width="100" height="100"></div><div class="plan-badge">К праздникам</div><h3>Праздничные</h3><p>К особым датам: открытка, скидка и приоритет. Появляются за неделю до праздника, только на месяц.</p><button class="plan-button" data-open="holidays" aria-label="Открыть праздничные подписки"><strong>от 49 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
+<article class="plan biz"><div class="stamp-holder"><img class="stamp" src="assets/move.webp" alt="" width="100" height="100"></div><div class="plan-badge">Для команды</div><h3>Дело в конверте</h3><p>До 5 участников, 5% на отправления, общий лимит 600 ₽, реестр и счёт.</p><button class="plan-button" data-open="business" aria-label="Открыть кабинет компании"><strong>299 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
+</div>
+<div class="more-plans"><button data-open="free"><span class="mini-icon sun">☼</span><span><b>Без спешки</b><small>Бесплатный профиль</small></span><i>0 ₽</i></button></div></section>
+<div id="holiday-banner" class="section" hidden></div>
 <section class="section letter-section" id="letter" aria-labelledby="letter-title">
   <div class="letter-intro"><p class="overline">Перед продлением</p><h2 id="letter-title">Вам письмо <br>о вашей подписке</h2>
   <p>Сколько вы заплатили, сколько вернулось скидками и стоит ли продолжать. Такой итог появится в вашем кабинете.</p>
@@ -36,15 +38,16 @@
 <article id="club" class="feature club"><p class="overline">Почтовый клуб</p><h2>Пара тёплых строк</h2><p>Выберите марку и подпишите открытку. Её можно сохранить и отправить близким.</p><button class="btn ink" data-open="postcard">Подписать открытку</button><button class="textbtn" data-open="game">Играть в Swipe100 →</button></article></section>
 <section class="section faq"><div><p class="overline">О подписке</p><h2>Частые вопросы</h2></div><div>
 <details><summary>Как подключиться и получить первую скидку?</summary><p>Посчитайте расходы за обычный месяц. Если подписка окупается, выберите профиль и подтвердите демо-оплату. В кабинете нажмите «Применить скидку к отправлению» — там появятся сумма скидки и остаток лимита.</p></details>
-<details><summary>Что входит в 99 рублей?</summary><p>В демо скидка составляет 5% на подходящие отправления и упаковку после обычных скидок. Лимит для одного профиля — 150 ₽ в месяц. Отслеживание и поиск отделений доступны бесплатно.</p></details>
-<details><summary>Когда выгоднее остаться без подписки?</summary><p>При расходах в целых рублях на 1 980 ₽ за месяц скидка покрывает плату. При меньшей сумме выгоднее бесплатный профиль. Калькулятор округляет скидку до копеек. Бесплатный профиль «Без спешки» доступен всем.</p></details>
+<details><summary>Что входит в 99 рублей?</summary><p>В демо скидка составляет 10% на подходящие отправления и упаковку после обычных скидок. Лимит — 200 ₽ в месяц, плюс тематическая открытка. Отслеживание и поиск отделений доступны бесплатно.</p></details>
+<details><summary>Когда выгоднее остаться без подписки?</summary><p>Скидка покрывает плату при расходах от 990 ₽ в месяц: при меньшей сумме выгоднее бесплатный профиль. Калькулятор округляет скидку до копеек. Бесплатный профиль «Без спешки» доступен всем.</p></details>
 <details><summary>Как поставить подписку на паузу?</summary><p>Откройте «Мой кабинет» и выберите паузу или отмену. Льготы действуют до конца демо-периода. В кабинете можно перейти к следующему месяцу и проверить результат.</p></details>
 <details><summary>Это действующие тарифы Почты России?</summary><p>Это хакатонная концепция. Цены и профили демонстрационные. Платежи, партнёрские договоры и очередь в отделении имитируются.</p></details>
 <button class="textbtn" id="waitlist">Попробовать демо-предзапись →</button></div></section>
 </main><footer><div class="wrap"><div><b>Почта Премиум</b><p>Концепция для PostCode Challenge. Все данные демонстрационные.</p></div><button class="textbtn" data-open="economics">Экономика проекта →</button></div></footer>
 <dialog id="modal" aria-labelledby="dialog-title"><div class="modal-head"><strong>Почта Премиум</strong><button id="close" aria-label="Закрыть">×</button></div><div id="modalContent"></div></dialog>
-<script src="src/renewal.js?v=14" defer></script>
-<script src="src/dispatch.js?v=11" defer></script>
-<script src="src/basket.js?v=11" defer></script>
+<script src="src/renewal.js?v=20" defer></script>
+<script src="src/dispatch.js?v=16" defer></script>
+<script src="src/basket.js?v=16" defer></script>
+<script src="src/holidays.js?v=16" defer></script>
 <script src="src/post-demo-db.js?v=3" defer></script>
-<script src="src/app.js?v=19" defer></script></body></html>
+<script src="src/app.js?v=20" defer></script></body></html>
