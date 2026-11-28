@@ -8,40 +8,40 @@ const HOLIDAY_OFFERS = {
 };
 
 const holidayPlans = [
-  {id:'knowledge', rule:{month:9, day:1}, title:'День знаний', tagline:'Первый звонок', icon:'🎒', stamp:'green',
+  {id:'knowledge', rule:{month:9, day:1}, title:'День знаний', subscription:'К Дню знаний', tagline:'Первый звонок', icon:'🎒', stamp:'green',
    greeting:'С Днём знаний! Пусть учебный год принесёт много открытий.',
    description:'Начало учебного года — время новых рюкзаков, тетрадей и тёплых писем. Праздничная подписка к 1 сентября помогает собрать школьные посылки и отправить слова поддержки тем, кто садится за парту.'},
-  {id:'teacher', rule:{month:10, day:5}, title:'День учителя', tagline:'Спасибо за знания', icon:'🍎', stamp:'comfort',
+  {id:'teacher', rule:{month:10, day:5}, title:'День учителя', subscription:'Ко Дню учителя', tagline:'Спасибо за знания', icon:'🍎', stamp:'comfort',
    greeting:'Спасибо за ваши знания и терпение! С Днём учителя.',
    description:'Один день, чтобы сказать спасибо тем, кто каждый день ведёт за руку к знаниям. Подписка к 5 октября — для открыток, небольших подарков и посылок любимым педагогам.'},
-  {id:'unity', rule:{month:11, day:4}, title:'День народного единства', tagline:'Мы рядом', icon:'🤝', stamp:'care',
+  {id:'unity', rule:{month:11, day:4}, title:'День народного единства', subscription:'Ко Дню народного единства', tagline:'Мы рядом', icon:'🤝', stamp:'care',
    greeting:'С Днём народного единства! Мы рядом, даже на расстоянии.',
    description:'Праздник о том, что даже на расстоянии мы вместе. Подписка к 4 ноября — для добрых вестей и подарков тем, кто живёт в другом городе.'},
-  {id:'mother', rule:{month:11, weekday:0, nth:-1}, title:'День матери', tagline:'Самый тёплый день', icon:'💐', stamp:'care',
+  {id:'mother', rule:{month:11, weekday:0, nth:-1}, title:'День матери', subscription:'Ко Дню матери', tagline:'Самый тёплый день', icon:'💐', stamp:'care',
    greeting:'Мама, с Днём матери! Спасибо за твою заботу. Обнимаю.',
    description:'В конце ноября есть день, когда особенно хочется обнять маму. Подписка ко Дню матери — чтобы отправить посылку, открытку и несколько слов, которые она будет перечитывать.'},
-  {id:'newyear', rule:{month:1, day:1}, title:'Новый год', tagline:'Пора чудес', icon:'🎄', stamp:'comfort',
+  {id:'newyear', rule:{month:1, day:1}, title:'Новый год', subscription:'Новогодняя', tagline:'Пора чудес', icon:'🎄', stamp:'comfort',
    greeting:'С Новым годом! Пусть он будет тёплым и добрым.',
    description:'Самый долгожданный праздник — время подарков, встреч и обещаний. Новогодняя подписка помогает отправить поздравления и посылки так, чтобы они успели к бою курантов.'},
-  {id:'defender', rule:{month:2, day:23}, title:'День защитника Отечества', tagline:'День мужества и заботы', icon:'🎖️', stamp:'move',
+  {id:'defender', rule:{month:2, day:23}, title:'День защитника Отечества', subscription:'Ко Дню защитника Отечества', tagline:'День мужества и заботы', icon:'🎖️', stamp:'move',
    greeting:'С Днём защитника Отечества! Спасибо за надёжность.',
    description:'День тех, кто защищает и поддерживает. Подписка к 23 февраля — для подарков и тёплых вестей близким, коллегам и тем, кто сейчас далеко от дома.'},
-  {id:'women', rule:{month:3, day:8}, title:'Международный женский день', tagline:'День весны и внимания', icon:'🌷', stamp:'care',
+  {id:'women', rule:{month:3, day:8}, title:'Международный женский день', subscription:'К 8 Марта', tagline:'День весны и внимания', icon:'🌷', stamp:'care',
    greeting:'С 8 Марта! Пусть весна принесёт радость и внимание.',
    description:'Первый весенний праздник, когда хочется порадовать дорогих женщин. Подписка к 8 марта — для цветов, открыток и сюрпризов, которые приятно получать.'},
-  {id:'labour', rule:{month:5, day:1}, title:'День труда', tagline:'Праздник тех, кто делает мир удобнее', icon:'🌿', stamp:'green',
+  {id:'labour', rule:{month:5, day:1}, title:'День труда', subscription:'Ко Дню труда', tagline:'Праздник тех, кто делает мир удобнее', icon:'🌿', stamp:'green',
    greeting:'С Днём труда! Спасибо за вашу работу.',
    description:'День весны и труда — повод сказать спасибо коллегам и близким за их работу. Подписка к 1 мая — для добрых слов и небольших подарков.'},
-  {id:'victory', rule:{month:5, day:9}, title:'День Победы', tagline:'День памяти и благодарности', icon:'🎗️', stamp:'comfort',
+  {id:'victory', rule:{month:5, day:9}, title:'День Победы', subscription:'Ко Дню Победы', tagline:'День памяти и благодарности', icon:'🎗️', stamp:'comfort',
    greeting:'С Днём Победы! Спасибо за память и мир.',
    description:'9 мая — день, когда особенно важны память и внимание. Подписка к Дню Победы — для писем, открыток и посылок ветеранам и тем, кто хранит память о близких.'},
-  {id:'children', rule:{month:6, day:1}, title:'День защиты детей', tagline:'День, когда мир добрее', icon:'🧸', stamp:'care',
+  {id:'children', rule:{month:6, day:1}, title:'День защиты детей', subscription:'Ко Дню защиты детей', tagline:'День, когда мир добрее', icon:'🧸', stamp:'care',
    greeting:'С Днём защиты детей! Пусть детство будет счастливым.',
    description:'Первый день лета и праздник детства. Подписка к 1 июня — для подарков детям, открыток и посылок с заботой.'},
-  {id:'russia', rule:{month:6, day:12}, title:'День России', tagline:'Праздник страны и людей', icon:'🤍', stamp:'move',
+  {id:'russia', rule:{month:6, day:12}, title:'День России', subscription:'Ко Дню России', tagline:'Праздник страны и людей', icon:'🤍', stamp:'move',
    greeting:'С Днём России! Добрых дел и тёплых вестей.',
    description:'День России — праздник страны и людей, которые в ней живут. Подписка к 12 июня — для добрых дел и вестей по всей стране.'},
-  {id:'post', rule:{month:1, day:29}, title:'День почты', tagline:'День рождения Почты', icon:'✉️', stamp:'green',
+  {id:'post', rule:{month:1, day:29}, title:'День почты', subscription:'К Дню почты', tagline:'День рождения Почты', icon:'✉️', stamp:'green',
    greeting:'С Днём почты! Спасибо, что храните традицию писем.',
    description:'29 января — день, когда открылась первая почта России. Праздничная подписка — для тех, кто хранит традицию писем, открыток и посылок.'}
 ];
@@ -137,7 +137,7 @@ function holidayCard(plan, now = holidayNow()) {
   }
   return `<article class="holiday-card${state.phase === 'live' && !active ? ' is-live' : ''}">
     <div class="holiday-head"><span class="holiday-icon" aria-hidden="true">${plan.icon}</span><span class="holiday-date">${escapeHTML(holidayDateText(state.next, withYear))}</span></div>
-    <h3>${escapeHTML(plan.title)}</h3>
+    <h3>${escapeHTML(plan.subscription || plan.title)}</h3>
     <p class="holiday-tagline">${escapeHTML(plan.tagline)}</p>
     <p>${escapeHTML(plan.description)}</p>
     <details class="holiday-offer"><summary>Что входит</summary>
@@ -175,7 +175,7 @@ function holidaysView() {
   const activeBlock = active.length ? `<h3>Ваши праздничные подписки</h3><div class="modal-box">${active.map(order => {
     const plan = holidayPlans.find(item => item.id === order.id);
     const offer = HOLIDAY_OFFERS[order.tier] || HOLIDAY_OFFERS.full;
-    return row(escapeHTML(plan ? plan.title : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
+    return row(escapeHTML(plan ? (plan.subscription || plan.title) : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</div>` : '';
   const group = (title, plans) => plans.length ? `<h3>${title} · ${plans.length}</h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div>` : '';
   display('Праздничные подписки', `<p class="plan-rate">99 ₽ за месяц</p><ul class="plan-benefits"><li>Подключение открывается за неделю до праздника</li><li>Подписка действует один месяц без продления</li><li>После праздника предложение возвращается в следующем году</li></ul>${holidayDemo ? '<p>Включён демо-режим даты.</p>' : ''}
@@ -204,8 +204,8 @@ function orderHoliday(id, tier = 'full') {
   const orders = holidayOrders();
   orders.push({id, tier: key, start: holidayFormatDate(start), end: holidayFormatDate(end)});
   save('pp_holiday_orders', orders);
-  if (typeof record === 'function') record('Праздничная подписка · ' + plan.title + ' · ' + offer.label + ' · на месяц');
-  display('Подписка оформлена', `<p>«${escapeHTML(plan.title)}» · ${offer.label} — на один месяц, до ${holidayDateText(end)}.</p><div class="modal-box">${row('Праздник', escapeHTML(plan.title))}${row('Вариант', offer.label + ' · ' + money(offer.price))}${row('Период', 'один месяц')}${row('Действует до', holidayDateText(end))}</div><p>После праздника подписка уйдёт в архив и вернётся через год. Продления нет. Это демонстрация: реальных платежей нет.</p><div class="modal-actions">${button('Все праздничные подписки', 'holidays')}${button('Подписать открытку', 'holiday-card:' + plan.id, 'outline')}${button('В кабинет', 'account', 'outline')}</div>`);
+  if (typeof record === 'function') record('Праздничная подписка · ' + (plan.subscription || plan.title) + ' · ' + offer.label + ' · на месяц');
+  display('Подписка оформлена', `<p>«${escapeHTML(plan.subscription || plan.title)}» · ${offer.label} — на один месяц, до ${holidayDateText(end)}.</p><div class="modal-box">${row('Праздник', escapeHTML(plan.title))}${row('Вариант', offer.label + ' · ' + money(offer.price))}${row('Период', 'один месяц')}${row('Действует до', holidayDateText(end))}</div><p>После праздника подписка уйдёт в архив и вернётся через год. Продления нет. Это демонстрация: реальных платежей нет.</p><div class="modal-actions">${button('Все праздничные подписки', 'holidays')}${button('Подписать открытку', 'holiday-card:' + plan.id, 'outline')}${button('В кабинет', 'account', 'outline')}</div>`);
 }
 function holidayAccountBlock() {
   const orders = holidayOrders();
@@ -216,11 +216,11 @@ function holidayAccountBlock() {
   const label = tier => (HOLIDAY_OFFERS[tier] || HOLIDAY_OFFERS.full).label;
   const activeHtml = active.length ? `<div class="modal-box">${active.map(order => {
     const plan = holidayPlans.find(item => item.id === order.id);
-    return row(escapeHTML(plan ? plan.title : order.id) + ' · ' + label(order.tier), 'до ' + holidayDateText(holidayParseDate(order.end)));
+    return row(escapeHTML(plan ? (plan.subscription || plan.title) : order.id) + ' · ' + label(order.tier), 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</div>` : '<p>Активных праздничных подписок нет.</p>';
   const passedHtml = passed.length ? `<details class="holiday-archive"><summary>Праздничные открытки · ${passed.length}</summary><div class="holiday-grid">${passed.map(order => {
     const plan = holidayPlans.find(item => item.id === order.id);
-    return `<article class="holiday-card"><div class="holiday-head"><span class="holiday-icon" aria-hidden="true">${plan ? plan.icon : '✉'}</span><span class="holiday-date">${escapeHTML(holidayDateText(holidayParseDate(order.start), true))}</span></div><h3>${escapeHTML(plan ? plan.title : order.id)}</h3><p class="holiday-tagline">${escapeHTML(label(order.tier))} · открытка сохранена</p><p class="small">Подписка завершилась ${escapeHTML(holidayDateText(holidayParseDate(order.end)))}. Продления не было.</p></article>`;
+    return `<article class="holiday-card"><div class="holiday-head"><span class="holiday-icon" aria-hidden="true">${plan ? plan.icon : '✉'}</span><span class="holiday-date">${escapeHTML(holidayDateText(holidayParseDate(order.start), true))}</span></div><h3>${escapeHTML(plan ? (plan.subscription || plan.title) : order.id)}</h3><p class="holiday-tagline">${escapeHTML(label(order.tier))} · открытка сохранена</p><p class="small">Подписка завершилась ${escapeHTML(holidayDateText(holidayParseDate(order.end)))}. Продления не было.</p></article>`;
   }).join('')}</div></details>` : '';
   return `<h3>Праздничные подписки</h3>${activeHtml}${passedHtml}`;
 }
