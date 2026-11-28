@@ -88,13 +88,13 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .holiday-archive summary {cursor:pointer;font-weight:600;color:#243aa1;margin-bottom:4px}
 @media(max-width:740px){.holiday-grid{grid-template-columns:1fr}.holiday-card h3,.modal-content .holiday-card h3{font-size:18px}}
 #holiday-banner[hidden] {display:none}
-.holiday-banner {width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;border:1px solid #e7d6a6;border-radius:14px;background:linear-gradient(100deg,#fff8e6,#fffdf7);text-align:left}
-.holiday-banner:hover {border-color:#b8912f}
-.holiday-banner-icon {display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff0cc;font-size:1.4rem;flex:none}
+.holiday-banner {width:100%;display:flex;align-items:center;gap:14px;padding:18px 22px;border:0;border-radius:18px;background:linear-gradient(120deg,#224e3e,#2f5f4a);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #224e3e26}
+.holiday-banner:hover {background:#1b4033}
+.holiday-banner-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:1.45rem;flex:none}
 .holiday-banner-text {flex:1;min-width:0}
-.holiday-banner-text b {display:block;font-size:1.02rem}
-.holiday-banner-text small {display:block;color:var(--soft);font-size:.84rem}
-.holiday-banner i {font-style:normal;color:#8a6a2a;font-weight:650;white-space:nowrap}
+.holiday-banner-text b {display:block;font-size:1.05rem;color:#fffaf0}
+.holiday-banner-text small {display:block;color:#d9e6dd;font-size:.84rem}
+.holiday-banner i {font-style:normal;color:#fffaf0;font-weight:650;white-space:nowrap}
 .holiday-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .holiday-icon {display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fff0cc;font-size:1.05rem;flex:none}
 .holiday-offer {margin:2px 0}
@@ -164,7 +164,7 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .plan-switch button.is-active {border-color:var(--blue);background:#eef1fb;box-shadow:inset 0 0 0 1px var(--blue)}
 .plan-switch button:hover {border-color:var(--blue)}
 .print-preview {width:100%;max-width:280px;border-radius:8px;display:block;margin:10px 0;border:1px solid var(--line)}
-.quiz-cta {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;border:1px solid #c9d2f0;border-radius:14px;background:#eef1fb}
+.quiz-cta {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;border:1px solid #e2d3b5;border-radius:14px;background:#f6efe2}
 .quiz-cta-text b {display:block;font-size:1.05rem}
 .quiz-cta-text small {display:block;color:var(--soft);font-size:.86rem}
 .quiz-cta .btn {flex:none}
