@@ -1,9 +1,11 @@
 const retailPriceKop = 9900;
-const retailCapKop = 15000;
+const retailCapKop = 20000;
+const retailPercent = 10;
+const retailBreakEvenKop = Math.ceil(retailPriceKop * 100 / retailPercent);
 const inKopecks = rubles => Math.round(Number(rubles) * 100);
 const formatKop = amount => money(amount / 100);
 const signedKop = amount => (amount > 0 ? '+' : '') + formatKop(amount);
-const retailCredit = spendKop => Math.min(retailCapKop, Math.round(spendKop / 20));
+const retailCredit = spendKop => Math.min(retailCapKop, Math.round(spendKop * retailPercent / 100));
 
 function newPeriod(number, plan, chargedKop) {
   return {number, plan, chargedKop, count:0, spendKop:0, creditKop:0, carriedKop:0, partial:false};

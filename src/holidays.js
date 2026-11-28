@@ -144,7 +144,7 @@ function holidayCard(plan, now = holidayNow()) {
     <p>${escapeHTML(plan.description)}</p>
     <details class="holiday-offer"><summary>Что входит</summary>
       <ul>
-        <li><b>Праздничная · ${HOLIDAY_OFFERS.full.price} ₽ / месяц</b>: скидка 5% на праздничные отправления (до 150 ₽), тематическая открытка и приоритетный слот в праздничную неделю.</li>
+        <li><b>Праздничная · ${HOLIDAY_OFFERS.full.price} ₽ / месяц</b>: скидка 10% на праздничные отправления (до 200 ₽), тематическая открытка и приоритетный слот в праздничную неделю.</li>
         <li><b>Открыточная · ${HOLIDAY_OFFERS.card.price} ₽</b>: только тематическая открытка, без скидки и приоритета.</li>
       </ul>
       <p class="small">Гипотеза: цены и бонусы демонстрационные. Продления нет.</p>
@@ -263,7 +263,7 @@ function bindHolidayEconomics() {
     const s = Math.max(0, spend.valueAsNumber || 0);
     const c = Math.max(0, card.valueAsNumber || 0);
     const v = Math.max(0, cost.valueAsNumber || 0);
-    const discount = Math.min(150, Math.round(s * 5) / 100);
+    const discount = Math.min(200, Math.round(s * 10) / 100);
     const margin = p - discount - c - v;
     $('#he-result').innerHTML = row('Скидка за месяц', money(discount)) + row('Открытка и переменные', money(c + v)) + row('Маржа заказа', money(margin)) +
       `<p class="small">${margin >= 0 ? 'Заказ окупается при этих допущениях.' : 'Заказ убыточен: цена ниже скидки и расходов.'} Продления нет, поэтому LTV не считается.</p>`;
