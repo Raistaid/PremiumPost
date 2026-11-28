@@ -225,9 +225,14 @@ function holidayAccountBlock() {
   return `<h3>Праздничные подписки</h3>${activeHtml}${passedHtml}`;
 }
 function initHolidayBanner() {
+  const now = new Date();
+  const nearestAny = holidayPlans
+    .map(plan => ({plan, state: holidayPhase(plan, now)}))
+    .sort((a, b) => a.state.days - b.state.days)[0];
+  const nameEl = document.getElementById('holiday-plan-name');
+  if (nameEl && nearestAny) nameEl.textContent = nearestAny.plan.subscription || nearestAny.plan.title;
   const host = document.getElementById('holiday-banner');
   if (!host) return;
-  const now = new Date();
   const nearest = holidayPlans
     .map(plan => ({plan, state: holidayPhase(plan, now)}))
     .filter(item => item.state.phase === 'live')
