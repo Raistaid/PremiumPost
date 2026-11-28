@@ -61,3 +61,22 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .paired-results span {font-size:.85rem}.paired-results strong {line-height:1.25;font-size:1.65rem;letter-spacing:-.04em}
 @media(max-width:740px){.letter-section{grid-template-columns:1fr;gap:16px}.letter-intro h2 br{display:none}.letter-intro h2 br:after{content:" "}.letter-intro>p:not(.overline){max-width:52ch;margin-top:9px}.letter-intro h2{max-width:16ch}}
 @media(max-width:380px){.compact-fields{grid-template-columns:1fr;gap:0}.month-switch button{padding:6px 9px}.letter-section{padding:16px}.paired-results div{padding:10px}}
+
+/* Праздничные (сезонные) подписки */
+.more-plans .holiday-entry {grid-column:1/-1;background:#fff8e6;border-color:#e7d6a6}
+.more-plans .holiday-entry:hover {border-color:#b8912f;background:#fff4d6}
+.holiday-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.holiday-card {display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.holiday-card.is-live {border-color:#d9b86a;background:#fffaf0}
+.holiday-date {font-size:.71rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8a6a2a}
+.holiday-card h3,.modal-content .holiday-card h3 {font-size:20px;margin:2px 0;line-height:1.15}
+.holiday-tagline {font-weight:600;color:#243aa1;font-size:.9rem;margin:0}
+.holiday-card p,.modal-content .holiday-card p {margin:6px 0;font-size:.9rem}
+.holiday-foot {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid #eceae2;font-size:.82rem}
+.holiday-status {color:var(--soft)}
+.holiday-foot .btn {padding:8px 12px;font-size:.82rem;gap:8px}
+.holiday-badge {font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#ecebe3;color:#6a6252;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.holiday-badge.active {background:#e3f2e3;color:#25622c}
+.holiday-archive {margin-top:14px}
+.holiday-archive summary {cursor:pointer;font-weight:600;color:#243aa1;margin-bottom:4px}
+@media(max-width:740px){.holiday-grid{grid-template-columns:1fr}.holiday-card h3,.modal-content .holiday-card h3{font-size:18px}}

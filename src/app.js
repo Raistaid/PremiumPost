@@ -123,7 +123,7 @@ function account() {
   display('Мой кабинет', `<p>Демо-профиль · ${customer.name}</p>${current}${accountStatus}
     <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}
     <h3>Ваши привычки</h3><p>В демо-истории ${customer.count} отправл. в месяц по ${money(customer.price)}. Обычный сценарий — ${customer.habit}.</p>
-    ${button('Для вас · подобрать профиль','recommend','outline')}
+    ${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}
     <h3>История действий</h3>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}`);
   bindRetailOperation();
 }
@@ -179,6 +179,7 @@ function show(type) {
   if(type==='postcard') return postcard();
   if(type==='business') return businessView();
   if(type==='economics') return economicsView();
+  if(type==='holidays') return holidaysView();
   if(type==='free') return display('Без спешки',`<p>0 ₽ в месяц. Отследите посылку, найдите отделение или подпишите открытку в клубе. Подключение и карта не нужны.</p><div class="modal-actions">${button('В почтовый клуб','postcard')}${button('К сервисам Почты','services','outline')}</div>`);
   if(type==='game') {
     display('Сто добрых движений', '<p>Нажмите на конверт или смахните его в сторону. Соберите 100 движений и подпишите открытку.</p><div class="game-score" id="score">0 / 100</div><button class="game-button" id="gameButton">✉ Отправить тепло</button><p id="finish" aria-live="polite"></p>');
@@ -190,7 +191,8 @@ function show(type) {
   }
 }
 function action(name) {
-  if (['account','free','vip','recommend','postcard'].includes(name)) return show(name);
+  if (name.startsWith('holiday-order:')) return orderHoliday(name.slice(14));
+  if (['account','free','vip','recommend','postcard','holidays'].includes(name)) return show(name);
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
   }
