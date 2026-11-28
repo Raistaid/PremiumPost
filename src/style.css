@@ -88,7 +88,7 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .holiday-archive summary {cursor:pointer;font-weight:600;color:#243aa1;margin-bottom:4px}
 @media(max-width:740px){.holiday-grid{grid-template-columns:1fr}.holiday-card h3,.modal-content .holiday-card h3{font-size:18px}}
 #holiday-banner[hidden] {display:none}
-.holiday-banner {width:100%;margin:24px auto 0;display:flex;align-items:center;gap:12px;padding:12px 20px;border:0;border-radius:22px;background:linear-gradient(120deg,#224e3e,#2f5f4a);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #224e3e26}
+.holiday-banner {width:100%;max-width:100%;margin:24px 0 0;display:flex;align-items:center;gap:12px;padding:12px 20px;border:0;border-radius:22px;background:linear-gradient(120deg,#224e3e,#2f5f4a);color:#fffaf0;text-align:left;box-shadow:0 10px 30px #224e3e26}
 .holiday-banner:hover {background:#1b4033}
 .holiday-banner-icon {display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ffffff24;font-size:1.3rem;flex:none}
 .holiday-banner-text {flex:1;min-width:0}
@@ -319,3 +319,7 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 .service-more .service-icon {background:#fff;color:var(--blue);font-weight:700}
 @media(max-width:1000px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-feature{grid-column:span 2;grid-row:auto}}
 @media(max-width:600px){.services-grid{grid-template-columns:1fr}.service-feature{grid-column:auto}}
+
+/* Оформленный тариф: вместо цены статус */
+.plan-periods.is-subscribed {display:flex;align-items:center;justify-content:center;min-height:64px}
+.plan-subscribed {font-size:1.05rem;font-weight:700;color:#25622c;background:#e3f2e3;border-radius:999px;padding:7px 14px;white-space:nowrap}

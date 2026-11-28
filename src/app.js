@@ -71,6 +71,20 @@ function renderPlanProgress() {
   host.innerHTML = `<div class="plan-progress-head"><span>${label}</span><span class="plan-progress-badge${on ? ' is-on' : ''}">${badge}</span></div>
     <div class="plan-progress-track" role="progressbar" aria-label="Текущая подписка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}"><span style="width:${fill}%"></span></div>
     <div class="plan-progress-steps">${steps.map((step, i) => `<span class="${i === index ? 'is-current' : i < index ? 'is-done' : ''}">${step}</span>`).join('')}</div>`;
+  renderPlanCards();
+}
+function renderPlanCards() {
+  const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  const apply = (id, subscribed) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!el.dataset.original) el.dataset.original = el.innerHTML;
+    el.classList.toggle('is-subscribed', subscribed);
+    el.innerHTML = subscribed ? '<span class="plan-subscribed">Оформлена</span>' : el.dataset.original;
+  };
+  apply('comfort-periods', active && state.plan === profiles[0]);
+  apply('care-periods', active && state.plan === care);
+  apply('biz-periods', typeof company !== 'undefined' && company.active);
 }
 function calculate() {
   const input = $('#price');
