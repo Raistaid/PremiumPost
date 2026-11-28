@@ -1,6 +1,6 @@
 // Вымышленная база для демонстрации; данные не связаны с Почтой России.
 const postDemoDatabase = {
-  profile: {name:'Иванова Анна Сергеевна', phone:'+7 900 123-45-67', email:'anna@example.com', address:'г. Москва, ул. Примерная, д. 1'},
+  profile: {name:'Иванова Анна Сергеевна', phone:'ДЕМО — без номера', email:'anna@example.com', address:'г. Москва, ул. Примерная, д. 1'},
   orders: [
     {tracking:'DEMO-001', date:'05.10.2026', description:'Посылка с книгами в Ярославль', status:'Доставлена', priceKop:72000},
     {tracking:'DEMO-004', date:'12.10.2026', description:'Подарочная посылка в Самару', status:'Доставлена', priceKop:89000},
