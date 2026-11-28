@@ -145,6 +145,10 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .quiz-result-kicker {font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#555c70;font-weight:700}
 .quiz-result h3 {margin:4px 0 6px;font-size:clamp(22px,2.4vw,30px);color:#1d2e76;letter-spacing:-.03em}
 .quiz-price {font-weight:700;color:#243aa1;margin:0 0 8px}
+.quiz-progress {margin:10px 0 16px}
+.quiz-progress > span {font-size:.82rem;color:var(--soft);font-weight:600}
+.quiz-progress-track {height:6px;border-radius:999px;background:#e7e5dc;margin-top:6px;overflow:hidden}
+.quiz-progress-track i {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#243aa1,#3b57c9);transition:width .3s ease}
 
 .plan-benefits {padding-inline-start:1.2em; margin:12px 0 20px; display:grid; gap:.45em; line-height:1.4}
 .plan-benefits li::marker {color:var(--tone,var(--blue))}

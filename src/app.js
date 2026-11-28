@@ -217,48 +217,45 @@ function bindWbOperation() {
     result.innerHTML = `<div class="modal-box">${row('Заказ', formatKop(amountKop))}${row('Скидка', formatKop(discount))}${row('Остаток лимита', formatKop(wbCapKop - state.wbUsedKop))}</div>`;
   });
 }
+let quizStep = 0;
+let quizAnswers = {services: [], who: 'self', frequency: 'monthly', priority: 'discount'};
+const quizQuestions = [
+  {key:'services', title:'Какими сервисами пользуетесь чаще?', multi:true, options:[['post','📦 Посылки и письма'],['wb','🛍️ Заказы Wildberries и Ozon'],['gov','🏛️ ЖКХ и Госуслуги'],['health','💊 Лекарства и здоровье'],['press','📰 Газеты и журналы'],['seller','📦 Отправляю заказы как продавец']]},
+  {key:'who', title:'Для кого подписка?', options:[['self','Для себя'],['family','Для родителей и близких'],['team','Для команды или бизнеса'],['browse','Пока просто смотрю']]},
+  {key:'frequency', title:'Как часто отправляете?', options:[['weekly','Каждую неделю'],['monthly','Несколько раз в месяц'],['rare','Редко'],['never','Не отправляю']]},
+  {key:'priority', title:'Что для вас важнее?', options:[['discount','Скидка на отправления'],['care','Забота о близких'],['speed','Скорость и приоритет'],['digital','Цифровые сервисы и пресса']]}
+];
 function quizView() {
+  quizStep = 0;
+  quizAnswers = {services: [], who: 'self', frequency: 'monthly', priority: 'discount'};
+  renderQuizStep();
+}
+function renderQuizStep() {
+  const question = quizQuestions[quizStep];
+  const total = quizQuestions.length;
+  const options = question.options.map(([value, label]) => {
+    const checked = question.multi ? quizAnswers[question.key].includes(value) : quizAnswers[question.key] === value;
+    return `<label><input type="${question.multi ? 'checkbox' : 'radio'}" name="${question.key}" value="${value}" ${checked ? 'checked' : ''}> ${label}</label>`;
+  }).join('');
+  const back = quizStep > 0 ? '<button class="outline" type="button" data-quiz="back">← Назад</button>' : '';
+  const next = quizStep < total - 1
+    ? '<button class="btn" type="button" data-quiz="next">Далее →</button>'
+    : '<button class="btn" type="button" data-quiz="result">Подобрать подписку</button>';
   display('Подберём подписку', `<p>Ответьте на несколько вопросов — соберём персональную подписку под ваши привычки.</p>
-    <form id="quiz-form">
-      <fieldset class="quiz-field"><legend>Какими сервисами пользуетесь чаще?</legend>
-        <label><input type="checkbox" name="services" value="post"> 📦 Посылки и письма</label>
-        <label><input type="checkbox" name="services" value="wb"> 🛍️ Заказы Wildberries и Ozon</label>
-        <label><input type="checkbox" name="services" value="gov"> 🏛️ ЖКХ и Госуслуги</label>
-        <label><input type="checkbox" name="services" value="health"> 💊 Лекарства и здоровье</label>
-        <label><input type="checkbox" name="services" value="press"> 📰 Газеты и журналы</label>
-        <label><input type="checkbox" name="services" value="seller"> 📦 Отправляю заказы как продавец</label>
-      </fieldset>
-      <fieldset class="quiz-field"><legend>Для кого подписка?</legend>
-        <label><input type="radio" name="who" value="self" checked> Для себя</label>
-        <label><input type="radio" name="who" value="family"> Для родителей и близких</label>
-        <label><input type="radio" name="who" value="team"> Для команды или бизнеса</label>
-        <label><input type="radio" name="who" value="browse"> Пока просто смотрю</label>
-      </fieldset>
-      <fieldset class="quiz-field"><legend>Как часто отправляете?</legend>
-        <label><input type="radio" name="frequency" value="weekly"> Каждую неделю</label>
-        <label><input type="radio" name="frequency" value="monthly" checked> Несколько раз в месяц</label>
-        <label><input type="radio" name="frequency" value="rare"> Редко</label>
-        <label><input type="radio" name="frequency" value="never"> Не отправляю</label>
-      </fieldset>
-      <fieldset class="quiz-field"><legend>Что для вас важнее?</legend>
-        <label><input type="radio" name="priority" value="discount" checked> Скидка на отправления</label>
-        <label><input type="radio" name="priority" value="care"> Забота о близких</label>
-        <label><input type="radio" name="priority" value="speed"> Скорость и приоритет</label>
-        <label><input type="radio" name="priority" value="digital"> Цифровые сервисы и пресса</label>
-      </fieldset>
-      <div class="modal-actions"><button class="btn" type="submit">Подобрать подписку</button><button class="textbtn" type="button" id="quiz-skip">Пропустить →</button></div>
-    </form>
+    <div class="quiz-progress"><span>Шаг ${quizStep + 1} из ${total}</span><div class="quiz-progress-track"><i style="width:${Math.round((quizStep + 1) / total * 100)}%"></i></div></div>
+    <fieldset class="quiz-field"><legend>${question.title}</legend>${options}</fieldset>
+    <div class="modal-actions">${back}${next}<button class="textbtn" type="button" data-quiz="skip">Пропустить →</button></div>
     <div id="quiz-result" aria-live="polite"></div>`);
-  $('#quiz-form').onsubmit = event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const services = [...form.querySelectorAll('[name="services"]:checked')].map(input => input.value);
-    const who = form.querySelector('[name="who"]:checked')?.value || 'self';
-    const frequency = form.querySelector('[name="frequency"]:checked')?.value || 'monthly';
-    const priority = form.querySelector('[name="priority"]:checked')?.value || 'discount';
-    quizResult({services, who, frequency, priority});
-  };
-  $('#quiz-skip').onclick = () => { save('pp_quiz_done', true); modal.close(); };
+  content.querySelectorAll('[data-quiz]').forEach(buttonEl => buttonEl.onclick = () => {
+    const action = buttonEl.dataset.quiz;
+    if (action === 'skip') { save('pp_quiz_done', true); modal.close(); return; }
+    if (action === 'back') { quizStep = Math.max(0, quizStep - 1); renderQuizStep(); return; }
+    const current = quizQuestions[quizStep];
+    if (current.multi) quizAnswers[current.key] = [...document.querySelectorAll(`[name="${current.key}"]:checked`)].map(input => input.value);
+    else quizAnswers[current.key] = document.querySelector(`[name="${current.key}"]:checked`)?.value || quizAnswers[current.key];
+    if (action === 'next') { quizStep = Math.min(quizQuestions.length - 1, quizStep + 1); renderQuizStep(); return; }
+    if (action === 'result') quizResult(quizAnswers);
+  });
 }
 function quizResult(answers) {
   const business = answers.who === 'team' || answers.services.includes('seller');
