@@ -112,7 +112,7 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .plan-progress-head {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:.95rem}
 .plan-progress-badge {font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#ecebe3;color:#6a6252;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .plan-progress-badge.is-on {background:#e3f2e3;color:#25622c}
-.plan-progress-track {height:12px;border-radius:999px;background:#ecebe3;margin:10px 0 9px;overflow:hidden}
+.plan-progress-track {height:16px;border-radius:999px;background:#ecebe3;margin:10px 0 10px;overflow:hidden}
 .plan-progress-track span {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#243aa1,#3b57c9);transition:width .4s ease}
 .plan-progress-steps {display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:600;color:var(--soft)}
 .plan-progress-steps .is-current {color:#243aa1;font-weight:800}
@@ -356,3 +356,6 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 
 /* Карточка подписки: статус в левом верхнем углу */
 .account-status-topline {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+
+/* Нижняя линия и кнопка тарифов на одном уровне */
+.plan-footer {margin-top:auto}
