@@ -65,7 +65,7 @@ function monthLetter(period, person, monthLabel) {
     <img class="letter-stamp" width="72" height="72" src="assets/care.webp" alt=""></div>
     <h3>${headline}</h3><p>${note}</p>
     <dl class="letter-ledger">
-      <div><dt>Отправления</dt><dd>${period.partial ? 'Нет полных данных' : `${period.count} шт. · ${formatKop(period.spendKop)}`}</dd></div>
+      <div><dt>Отправления</dt><dd>${period.partial ? 'Нет полных данных' : `${period.count} шт · ${formatKop(period.spendKop)}`}</dd></div>
       <div><dt>Применённые скидки</dt><dd>${formatKop(period.creditKop)}</dd></div>
       <div><dt>Оплата за месяц</dt><dd>${period.chargedKop === null ? 'Нет данных' : formatKop(period.chargedKop)}</dd></div>
     </dl></article>`;

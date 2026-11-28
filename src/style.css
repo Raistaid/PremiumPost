@@ -292,8 +292,8 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 /* Письмо Анны: зелёные действия */
 .letter-actions .btn {background:#2f6b47;color:#fff}
 .letter-actions .btn:hover {background:#255a3a}
-.letter-actions .outline {border-color:#2f6b47;color:#2f6b47}
-.letter-actions .outline:hover {background:#e6f0e6}
+.letter-actions .outline {border-color:#b5473a;color:#b5473a}
+.letter-actions .outline:hover {background:#fbe9e5}
 
 /* «Перед продлением» — заметнее */
 .letter-intro .overline {display:block;width:max-content;font-size:.76rem;letter-spacing:.12em;color:#2f6b47;background:#dcebdd;padding:5px 11px;border-radius:999px;font-weight:700;margin:0 0 14px auto}
