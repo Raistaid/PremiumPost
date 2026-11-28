@@ -164,10 +164,13 @@ main.wrap {padding-bottom:clamp(30px,4vw,60px)}
 .plan-switch button.is-active {border-color:var(--blue);background:#eef1fb;box-shadow:inset 0 0 0 1px var(--blue)}
 .plan-switch button:hover {border-color:var(--blue)}
 .print-preview {width:100%;max-width:280px;border-radius:8px;display:block;margin:10px 0;border:1px solid var(--line)}
-.quiz-cta {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;border:1px solid #e2d3b5;border-radius:14px;background:#f6efe2}
-.quiz-cta-text b {display:block;font-size:1.05rem}
-.quiz-cta-text small {display:block;color:var(--soft);font-size:.86rem}
-.quiz-cta .btn {flex:none}
+.quiz-cta {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;padding:18px 22px;border:0;border-radius:18px;background:linear-gradient(120deg,#233698,#2f4dc0);color:#fffaf0;box-shadow:0 10px 30px #23369826}
+.quiz-cta-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:1.45rem;flex:none}
+.quiz-cta-text {flex:1;min-width:0}
+.quiz-cta-text b {display:block;font-size:1.05rem;color:#fffaf0}
+.quiz-cta-text small {display:block;color:#dbe0ff;font-size:.86rem}
+.quiz-cta .btn {flex:none;background:#fff9e9;color:#1d2e76}
+.quiz-cta .btn:hover {background:#fff}
 @media(max-width:740px){.quiz-cta{flex-direction:column;align-items:flex-start}.quiz-cta .btn{width:100%}}
 
 .plan-benefits {padding-inline-start:1.2em; margin:12px 0 20px; display:grid; gap:.45em; line-height:1.4}
