@@ -123,3 +123,8 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .service-row a {display:flex;align-items:center;gap:8px}
 .service-icon {display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef1fb;font-size:1rem;flex:none}
 main.wrap {padding-bottom:clamp(30px,4vw,60px)}
+
+.plan-benefits {padding-inline-start:1.2em; margin:12px 0 20px; display:grid; gap:.45em; line-height:1.4}
+.plan-benefits li::marker {color:var(--tone,var(--blue))}
+.plan .plan-benefits {font-size:.92rem}
+.plan-rate {font-weight:650; color:var(--blue)}

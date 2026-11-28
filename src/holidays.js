@@ -181,7 +181,7 @@ function holidaysView() {
     return row(escapeHTML(plan ? plan.title : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</div>` : '';
   const group = (title, plans) => plans.length ? `<h3>${title} · ${plans.length}</h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div>` : '';
-  display('Праздничные подписки', `<p>Подписки к особым датам. Каждая появляется за неделю до праздника, оформляется только на месяц, после праздника уходит в архив и возвращается через год.${holidayDemo ? ' Сейчас включён демо-режим даты.' : ''}</p>
+  display('Праздничные подписки', `<p class="plan-rate">От 49 ₽ за месяц</p><ul class="plan-benefits"><li>Подключение открывается за неделю до праздника</li><li>Подписка действует один месяц без продления</li><li>После праздника предложение возвращается в следующем году</li></ul>${holidayDemo ? '<p>Включён демо-режим даты.</p>' : ''}
     <label class="holiday-demo">Режим показа даты<select class="field" id="holiday-demo">${holidayDemoOptions(now)}</select></label>
     <p class="small">Демо-режим даты показывает окно любого праздника; заказы в нём не влияют на реальные даты.</p>
     ${activeBlock}

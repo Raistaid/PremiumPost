@@ -93,6 +93,8 @@ function calculate() {
   $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфорт»' : 'Остаться на «Без спешки»';
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
+const comfortBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку</li><li>До 200 ₽ скидки за месяц</li><li>Тематическая открытка каждый месяц</li></ul>';
+const vipBenefits = '<ul class="plan-benefits"><li>Скидка 10% на отправления и упаковку, до 200 ₽ за месяц</li><li>Тематическая открытка каждый месяц</li><li>Визит в отделение по записи</li><li>Бесплатная упаковка</li><li>Персональная поддержка</li></ul>';
 function selectPlan(name) {
   selected = name;
   mark('conditions');
@@ -100,8 +102,8 @@ function selectPlan(name) {
     display('У вас уже есть подписка', `<p>Сейчас действует «${escapeHTML(state.plan)}». Управлять подпиской и завершением периода можно в кабинете.</p>${button('В мой кабинет','account')}`);
     return;
   }
-  const terms = name === vip ? '199 ₽ за месяц. Всё из «Комфорта»: скидка 10% на отправления и упаковку до 200 ₽, плюс приоритетный слот в отделении, бесплатная упаковка и персональная поддержка.' : 'Скидка 10% на отправления и упаковку, максимум 200 ₽ за оплаченный месяц. Плюс тематическая открытка каждый месяц.';
-  display(escapeHTML(name), `<p>${terms}</p><div class="modal-box">${row('За один месяц',money(fee(name)))}${row('Продление','Каждый демо-месяц')}</div><p>Можно поставить на паузу или отменить до следующего периода. Карта и настоящие деньги для демо не нужны.</p>${button('Оплатить в демо · '+money(fee(name)),'pay')}`);
+  const terms = name === vip ? vipBenefits : comfortBenefits;
+  display(escapeHTML(name), `${terms}<div class="modal-box">${row('За один месяц',money(fee(name)))}${row('Продление','Каждый демо-месяц')}</div><p>Можно поставить на паузу или отменить до следующего периода. Карта и настоящие деньги для демо не нужны.</p>${button('Оплатить в демо · '+money(fee(name)),'pay')}`);
 }
 const statuses = {inactive:'Бесплатный профиль',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
 if (!statuses[state.status]) state.status = 'inactive';
@@ -188,7 +190,7 @@ function suggest() {
 }
 function vipView() {
   const subscribed = state.plan === vip && ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
-  display(vip, `<p>199 ₽ за месяц. Всё из «Комфорта»: скидка 10% до 200 ₽, плюс приоритетный слот в отделении, бесплатная упаковка и персональная поддержка. Пилот при прежнем штате.</p><label for="office">Проверить демо-отделение</label><select id="office" class="field"><option value="open">Сосновое · свободный интервал</option><option value="full">Заречное · полная загрузка</option></select><div id="slot" class="modal-box" aria-live="polite"></div><p class="small">Это пример доступности. Денежная выгода от времени в калькуляторе не учитывается.</p>`);
+  display(vip, `<p class="plan-rate">199 ₽ в месяц</p>${vipBenefits}<label for="office">Проверить демо-отделение</label><select id="office" class="field"><option value="open">Сосновое · свободный интервал</option><option value="full">Заречное · полная загрузка</option></select><div id="slot" class="modal-box" aria-live="polite"></div><p class="small">Это пример доступности. Денежная выгода от времени в калькуляторе не учитывается.</p>`);
   function availability() {
     const out = $('#slot');
     if (subscribed && state.booked) out.innerHTML = `<b>Талон П-07 · ${state.booked}</b><p>Период ${state.month}, демо-отделение Сосновое.</p>${button('В кабинет','account')}`;
@@ -234,7 +236,7 @@ function show(type) {
   if(type==='business') return businessView();
   if(type==='economics') return economicsView();
   if(type==='holidays') return holidaysView();
-  if(type==='free') return display('Без спешки',`<p>0 ₽ в месяц. Отследите посылку, найдите отделение или подпишите открытку в клубе. Подключение и карта не нужны.</p><div class="modal-actions">${button('В почтовый клуб','postcard')}${button('К сервисам Почты','services','outline')}</div>`);
+  if(type==='free') return display('Без спешки',`<p class="plan-rate">Бесплатно</p><ul class="plan-benefits"><li>Отслеживание посылок</li><li>Поиск отделений</li><li>Открытки в почтовом клубе</li></ul><div class="modal-actions">${button('В почтовый клуб','postcard')}${button('К сервисам Почты','services','outline')}</div>`);
   if(type==='game') {
     display('Сто добрых движений', '<p>Нажмите на конверт или смахните его в сторону. Соберите 100 движений и подпишите открытку.</p><div class="game-score" id="score">0 / 100</div><button class="game-button" id="gameButton">✉ Отправить тепло</button><p id="finish" aria-live="polite"></p>');
     let score=0, start=null;
@@ -330,7 +332,7 @@ function businessView() {
   const total = company.spend ?? Math.round(company.used / .05);
   const team = workshopTeam.slice(0,company.members).map((name,i)=>name+(i ? ' · отправитель' : ' · владелец'));
   const admin = company.role !== 'member';
-  display('Дело в конверте', `<p>299 ₽ за компанию в месяц. До пяти участников, скидка 5% на отправления. Общий лимит 600 ₽ за период.</p>
+  display('Дело в конверте', `<p class="plan-rate">299 ₽ в месяц за команду</p><ul class="plan-benefits"><li>До 5 участников</li><li>Скидка 5% на отправления, до 600 ₽ за период на команду</li><li>Общий реестр и счёт</li></ul>
     <label>Режим демо<select id="role" class="field"><option value="admin">Владелец команды</option><option value="member" ${admin?'':'selected'}>Участник команды</option></select></label>
     ${company.active ? '<div class="dispatch-entry"><b>Одна сдача для мастерской</b><p>Выберите день, отделение и ответственного за готовые заказы.</p><button class="btn" data-biz="dispatch">План визитов</button></div>' : ''}
     <div class="modal-box">${row('Компания','Мастерская «Бумага»')}${row('Подписка',company.active?'Активна':'Не подключена')}${row('Участники',company.members+' из 5')}${row('Расходы на отправления',money(total))}${row('Использовано льгот',money(company.used)+' из 600 ₽')}${row('Выгода после платы',money(company.active?company.used-299:0))}${row('Счёт',company.invoice?'Д-001 · 299 ₽':'Ещё не выставлен')}</div>
