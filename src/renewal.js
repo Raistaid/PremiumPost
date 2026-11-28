@@ -72,13 +72,13 @@ function monthLetter(period, person, monthLabel) {
 }
 
 function annaPeriods(decision) {
-  const october = newPeriod(1,'Комфортик',retailPriceKop);
-  const november = newPeriod(2,'Комфортик',retailPriceKop);
+  const october = newPeriod(1,'Комфорт',retailPriceKop);
+  const november = newPeriod(2,'Комфорт',retailPriceKop);
   applyShipments(october,4,65000);
   applyShipments(november,1,40000);
   const periods = [october,november];
   if (decision === 'paused' || decision === 'renewed') {
-    periods.push(newPeriod(3,'Комфортик',decision === 'renewed' ? retailPriceKop : 0));
+    periods.push(newPeriod(3,'Комфорт',decision === 'renewed' ? retailPriceKop : 0));
   }
   return periods;
 }
