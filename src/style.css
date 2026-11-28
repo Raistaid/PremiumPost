@@ -331,3 +331,23 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 /* Кабинет: заметные кнопки внизу */
 .cabinet-actions .outline {color:var(--ink);border-color:#c5c3ba;font-weight:600}
 .cabinet-actions .outline:hover {background:#f1efe6}
+
+/* Кабинет: карточка подписки в стиле новогоднего письма */
+.account-status {position:relative;padding:22px 18px 16px;border-radius:12px;background:#fff9e9;color:#272e31;border:1px solid #d5cbb3;box-shadow:0 12px 30px #5041191c;overflow:hidden;margin:12px 0 16px}
+.account-status:before {content:'';position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(125deg,#314786 0 13px,#f9f2df 13px 25px,#b95b4c 25px 38px,#f9f2df 38px 50px)}
+.account-status:after {content:'❄';position:absolute;right:14px;top:12px;font-size:26px;color:#b95b4c;opacity:.18;pointer-events:none}
+.account-status-label {color:#7a6a4a}
+.account-status-head strong {color:#272e31}
+.account-status-price {color:#b95b4c}
+.account-status-badge {background:#f3e7d2;color:#7a5a1e}
+.account-status-badge.is-on {background:#e3f2e3;color:#25622c}
+.account-status-rows .row {border-bottom-color:#e7dcc6}
+
+/* Кабинет: больше воздуха между элементами */
+.cabinet h3 {margin:26px 0 12px}
+.cabinet .modal-actions {gap:12px;margin:16px 0}
+.cabinet .row {padding:9px 0}
+.cabinet .benefit-list {gap:10px}
+.cabinet .plan-switch {margin:22px 0 8px}
+.cabinet .cabinet-section {margin-top:22px;padding-top:14px}
+.cabinet .modal-box {margin:18px 0}
