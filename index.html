@@ -2,9 +2,8 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#243ba0"><meta name="description" content="Сравните профили Почты Премиум, посчитайте выгоду и загляните в демо-кабинет. Концепция для PostCode Challenge.">
-<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=20">
+<title>Почта Премиум · Подписки</title><link rel="icon" href="assets/comfort.webp"><link rel="preload" as="image" href="assets/post-house.webp"><link rel="stylesheet" href="src/style.css?v=21">
 </head><body><a class="skip" href="#plans">К подпискам</a>
-<div class="utility"><div class="wrap"><span>PostCode Challenge · Демо сервиса</span><a href="#services">Сервисы Почты ↗</a></div></div>
 <header class="wrap"><a class="brand" href="#home" aria-label="Почта Премиум, на главную"><span class="wordmark">ПОЧТА<br>РОССИИ</span><i></i><strong>Премиум</strong></a>
 <nav aria-label="Разделы сайта"><a href="#plans">Подписки</a><a href="#calc">Калькулятор</a><a href="#business">Бизнесу</a><a href="#club">Почтовый клуб</a></nav>
 <button class="account-btn" data-open="account"><span class="person" aria-hidden="true"></span>Мой кабинет</button></header>
@@ -12,22 +11,20 @@
 <section class="hero" aria-labelledby="h-title"><div class="hero-image"><img src="assets/post-house.webp" alt="Миниатюрная заснеженная почта со светом в окнах стоит на посылке с открыткой." width="1400" height="933" fetchpriority="high"></div>
 <div class="hero-text"><div class="overline hero-kicker"><span class="mail-lines" aria-hidden="true"></span>Почта Премиум</div>
 <h1 id="h-title">Ближе,<br>даже издалека.</h1><p>Посылки родным — со скидкой. Перед продлением покажем, сколько вы сэкономили и стоит ли продолжать.</p>
-<div class="hero-actions"><a class="btn white" href="#plans">Выбрать подписку <b aria-hidden="true">↓</b></a><a class="hero-link" href="#letter">Открыть письмо Анны →</a></div></div></section>
-<section id="plans" class="section"><div class="section-head"><div><p class="overline">Частным клиентам</p><h2>Ваша подписка</h2></div><button class="textbtn" data-open="recommend">Для вас · подобрать профиль <span>→</span></button></div>
-<p class="intro">Три подписки: базовая «Комфорт» для себя, VIP для тех, кто ценит время, и «Дело в конверте» для команды. Бесплатный профиль «Без спешки» остаётся всем.</p>
-<div class="sticker-strip" aria-hidden="true"><span>💌</span><span>✉️</span><span>🌷</span><span>🎁</span><span>☕</span><span>🧸</span><span>🕊️</span></div>
+<div class="hero-actions"><a class="btn white" href="#plans">Выбрать подписку <b aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></b></a></div></div></section>
+<section id="plans" class="section"><div class="section-head"><div><h2>Ваша подписка</h2></div><button class="textbtn" data-open="recommend">Для вас · подобрать профиль <span>→</span></button></div>
+<div id="plan-progress" class="plan-progress" aria-live="polite"></div>
 <div class="plan-grid">
 <article class="plan comfort"><div class="stamp-holder"><img class="stamp" src="assets/comfort.webp" alt="" width="100" height="100"></div><div class="plan-badge">Базовая</div><h3>Комфорт</h3><p>Скидка 10% на отправления и упаковку, до 200 ₽ в месяц. И открытка каждый месяц.</p><button class="plan-button" data-profile="Комфорт" aria-label="Посмотреть условия базовой подписки Комфорт"><strong>99 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
 <article class="plan vip"><div class="stamp-holder"><img class="stamp" src="assets/care.webp" alt="" width="100" height="100"></div><div class="plan-badge">Для себя</div><h3>VIP</h3><p>Всё из «Комфорта» плюс приоритетный слот, упаковка и поддержка.</p><button class="plan-button" data-open="vip" aria-label="Посмотреть условия VIP"><strong>199 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
-<article class="plan holiday"><div class="stamp-holder"><img class="stamp" src="assets/green.webp" alt="" width="100" height="100"></div><div class="plan-badge">К праздникам</div><h3>Праздничные</h3><p>К особым датам: открытка, скидка и приоритет. Появляются за неделю до праздника, только на месяц.</p><button class="plan-button" data-open="holidays" aria-label="Открыть праздничные подписки"><strong>от 49 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
 <article class="plan biz"><div class="stamp-holder"><img class="stamp" src="assets/move.webp" alt="" width="100" height="100"></div><div class="plan-badge">Для команды</div><h3>Дело в конверте</h3><p>До 5 участников, 5% на отправления, общий лимит 600 ₽, реестр и счёт.</p><button class="plan-button" data-open="business" aria-label="Открыть кабинет компании"><strong>299 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
-</div>
-<div class="more-plans"><button data-open="free"><span class="mini-icon sun">☼</span><span><b>Без спешки</b><small>Бесплатный профиль</small></span><i>0 ₽</i></button></div></section>
+<article class="plan holiday"><div class="stamp-holder"><img class="stamp" src="assets/green.webp" alt="" width="100" height="100"></div><div class="plan-badge">К праздникам</div><h3>Праздничные</h3><p>К особым датам: открытка, скидка и приоритет. Появляются за неделю до праздника, только на месяц.</p><button class="plan-button" data-open="holidays" aria-label="Открыть праздничные подписки"><strong>от 49 ₽</strong> / мес <span aria-hidden="true">→</span></button></article>
+</div></section>
 <div id="holiday-banner" class="section" hidden></div>
 <section class="section letter-section" id="letter" aria-labelledby="letter-title">
   <div class="letter-intro"><p class="overline">Перед продлением</p><h2 id="letter-title">Вам письмо <br>о вашей подписке</h2>
   <p>Сколько вы заплатили, сколько вернулось скидками и стоит ли продолжать. Такой итог появится в вашем кабинете.</p>
-  <p class="story-intro">Пример рассчитан по вымышленной истории отправлений за октябрь и ноябрь, с подпиской за 99 ₽ в месяц.</p></div>
+  </div>
   <div id="anna-story"></div>
 </section>
 <section id="calc" class="section calculator"><div class="calc-inputs"><p class="overline">Калькулятор подписки</p><h2>Окупится ли <br>подписка?</h2><p>Возьмём ваши обычные расходы за месяц с учётом уже действующих скидок.</p><label class="input-row">Что посчитать? <select id="service" class="field"><option value="650">Посылки</option><option value="180">Упаковку</option><option value="120">Письма</option></select></label><div class="input-row"><span id="countLabel">Количество за месяц</span><div class="stepper" role="group" aria-labelledby="countLabel"><button id="minus" aria-label="На одно меньше">−</button><b id="countDisplay">4</b><button id="plus" aria-label="На одно больше">+</button></div></div>
@@ -43,11 +40,11 @@
 <details><summary>Как поставить подписку на паузу?</summary><p>Откройте «Мой кабинет» и выберите паузу или отмену. Льготы действуют до конца демо-периода. В кабинете можно перейти к следующему месяцу и проверить результат.</p></details>
 <details><summary>Это действующие тарифы Почты России?</summary><p>Это хакатонная концепция. Цены и профили демонстрационные. Платежи, партнёрские договоры и очередь в отделении имитируются.</p></details>
 <button class="textbtn" id="waitlist">Попробовать демо-предзапись →</button></div></section>
-</main><footer><div class="wrap"><div><b>Почта Премиум</b><p>Концепция для PostCode Challenge. Все данные демонстрационные.</p></div><button class="textbtn" data-open="economics">Экономика проекта →</button></div></footer>
+</main><footer><div class="wrap"><div><p>Концепция для PostCode Challenge. Все данные демонстрационные.</p></div><button class="textbtn" data-open="economics">Экономика проекта →</button></div></footer>
 <dialog id="modal" aria-labelledby="dialog-title"><div class="modal-head"><strong>Почта Премиум</strong><button id="close" aria-label="Закрыть">×</button></div><div id="modalContent"></div></dialog>
-<script src="src/renewal.js?v=20" defer></script>
-<script src="src/dispatch.js?v=16" defer></script>
-<script src="src/basket.js?v=16" defer></script>
-<script src="src/holidays.js?v=16" defer></script>
-<script src="src/post-demo-db.js?v=3" defer></script>
-<script src="src/app.js?v=20" defer></script></body></html>
+<script src="src/renewal.js?v=21" defer></script>
+<script src="src/dispatch.js?v=21" defer></script>
+<script src="src/basket.js?v=21" defer></script>
+<script src="src/holidays.js?v=21" defer></script>
+<script src="src/post-demo-db.js?v=21" defer></script>
+<script src="src/app.js?v=21" defer></script></body></html>
