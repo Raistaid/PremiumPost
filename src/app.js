@@ -121,7 +121,7 @@ function account() {
   const nextCharge = state.status === 'active' ? fee(state.plan) : 0;
   const accountStatus = `<div class="modal-box">${row('Профиль',state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan))}${row('Статус',statuses[state.status])}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div>`;
   display('Мой кабинет', `<p>Демо-профиль · ${customer.name}</p>${current}${accountStatus}
-    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}
+    <div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}
     <h3>Ваши привычки</h3><p>В демо-истории ${customer.count} отправл. в месяц по ${money(customer.price)}. Обычный сценарий — ${customer.habit}.</p>
     ${button('Для вас · подобрать профиль','recommend','outline')}${button('Праздничные подписки','holidays','outline')}
     <h3>История действий</h3>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}`);
@@ -149,8 +149,14 @@ function vipView() {
   }
   $('#office').onchange = availability; availability();
 }
-function postcard() {
-  display('Открытка для близких', `<label>Марка<select class="field" id="art"><option value="care">Ласточки</option><option value="comfort">Чай у окна</option><option value="green">Хвойная ветка</option><option value="move">Почтовый поезд</option></select></label><label>Пара строк <textarea id="message" maxlength="80" rows="2">Просто хочу сказать, что скучаю.</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><button class="btn" id="download">Сохранить открытку PNG</button><p class="small">Текст остаётся в этой вкладке.</p>`);
+function postcard(holidayId) {
+  const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
+  const art = holiday ? holiday.stamp : 'care';
+  const message = holiday ? holiday.greeting : 'Просто хочу сказать, что скучаю.';
+  const heading = holiday ? 'Открытка · ' + holiday.title : 'Открытка для близких';
+  const artOptions = [['care','Ласточки'],['comfort','Чай у окна'],['green','Хвойная ветка'],['move','Почтовый поезд']]
+    .map(([value, label]) => `<option value="${value}" ${value === art ? 'selected' : ''}>${label}</option>`).join('');
+  display(heading, `<label>Марка<select class="field" id="art">${artOptions}</select></label><label>Пара строк <textarea id="message" maxlength="80" rows="2">${escapeHTML(message)}</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><button class="btn" id="download">Сохранить открытку PNG</button><p class="small">Текст остаётся в этой вкладке.</p>`);
   const canvas=$('#card'), ctx=canvas.getContext('2d');
   let seq=0;
   async function draw() {
@@ -191,7 +197,11 @@ function show(type) {
   }
 }
 function action(name) {
-  if (name.startsWith('holiday-order:')) return orderHoliday(name.slice(14));
+  if (name.startsWith('holiday-order:')) {
+    const parts = name.split(':');
+    return orderHoliday(parts[1], parts[2]);
+  }
+  if (name.startsWith('holiday-card:')) return postcard(name.slice(13));
   if (['account','free','vip','recommend','postcard','holidays'].includes(name)) return show(name);
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
@@ -254,6 +264,7 @@ $('#waitlist').onclick=()=>{
 };
 calculate();
 initLetterExample();
+if (typeof initHolidayBanner === 'function') initHolidayBanner();
 function downloadFile(name, data, type) {
   const url = URL.createObjectURL(new Blob([data], {type}));
   const link = document.createElement('a');
@@ -297,8 +308,9 @@ function businessView() {
 }
 function economicsView() {
   const inputs=[['users','Платящих клиентов',1000],['benefit','Затраты на льготы, ₽/чел.',75],['margin','Дополнительная маржа, ₽/чел.',20],['cost','Обслуживание, ₽/чел.',15],['churn','Отток в месяц, %',5],['cac','Привлечение клиента, ₽',150]];
-  display('Экономика подписки',`${basketModelView()}<h3>Модель когорты</h3><p>Розничная подписка за 99 ₽. Здесь стоимость льгот задаётся в среднем по всем платящим клиентам.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p><h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a><a class="outline" href="docs/demo.mp4">Демонстрация · видео</a><button class="outline" id="export-events">Скачать этапы воронки</button></div>`);
+  display('Экономика подписки',`${basketModelView()}<h3>Модель когорты</h3><p>Розничная подписка за 99 ₽. Здесь стоимость льгот задаётся в среднем по всем платящим клиентам.</p><div class="economics-fields">${inputs.map(([key,label,v])=>`<label>${label}<input class="field" type="number" min="0" id="eco-${key}" value="${v}" ${key==='churn'?'max="100"':''}></label>`).join('')}</div><div id="eco-result" class="modal-box" aria-live="polite"></div><p class="small">MRR — месячная выручка. Маржа до постоянных расходов и привлечения. LTV без дисконтирования, при постоянном оттоке. Партнёрские возмещения в расчёт не включены.</p>${typeof holidayEconomicsView === 'function' ? holidayEconomicsView() : ''}<h3>Воронка на этом устройстве</h3><p class="small">Отмечаются уникальные этапы в этом браузере. Для пилота конверсия = число участников этапа / число посетителей той же когорты.</p><div class="modal-box">${Object.entries({visit:'Посещение',calculator:'Ввод в калькуляторе',conditions:'Условия подписки',interest:'Предзапись',paid:'Демо-оплата',benefit:'Первая скидка'}).map(([k,label])=>row(label,funnel[k]?'1':'0')).join('')}</div><div class="modal-actions"><a class="outline" href="docs/business-case.pdf">Обоснование · PDF</a><a class="outline" href="docs/pitch.pdf">Презентация · PDF</a><a class="outline" href="docs/demo.mp4">Демонстрация · видео</a><button class="outline" id="export-events">Скачать этапы воронки</button></div>`);
   bindBasket();
+  if (typeof bindHolidayEconomics === 'function') bindHolidayEconomics();
   function update() {
     const n=id=>Math.max(0,Number($('#eco-'+id).value)||0);
     const churn=Math.min(100,n('churn'))/100, unit=99+n('margin')-n('benefit')-n('cost');
