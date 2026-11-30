@@ -454,3 +454,36 @@ header nav a,header nav .nav-link{display:inline-flex;align-items:center;min-hei
 
 /* Кнопка закрытия — ровный круг во всех модальных окнах */
 #close{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 44px;line-height:1;font-size:24px}
+
+/* Экономика подписки: наглядные блоки */
+.econ-kicker{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6a6252}
+.econ h3{margin:0 0 14px;font-size:clamp(24px,3vw,30px);letter-spacing:-.03em}
+.econ-label{margin:14px 0 6px!important;font-size:14px;font-weight:700;color:#3b3f49}
+.econ-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.econ-summary>div{padding:10px 12px;border-radius:10px;background:#f4f1e8;border:1px solid #e3ddce}
+.econ-summary small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6a6252;font-weight:700}
+.econ-summary b{display:block;margin-top:3px;font-size:20px;line-height:1.1;color:#1d2430;white-space:nowrap}
+.econ-inputs{margin-top:4px}
+.econ-metrics div{padding:14px 16px!important}
+.econ-metrics div small{display:block;margin-top:3px;font-size:11px;color:#4f5a55;font-weight:600}
+.econ-metrics .is-good{background:#e6eee4}
+.econ-metrics .is-bad{background:#f7e3e0}
+.econ-metrics .is-bad strong{color:#8c1d1d}
+.econ-formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 12px;padding:10px;border-radius:12px;background:#f7f5ee;border:1px solid #e3ddce}
+.econ-formula span{display:grid;gap:1px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #e3ddce;text-align:center;min-width:62px}
+.econ-formula span small{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6a6252;font-weight:700}
+.econ-formula span b{font-size:14px;line-height:1.15;white-space:nowrap}
+.econ-formula i{font-style:normal;font-weight:800;color:#6a6252;font-size:16px}
+.econ-formula .econ-total{background:#e8ebf8;border-color:#c9d2f0}
+.econ-formula .econ-total.is-good{background:#e6eee4;border-color:#bcd7ba}
+.econ-formula .econ-total.is-bad{background:#f7e3e0;border-color:#e7b7b7}
+.econ-breakeven{display:flex;gap:12px;align-items:flex-start;margin:12px 0;padding:14px 16px;border-radius:12px;background:#fff8e6;border:1px solid #ecd9a8}
+.econ-breakeven>span{font-size:22px;line-height:1;flex:none}
+.econ-breakeven b{font-size:15px}
+.econ-breakeven p{margin:3px 0 0;font-size:14px;line-height:1.45}
+.econ-breakeven.is-good{background:#eaf5ea;border-color:#bcd7ba}
+.econ-breakeven.is-bad{background:#fdf0ee;border-color:#e7b7b7}
+.econ-assumptions{margin-top:14px;font-size:13px;color:#5b5345;border-top:1px dashed #d9d4c7;padding-top:10px}
+.econ-assumptions summary{cursor:pointer;font-weight:700;color:#3b3f49}
+.econ-assumptions p{margin:8px 0 0;line-height:1.45}
+@media(max-width:560px){.econ-summary{grid-template-columns:1fr 1fr}.econ-summary>div:last-child{grid-column:1/-1}.econ-formula span{min-width:54px}.econ-formula span b{font-size:13px}}
