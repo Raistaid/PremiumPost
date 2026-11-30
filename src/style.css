@@ -398,3 +398,8 @@ header .account-btn{margin-left:12px;background:#e7e1d4;color:#2b2d34;border:0;b
 /* Стрелка тарифа — в правом верхнем углу карточки */
 .plan {position:relative}
 .plan .plan-button > span {position:absolute;top:16px;right:16px;margin:0;align-self:auto}
+
+/* Стрелка тарифа — строго в правом верхнем углу карточки */
+.main-plans .plan-footer {position:static}
+.main-plans .plan-footer .plan-button {position:absolute;top:16px;right:18px}
+.plan .plan-button > span {position:static;margin:0;align-self:auto}
