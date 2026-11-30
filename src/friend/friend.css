@@ -139,3 +139,12 @@
 /* Аватар Почтовёнка в заголовке страницы */
 .friend-avatar{width:56px;height:56px;border-radius:50%;vertical-align:-0.35em;margin-right:12px;box-shadow:0 4px 12px #2f6b4733}
 .friend.friend-large .friend-avatar{width:68px;height:68px}
+
+/* Кнопки доступности — всегда в одну строку; на узком экране прокручиваются */
+.friend-head{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.friend-a11y{display:flex;flex-wrap:nowrap;gap:8px;max-width:none;width:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.friend-a11y-btn{flex:0 0 auto;white-space:nowrap;font-size:14px;padding:8px 12px;min-height:44px}
+
+/* Чуть более тёмный тёплый фон страницы, чтобы карточки читались мягче */
+body.friend-page{background:#efe7d7}
+.friend{background:transparent}
