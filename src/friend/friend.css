@@ -145,6 +145,8 @@
 .friend-a11y{display:flex;flex-wrap:nowrap;gap:8px;max-width:none;width:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
 .friend-a11y-btn{flex:0 0 auto;white-space:nowrap;font-size:14px;padding:8px 12px;min-height:44px}
 
-/* Чуть более тёмный тёплый фон страницы, чтобы карточки читались мягче */
-body.friend-page{background:#efe7d7}
+/* Фон страницы как раньше; чуть темнее только рабочая область с кнопками и ответом */
+body.friend-page{background:#fbfaf7}
 .friend{background:transparent}
+.friend-grid{background:#efe7d7;border-radius:22px;padding:16px}
+@media(max-width:620px){.friend-grid{padding:10px;border-radius:16px}}
