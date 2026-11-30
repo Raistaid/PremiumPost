@@ -41,7 +41,7 @@
         budgetKop: 30000,
         goal: 'family'
       },
-      settings: { large: false, contrast: false, voice: true, rate: 0.95, operatorMode: false },
+      settings: { large: false, contrast: false, voice: true, rate: 0.95, operatorMode: false, voiceName: '' },
       family: {
         members: clone(MEMBERS),
         grants: [

@@ -71,7 +71,15 @@
         </div>
         <p id="friend-ask-hint" class="small">Без контактов и документов. Голос — если браузер поддерживает.</p>
       </form>
-      <p class="friend-note">Это демо. Тарифы и доступность — гипотезы. Внешняя LLM по умолчанию выключена. <a href="docs/friend-architecture.md">Как устроен «Почтовёнок»</a>.</p>`;
+      <p class="friend-note">Это демо. Тарифы и доступность — гипотезы. Внешняя LLM по умолчанию выключена. <a href="docs/friend-architecture.md">Как устроен «Почтовёнок»</a>.</p>
+      <details class="friend-voice-settings">
+        <summary>Настройки голоса</summary>
+        <div class="friend-voice-row">
+          <label>Русский голос<select id="friend-voice-select"><option value="">Автоматически — лучший русский</option></select></label>
+          <label>Темп речи<select id="friend-voice-rate"><option value="0.85">Медленно</option><option value="0.95">Обычно</option><option value="1.05">Быстро</option></select></label>
+        </div>
+        <p class="small">Список зависит от браузера и системы. На iPhone/Mac обычно Milena, в Edge — Svetlana Natural, в Chrome — Google русский.</p>
+      </details>`;
     const anchor = document.getElementById('adviser') || document.getElementById('plans');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
     else document.querySelector('main')?.appendChild(host);
@@ -133,6 +141,51 @@
 
   function save() { S.save(state); }
 
+  let russianVoices = [];
+  function loadRussianVoices() {
+    if (!('speechSynthesis' in root)) return;
+    russianVoices = root.speechSynthesis.getVoices()
+      .filter(voice => /^ru([-_]|$)/i.test(voice.lang || ''))
+      .sort((a, b) => voiceScore(b) - voiceScore(a));
+    populateVoiceSelect();
+  }
+  function voiceScore(voice) {
+    const name = (voice.name || '').toLowerCase();
+    let score = 0;
+    if (/natural|neural|online/.test(name)) score += 100;
+    if (/milena/.test(name)) score += 70;
+    if (/svetlana|dariya|irina/.test(name)) score += 55;
+    if (/google/.test(name)) score += 45;
+    if (/pavel|dmitry|yuri|katya|elena/.test(name)) score += 25;
+    if (voice.localService === false) score += 12;
+    if (/compact|eloquence|robot/.test(name)) score -= 80;
+    return score;
+  }
+  function bestRussianVoice() {
+    const saved = state.settings.voiceName;
+    const exact = russianVoices.find(voice => voice.name === saved);
+    return exact || russianVoices[0] || null;
+  }
+  function populateVoiceSelect() {
+    const select = section() && section().querySelector('#friend-voice-select');
+    if (!select) return;
+    const current = state.settings.voiceName || '';
+    select.innerHTML = '<option value="">Автоматически — лучший русский</option>' +
+      russianVoices.map(voice => `<option value="${esc(voice.name)}">${esc(voice.name)}${voice.localService === false ? ' · онлайн' : ''}</option>`).join('');
+    select.value = russianVoices.some(voice => voice.name === current) ? current : '';
+  }
+  function initVoiceSettings() {
+    if (!('speechSynthesis' in root)) return;
+    loadRussianVoices();
+    if (typeof root.speechSynthesis.addEventListener === 'function') {
+      root.speechSynthesis.addEventListener('voiceschanged', loadRussianVoices);
+    }
+    const select = section() && section().querySelector('#friend-voice-select');
+    const rate = section() && section().querySelector('#friend-voice-rate');
+    if (rate) { rate.value = String(state.settings.rate || 0.95); rate.onchange = () => { state.settings.rate = Number(rate.value) || 0.95; save(); speak('Здравствуйте! Так звучит выбранный темп речи.'); }; }
+    if (select) select.onchange = () => { state.settings.voiceName = select.value; save(); speak('Здравствуйте! Так звучит выбранный голос.'); };
+  }
+
   function speak(text) {
     if (!state.settings.voice || !('speechSynthesis' in root)) return;
     const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900);
@@ -143,6 +196,9 @@
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = 'ru-RU';
       utterance.rate = Number(state.settings.rate) || 0.95;
+      utterance.pitch = 1.02;
+      const voice = bestRussianVoice();
+      if (voice) utterance.voice = voice;
       root.speechSynthesis.speak(utterance);
     } catch { /* озвучивание необязательно */ }
   }
@@ -740,6 +796,7 @@
     ensureSection();
     applySettings();
     bindGlobal();
+    initVoiceSettings();
     // Восстановить незавершённое подтверждение.
     const pending = S.getPending(state);
     if (pending) answerCard('Есть незавершённое действие', `<p>${esc(pending.summary)}</p><p>Подтвердите или отмените его, чтобы продолжить.</p>${pendingBlock({ pending, confirmLabel: 'Подтвердить' })}`);

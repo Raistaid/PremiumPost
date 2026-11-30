@@ -151,3 +151,11 @@ body.friend-page{background:#fbfaf7}
 .friend{background:transparent}
 .friend-grid{background:#efe7d7;border-radius:22px;padding:16px}
 @media(max-width:620px){.friend-grid{padding:10px;border-radius:16px}}
+
+/* Настройки русского голоса */
+.friend-voice-settings{margin-top:14px;padding:12px 14px;border:1px solid var(--friend-line);border-radius:12px;background:#fff}
+.friend-voice-settings summary{cursor:pointer;font-weight:700;font-size:15px}
+.friend-voice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.friend-voice-row label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.friend-voice-row select{min-height:46px;padding:8px 12px;border:1px solid #a8acb3;border-radius:9px;font:inherit;background:#fff}
+@media(max-width:620px){.friend-voice-row{grid-template-columns:1fr}}
