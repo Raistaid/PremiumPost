@@ -517,3 +517,5 @@ dialog:focus{outline:0}
 .compare-table th:nth-child(4),.compare-table td:nth-child(4){width:22%}
 .compare-table tbody tr:hover td{background:#fbf7ec}
 @media(max-width:620px){.free-strip{padding:12px}.free-strip-actions{width:100%}.free-strip-actions .outline{flex:1}}
+
+.post-preview {display:block; width:100%; height:auto; border-radius:5px; cursor:crosshair; touch-action:none}

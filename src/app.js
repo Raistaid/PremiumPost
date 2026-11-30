@@ -215,10 +215,119 @@ function compareView(){
   ];
   display('Сравнение тарифов', `<p class="purchase-lead">Коротко: что входит и кому подходит. Все цены — гипотезы пилота.</p><div class="compare-wrap"><table class="compare-table"><caption class="compare-caption">Тарифы «Почтовёнка»</caption><thead><tr><th scope="col">Тариф</th><th scope="col">Цена</th><th scope="col">Что даёт</th><th scope="col">Кому</th></tr></thead><tbody>${rows.map(row => `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
 }
-function postcard(){
- display('Открытка близким','<p>Выберите готовый текст. Электронная открытка бесплатна. Печать и доставка не включены.</p><label>Поздравление<select class="field" id="greeting"><option>Ближе, даже издалека. Обнимаю!</option><option>Спасибо за заботу. Хорошего дня!</option><option>С праздником! Тепла и добрых вестей.</option></select></label><div class="postcard-preview"><img src="assets/care.webp" width="90" height="90" alt="Марка"><h3 id="greeting-preview">Ближе, даже издалека. Обнимаю!</h3></div><button class="btn" id="save-card">Скачать открытку</button>');
- $('#greeting').onchange=()=>$('#greeting-preview').textContent=$('#greeting').value;
- $('#save-card').onclick=()=>downloadFile('Открытка.svg',`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500"><rect width="900" height="500" fill="#fcf9f0"/><rect x="35" y="35" width="830" height="430" rx="12" fill="none" stroke="#1928dc" stroke-width="3"/><text x="70" y="115" fill="#1928dc" font-size="22" font-family="sans-serif">ПОЧТА ПРЕМИУМ</text><text x="70" y="270" fill="#2b2d34" font-size="28" font-family="sans-serif">${escapeHTML($('#greeting').value)}</text></svg>`,'image/svg+xml');
+function postcard(holidayId) {
+  const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
+  const art = holiday ? holiday.stamp : 'care';
+  const message = holiday ? holiday.greeting : 'Просто хочу сказать, что скучаю.';
+  const heading = holiday ? 'Открытка · ' + holiday.title : 'Открытка для близких';
+  const artOptions = [['care','Ласточки'],['comfort','Чай у окна'],['green','Хвойная ветка'],['move','Почтовый поезд']]
+    .map(([value, label]) => `<option value="${value}" ${value === art ? 'selected' : ''}>${label}</option>`).join('');
+  display(heading, `<label>Марка<select class="field" id="art">${artOptions}<option value="custom" hidden>Своя марка</option><option value="upload">Загрузить свою марку…</option></select></label><input id="stamp-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><p class="small" id="stamp-status" role="status"></p><label>Пара строк <textarea id="message" maxlength="80" rows="2">${escapeHTML(message)}</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><p class="small">Удерживайте левую кнопку мыши и распишитесь на открытке.</p><div class="modal-actions"><button class="btn" id="download">Сохранить открытку PNG</button><button class="outline" id="clear-signature" type="button">Очистить подпись</button></div>`);
+  const canvas=$('#card'), ctx=canvas.getContext('2d');
+  const ink = document.createElement('canvas');
+  ink.width = canvas.width; ink.height = canvas.height;
+  const pen = ink.getContext('2d');
+  pen.strokeStyle = '#263568'; pen.lineWidth = 3; pen.lineCap = 'round'; pen.lineJoin = 'round';
+  let drawing = false;
+  let previousPoint = null;
+  function point(event) {
+    const bounds = canvas.getBoundingClientRect();
+    return [(event.clientX - bounds.left) * canvas.width / bounds.width, (event.clientY - bounds.top) * canvas.height / bounds.height];
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    drawing = true;
+    canvas.setPointerCapture(event.pointerId);
+    previousPoint = point(event);
+    pen.beginPath();
+    pen.moveTo(...previousPoint);
+    pen.lineTo(previousPoint[0] + 0.01, previousPoint[1]);
+    pen.stroke();
+    draw();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drawing) return;
+    const [rawX, rawY] = point(event);
+    const [previousX, previousY] = previousPoint;
+    const x = previousX + (rawX - previousX) * 0.45;
+    const y = previousY + (rawY - previousY) * 0.45;
+    pen.quadraticCurveTo(previousX, previousY, (previousX + x) / 2, (previousY + y) / 2);
+    pen.stroke();
+    previousPoint = [x, y];
+    draw();
+  });
+  function finishDrawing() {
+    if (!drawing) return;
+    pen.lineTo(...previousPoint);
+    pen.stroke();
+    drawing = false;
+    draw();
+  }
+  canvas.addEventListener('pointerup', finishDrawing);
+  canvas.addEventListener('pointercancel', finishDrawing);
+  canvas.addEventListener('lostpointercapture', finishDrawing);
+  $('#clear-signature').onclick = () => { pen.clearRect(0, 0, ink.width, ink.height); draw(); };
+  let customStamp = null;
+  let previousStamp = $('#art').value;
+  let uploadSequence = 0;
+  $('#stamp-file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const upload = ++uploadSequence;
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (upload !== uploadSequence) return;
+      customStamp = image;
+      $('#art').value = 'custom';
+      previousStamp = 'custom';
+      $('#stamp-status').textContent = 'Марка загружена.';
+      draw();
+    } catch {
+      if (upload === uploadSequence) $('#stamp-status').textContent = 'Не удалось открыть изображение. Выберите PNG, JPEG или WebP.';
+    } finally { URL.revokeObjectURL(url); }
+  };
+  let seq=0;
+  async function draw() {
+    const current = ++seq;
+    let art = customStamp;
+    if ($('#art').value !== 'custom' || !art) {
+      art = new Image();
+      art.src = 'assets/' + ($('#art').value === 'custom' ? 'care' : $('#art').value) + '.webp';
+      await art.decode();
+    }
+    if(current!==seq) return;
+    ctx.fillStyle='#fff4dd'; ctx.fillRect(0,0,960,540);
+    ctx.fillStyle='#273da0'; ctx.font='bold 26px Golos, sans-serif';ctx.fillText('ПОЧТОВАЯ ОТКРЫТКА',48,70);
+    const scale = Math.min(170 / art.naturalWidth, 170 / art.naturalHeight);
+    const width = art.naturalWidth * scale, height = art.naturalHeight * scale;
+    ctx.drawImage(art, 730 + (170 - width) / 2, 38 + (170 - height) / 2, width, height);
+    ctx.strokeStyle='#ada38d';
+    [324,391,458].forEach(y=>{ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(904,y);ctx.stroke();});
+    ctx.fillStyle = '#263568'; ctx.font = 'italic 36px Georgia, serif';
+    const lines=['']; for (const char of Array.from($('#message').value)) {
+      const i=lines.length-1;
+      if(char==='\n' || ctx.measureText(lines[i]+char).width>840) lines.push(char==='\n'?'':char);
+      else lines[i]+=char;
+    }
+    lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,54,310+i*67));
+    ctx.drawImage(ink, 0, 0);
+  }
+  $('#art').onchange = () => {
+    uploadSequence++;
+    if ($('#art').value === 'upload') {
+      $('#art').value = previousStamp;
+      $('#stamp-file').value = '';
+      $('#stamp-file').click();
+      return;
+    }
+    previousStamp = $('#art').value;
+    draw();
+  }; $('#message').oninput=draw;
+  $('#download').onclick=async()=>{await draw(); const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='Почтовая открытка.png';link.click();};
+  draw();
 }
 function show(type) {
   if(type==='account') return account();
