@@ -212,7 +212,7 @@ nav{margin-left:auto;gap:clamp(18px,2.4vw,42px);font-size:1.02rem}
 nav a,nav .nav-link{color:var(--ink);font-weight:500}
 .nav-link{background:transparent;padding:0;font:inherit;font-weight:500;color:var(--ink)}
 nav a:hover,nav .nav-link:hover{text-decoration:underline;text-underline-offset:4px}
-header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px solid #dedad1;border-radius:12px;padding:12px 20px;font-weight:700}
+header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:0;border-radius:12px;padding:12px 20px;font-weight:700}
 
 /* Сервисы Почты: карточки */
 .services-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
@@ -325,7 +325,8 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 @media(max-width:600px){.services-grid{grid-template-columns:1fr}.service-feature{grid-column:auto}}
 
 /* Оформленный тариф: вместо цены статус */
-.plan-periods.is-subscribed {display:flex;align-items:center;justify-content:center;min-height:64px}
+.plan-periods {min-height:84px}
+.plan-periods.is-subscribed {display:flex;align-items:center;justify-content:center;min-height:84px}
 .plan-subscribed {font-size:1.05rem;font-weight:700;color:#25622c;background:#e3f2e3;border-radius:999px;padding:7px 14px;white-space:nowrap}
 
 #holiday-banner {width:100%}
@@ -359,3 +360,32 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:1px
 
 /* Нижняя линия и кнопка тарифов на одном уровне */
 .plan-footer {margin-top:auto}
+
+/* Final pilot: retain the existing visual language and recent header/cabinet edits. */
+:root{--blue:#1928dc}
+.main-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+.main-plans .plan{min-width:0;padding:24px}
+.main-plans .plan p{font-size:.85rem;line-height:1.55;max-width:none}
+.main-plans .plan-periods{min-height:54px}
+.main-plans .plan-footer{position:relative;padding-top:20px}
+.main-plans .plan-footer .plan-button{top:23px;right:0;width:32px;border:0;padding:0}
+.main-plans .plan-periods>span{padding-right:42px}
+.letter-actions .outline{border:1px solid #2f6b47;color:#245638;background:#edf5ee}
+.letter-actions .outline:hover{background:#dcebdd}
+.letter-actions .btn{background:#2f6b47;color:white}
+.letter-actions .btn:hover{background:#245638}
+@media(max-width:740px){header nav{gap:8px;font-size:.78rem}header nav a,header nav .nav-link{white-space:nowrap}}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:28px}
+.how-grid article{border-top:1px solid #c5baa6;padding-top:20px}
+.how-grid b{font-size:19px}.how-grid p{margin-top:12px;color:#504f55;font-size:14px;line-height:1.65}
+.launch-proof{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:34px;background:#ecebe4;border-radius:18px}
+.launch-proof p{margin:18px 0;font-size:15px;line-height:1.65}.pilot-summary{padding:24px;background:#fcf9f0;border-radius:12px}.pilot-summary ul{padding-left:20px;line-height:1.8;font-size:14px}
+.jury-materials{display:flex;gap:22px;align-items:center;flex-wrap:wrap;border-top:1px solid #d9d9d4;padding-top:25px;font-size:14px}
+.jury-materials a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.business-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.business-overview>div{background:#eeedf8;padding:16px;border-radius:10px}.business-overview span{font-size:11px;display:block}.business-overview strong{font-size:25px;display:block;margin-top:8px;font-weight:600}
+.business-table{border-collapse:collapse;width:100%;font-size:13px;margin:20px 0}.business-table th,.business-table td{text-align:left;border-bottom:1px solid #d9d9d4;padding:12px 6px}
+.consent-row{display:block;font-size:13px;margin:16px 0;line-height:1.6}.version-note{margin-top:16px}.postcard-preview{padding:26px;background:#fcf9f0;border:1px solid #c5baa6;margin:22px 0}.postcard-preview h3{margin-top:18px;font-size:25px}
+.basket-model label{display:block;margin:14px 0}.basket-model p{margin:12px 0}.basket-model .paired-results{margin-top:20px}
+@media(max-width:900px){.main-plans{grid-template-columns:1fr 1fr}.main-plans .care{grid-column:1/-1}.launch-proof{gap:24px;padding:25px}}
+@media(max-width:740px){header{height:auto}.main-plans,.how-grid,.launch-proof{grid-template-columns:1fr}.main-plans .care{grid-column:auto}.business-overview>div{padding:12px 8px}.business-overview strong{font-size:20px}.business-table{font-size:11px}.jury-materials{align-items:flex-start;flex-direction:column}.main-plans .plan{padding:24px}.launch-proof h2{font-size:32px}}
