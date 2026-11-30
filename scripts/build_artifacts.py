@@ -77,10 +77,10 @@ pdfmetrics.registerFont(TTFont('Golos',str(ROOT/'assets/golos.ttf')))
 INK=HexColor('#2B2D34');BLUE=HexColor('#1928DC');PAPER=HexColor('#FCF9F0')
 style=ParagraphStyle('body',fontName='Golos',fontSize=9.3,leading=13.5,textColor=INK)
 small=ParagraphStyle('small',parent=style,fontSize=8,leading=11)
-c=canvas.Canvas(str(ROOT/'docs/business-case.pdf'),pagesize=(595.28,841.89));c.setTitle('Почта Премиум — бизнес-обоснование, 5 страниц')
-md=['# Почта Премиум · бизнес-обоснование\n\nВерсия '+P['version']+'. Сценарные допущения, не результаты пилота.\n']
+c=canvas.Canvas(str(ROOT/'docs/business-case.pdf'),pagesize=(595.28,841.89));c.setTitle('Почтовёнок — бизнес-обоснование, 5 страниц')
+md=['# Почтовёнок · бизнес-обоснование\n\nВерсия '+P['version']+'. Сценарные допущения, не результаты пилота.\n']
 for number,(tag,title,metric,caption,blocks) in enumerate(pages,1):
- c.setFillColor(PAPER);c.rect(0,0,596,842,fill=1,stroke=0);c.setFillColor(BLUE);c.setFont('Golos',9);c.drawString(42,799,'ПОЧТА ПРЕМИУМ / '+tag.upper())
+ c.setFillColor(PAPER);c.rect(0,0,596,842,fill=1,stroke=0);c.setFillColor(BLUE);c.setFont('Golos',9);c.drawString(42,799,'ПОЧТОВЁНОК / '+tag.upper())
  y=752;c.setFillColor(INK);c.setFont('Golos',29)
  for line in title.split('\n'):c.drawString(42,y,line);y-=34
  y-=12;c.setFillColor(HexColor('#E9E6DF'));c.roundRect(42,y-61,511,71,8,fill=1,stroke=0);c.setFillColor(BLUE);c.setFont('Golos',19);c.drawString(56,y-15,metric)
@@ -99,12 +99,12 @@ for number,(tag,title,metric,caption,blocks) in enumerate(pages,1):
  c.setStrokeColor(HexColor('#C5BAA6'));c.line(42,40,553,40);c.setFillColor(INK);c.setFont('Golos',8);c.drawString(42,25,'Конкурсный прототип · Синтетические данные · '+date);c.drawRightString(553,25,f'{number} / {len(pages)}');c.showPage()
 c.save();(ROOT/'docs/business-case.md').write_text('\n'.join(md))
 slides=[
- ('ПРОДУКТ','Премиум — когда\nвыгода понятна.',f'{rf} / месяц. {R["percent"]}% на отправления. До {rc} скидки.\nРешение о следующем месяце остаётся у клиента.', [('Клиент','Скидка и итог после платы'),('Команда','Одна подготовленная сдача'),('Почта','Измеримый новый вклад')]),
+ ('ПРОДУКТ','Почтовёнок — когда\nвыгода понятна.',f'{rf} / месяц. {R["percent"]}% на отправления. До {rc} скидки.\nРешение о следующем месяце остаётся у клиента.', [('Клиент','Скидка и итог после платы'),('Команда','Одна подготовленная сдача'),('Почта','Измеримый новый вклад')]),
  ('КЛИЕНТСКИЙ ПУТЬ','Хороший месяц — выгода.\nТихий месяц — выбор.','Прогноз до подключения, реальные демо-операции после него.\nВ кабинете — пауза и отмена. В письме — решение Анны.', [('+'+rub(A['customerKop']),'4 × 650 ₽; скидка '+rc+', плата '+rf),(rub(N['customerKop']),'Одна посылка 400 ₽: лучше без подписки'),('0 ₽','Следующее списание после отмены')]),
  ('КОРПОРАТИВНЫЙ ПРОДУКТ','Пять участников.\nОдин ответственный.',f'{bf} / команда / месяц · {B["percent"]}% · лимит {bc}.\nРоли, сроки, общее отделение и прозрачные финансы.', [('Назначить','Совместимые заказы и сдающий'),('Сверить','Общий лимит, счёт, реестр CSV'),('Закрыть месяц','История и архивный отчёт')]),
  ('ЭКОНОМИКА','Скидка — расход.\nЧто её окупает?','Вклад = плата + новая маржа − скидка − обслуживание.\nУменьшили бюджет льгот; прибыль всё ещё требует проверки.', [(rub(A['thresholdKop']),'Порог новой маржи при полной льготе'),('+'+rub(A['contributionKop']),f'{rf} + 80 ₽ − {rc} − 15 ₽, до CAC'),(num(CO['ratio']),'LTV/CAC когорты: вклад 24 ₽, отток 5%, CAC 150 ₽')]),
  ('ПИЛОТ','Сначала доказать.\nПотом масштабировать.','Контроль / 29 ₽ / '+rf+'. Два полных периода.\nРешаем по вкладу на приглашённого и нагрузке отделения.', [('≥ 8%','Цель интереса, не полученный результат'),('≥ 50%','Цель первой льготы за 14 дней'),('Вклад > 0','При соблюдении ограничителей P95 и жалоб')])]
-c=canvas.Canvas(str(ROOT/'docs/pitch.pdf'),pagesize=(960,540));c.setTitle('Почта Премиум — 6 слайдов');pitch=['# Почта Премиум · защита\n\n'+P['version']]
+c=canvas.Canvas(str(ROOT/'docs/pitch.pdf'),pagesize=(960,540));c.setTitle('Почтовёнок — 6 слайдов');pitch=['# Почтовёнок · защита\n\n'+P['version']]
 slides[0]=('Забота о близких','Помощь в отделении.\nОплата для себя или родителя.','199 ₽ / месяц · гипотеза пилота',[('20 страниц','Чёрно-белая печать или сканирование'),('2 посещения','Заявка, подтверждение, выполнение'),('Без смартфона','Демонстрация обращения через сотрудника')])
 slides[2]=('Два корпоративных сценария','Команда отправляет.\nОрганизация заботится.','Мастерская сохранена; для работодателей и фондов — места по 199 ₽.',[('Забота','Оплата мест, активации, счёт и CSV'),('Команда','299 ₽ · 5 участников · лимит 400 ₽'),('Приватность','Организации доступна агрегированная сводка')])
 slides[4]=('Пилот','Сначала проверить пользу.\nПотом масштабировать.','Забота: 199 ₽ и разовая оплата; Комфорт: контроль / 29 ₽ / 99 ₽.',[('Спрос','Оплата, первая услуга, продление'),('Польза','Выполнение, поездки, доступ без смартфона'),('Вклад > 0','При измеренной стоимости труда и без ухудшения обслуживания')])
@@ -116,7 +116,7 @@ slides.append(('ПОЧТА РЯДОМ','Почтовёнок: почта ряд�
  ('0','Подписок и списаний без явного подтверждения; данные остаются в браузере')]))
 for i,(tag,title,sub,cards) in enumerate(slides,1):
  dark=i in [1,5];bg='#1928DC' if dark else '#FCF9F0';fg='#FCF9F0' if dark else '#2B2D34';muted='#DBD6C9' if dark else '#504F55'
- c.setFillColor(HexColor(bg));c.rect(0,0,960,540,fill=1,stroke=0);c.setFillColor(HexColor(muted));c.setFont('Golos',10);c.drawString(44,497,'ПОЧТА ПРЕМИУМ / '+tag);c.setFillColor(HexColor(fg));c.setFont('Golos',43)
+ c.setFillColor(HexColor(bg));c.rect(0,0,960,540,fill=1,stroke=0);c.setFillColor(HexColor(muted));c.setFont('Golos',10);c.drawString(44,497,'ПОЧТОВЁНОК / '+tag);c.setFillColor(HexColor(fg));c.setFont('Golos',43)
  for j,line in enumerate(title.split('\n')):c.drawString(44,421-j*51,line)
  c.drawImage(ImageReader(str(ROOT/('assets/move.webp' if i==3 else 'assets/care.webp'))),795,355,width=112,height=112,mask='auto');c.setFillColor(HexColor(muted));c.setFont('Golos',17)
  for j,line in enumerate(sub.split('\n')):c.drawString(44,297-j*25,line)

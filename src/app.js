@@ -193,6 +193,17 @@ function account() {
   bindCareAccount();
 }
 function careView(){return selectPlan(care);}
+function compareView(){
+  const care = PRODUCT.care;
+  const rows = [
+    ['Без спешки', '0 ₽', 'Обычные услуги, отслеживание, электронные открытки', 'Если отправляете редко'],
+    [PRODUCT.retail.name, formatKop(PRODUCT.retail.feeKop), `${PRODUCT.retail.percent}% на отправления, до ${formatKop(PRODUCT.retail.capKop)} скидки`, 'Для регулярных отправлений'],
+    ['Забота', formatKop(care.feeKop), `${care.pages} страниц печати/сканирования и ${care.visits} посещения`, 'Для себя или пожилого близкого'],
+    [PRODUCT.business.name, formatKop(PRODUCT.business.feeKop), `До ${PRODUCT.business.members} участников, ${PRODUCT.business.percent}%, лимит ${formatKop(PRODUCT.business.capKop)}`, 'Для команды или мастерской'],
+    ['Праздничная', '99 ₽', 'Открытка и скидка на один месяц, без продления', 'К ближайшему празднику']
+  ];
+  display('Сравнение тарифов', `<p class="purchase-lead">Коротко: что входит и кому подходит. Все цены — гипотезы пилота.</p><div class="compare-wrap"><table class="compare-table"><caption class="compare-caption">Тарифы «Почтовёнка»</caption><thead><tr><th scope="col">Тариф</th><th scope="col">Цена</th><th scope="col">Что даёт</th><th scope="col">Кому</th></tr></thead><tbody>${rows.map(row => `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
+}
 function postcard(){
  display('Открытка близким','<p>Выберите готовый текст. Электронная открытка бесплатна. Печать и доставка не включены.</p><label>Поздравление<select class="field" id="greeting"><option>Ближе, даже издалека. Обнимаю!</option><option>Спасибо за заботу. Хорошего дня!</option><option>С праздником! Тепла и добрых вестей.</option></select></label><div class="postcard-preview"><img src="assets/care.webp" width="90" height="90" alt="Марка"><h3 id="greeting-preview">Ближе, даже издалека. Обнимаю!</h3></div><button class="btn" id="save-card">Скачать открытку</button>');
  $('#greeting').onchange=()=>$('#greeting-preview').textContent=$('#greeting').value;
@@ -200,6 +211,7 @@ function postcard(){
 }
 function show(type) {
   if(type==='account') return account();
+  if(type==='compare') return compareView();
   if(type==='recommend') return recommend();
   if(type==='care') return careView();
   if(type==='quiz') return quizView();
