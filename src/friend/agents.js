@@ -161,13 +161,16 @@
 
   /* ---------- Safety Agent ---------- */
   const SAFETY_RULES = [
-    { code: 'code', weight: 34, re: /(код|смс|sms|пин|парол)/i, label: 'Просят код или пароль', why: 'Сотрудники почты и банка не спрашивают коды из СМС и пароли.' },
-    { code: 'card', weight: 26, re: /(карт|cvv|cvc|счёт|счет|реквизит)/i, label: 'Просят данные карты', why: 'Для получения посылки не нужны CVV и полный номер карты.' },
+    { code: 'code', weight: 34, re: /(код|смс|sms|пин|парол)/i, label: 'Просят код или пароль', why: 'Сотрудники Почты, Соцфонда и банка никогда не спрашивают коды из СМС и пароли Госуслуг.' },
+    { code: 'card', weight: 26, re: /(карт|cvv|cvc|счёт|счет|реквизит)/i, label: 'Просят данные карты', why: 'Для получения посылки или пенсии не нужны CVV и полный номер карты.' },
     { code: 'link', weight: 22, re: /(http|www\.|ссылк|перейд|ссылка)/i, label: 'Ссылка в сообщении', why: 'Не переходите по ссылке из неожиданного сообщения.' },
     { code: 'urgent', weight: 18, re: /(срочно|сегодня|последний день|немедленно|заблокир)/i, label: 'Давят сроком', why: 'Искусственная срочность — типичный приём мошенников.' },
-    { code: 'money', weight: 18, re: /(перевед|оплат|доплат|штраф|компенсац|выплат|возврат)/i, label: 'Просят деньги или обещают выплату', why: 'Проверяйте выплаты только в официальном приложении или отделении.' },
-    { code: 'courier', weight: 14, re: /(курьер|доставк|посылк|извещени)/i, label: 'Сообщение о посылке', why: 'Проверьте трек-номер на официальном сайте, а не по ссылке.' },
-    { code: 'remote', weight: 30, re: /(удалённ|удаленн|anydesk|teamviewer|установ|приложени)/i, label: 'Просят установить программу', why: 'Удалённый доступ даёт мошенникам контроль над устройством.' }
+    { code: 'money', weight: 22, re: /(перевед|оплат|доплат|штраф|компенсац|выплат|возврат|деньги|наличн)/i, label: 'Просят деньги или обещают выплату', why: 'Проверяйте выплаты только в отделении или по официальному номеру.' },
+    { code: 'courier', weight: 14, re: /(курьер|доставк|посылк|извещени)/i, label: 'Сообщение о посылке', why: 'Проверьте трек-номер на официальном сайте или в отделении, а не по ссылке.' },
+    { code: 'remote', weight: 30, re: /(удалённ|удаленн|anydesk|teamviewer|установ|приложени)/i, label: 'Просят установить программу', why: 'Удалённый доступ даёт мошенникам полный контроль над телефоном.' },
+    { code: 'pension', weight: 32, re: /(перерасч[её]т|пенси|соцфонд|пфр|сфр|стаж|надбавк|соцзащит)/i, label: 'Обещают перерасчёт пенсии или надбавку по телефону', why: 'Социальный фонд и Почта не оформляют перерасчёт пенсии по коду из СМС.' },
+    { code: 'utility', weight: 28, re: /(полис|омс|сч[её]тчик|водоканал|энергосбыт|домофон|военкомат)/i, label: 'Предлог замены полиса, счётчика или домофона', why: 'Мошенники часто звонят пожилым под видом замены полиса ОМС или проверки счётчиков, чтобы выманить код Госуслуг.' },
+    { code: 'relative', weight: 42, re: /(мама,? я|бабушк|попал в беду|дтп|следователь|авари|нужны деньги срочно)/i, label: 'Схема «Родственник в беде»', why: 'Немедленно положите трубку и сами перезвоните близкому по известному номеру и спросите семейное кодовое слово.' }
   ];
   const SafetyAgent = {
     id: 'safety',
@@ -198,25 +201,28 @@
     quiz() {
       return [
         { q: 'Сотрудник почты просит код из СМС для выдачи посылки. Что делать?', a: ['Назвать код', 'Не называть и проверить в отделении'], correct: 1 },
-        { q: 'Пришла ссылка на «компенсацию за задержку посылки». Что делать?', a: ['Перейти и ввести карту', 'Открыть официальный сайт/приложение самостоятельно'], correct: 1 },
-        { q: 'Курьер просит установить программу удалённого доступа. Это нормально?', a: ['Да, для доставки', 'Нет, это признак мошенничества'], correct: 1 }
+        { q: 'Звонят из «Соцфонда»: вам положен перерасчёт пенсии, продиктуйте код из СМС для записи. Как поступить?', a: ['Продиктовать код', 'Положить трубку: перерасчёт не делают по СМС-коду'], correct: 1 },
+        { q: 'Звонят: «Бабушка, я попал в ДТП, срочно передай деньги курьеру». Что сделать первым делом?', a: ['Собрать наличные', 'Положить трубку, перезвонить близкому и назвать семейное кодовое слово'], correct: 1 },
+        { q: 'Пришла ссылка на «компенсацию за задержку посылки». Что делать?', a: ['Перейти и ввести карту', 'Открыть официальный сайт или спросить в отделении'], correct: 1 },
+        { q: 'Курьер или «мастер по счётчикам» просит установить программу на телефон. Это нормально?', a: ['Да, для очереди', 'Нет, это программа удалённого доступа мошенников'], correct: 1 }
       ];
     }
   };
 
   /* ---------- Planning Agent ---------- */
   const OFFICES = [
-    { id: 'sosnovoe', name: 'Сосновое', address: 'ул. Лесная, 12 · демо', quiet: 3, accessible: true, pilot: true, waitMin: 10, slots: ['Сегодня 16:00–18:00', 'Завтра 10:00–12:00', 'Завтра 14:00–16:00'] },
-    { id: 'central', name: 'Центральное', address: 'пр. Мира, 4 · демо', quiet: 2, accessible: true, pilot: false, waitMin: 25, slots: ['Сегодня 18:00–20:00', 'Завтра 12:00–14:00'] },
-    { id: 'zarechnoe', name: 'Заречное', address: 'ул. Речная, 8 · демо', quiet: 1, accessible: false, pilot: false, waitMin: 40, slots: ['Завтра 15:00–17:00'] }
+    { id: 'sosnovoe', name: 'Сосновое', address: 'ул. Лесная, 12 · демо', quiet: 3, accessible: true, seating: true, ramp: true, largeBoard: true, pilot: true, waitMin: 10, greenHour: '10:00–12:00 (Спокойный час для старших)', slots: ['Завтра 10:00–12:00 · Спокойный час', 'Завтра 14:00–16:00', 'Сегодня 16:00–18:00'] },
+    { id: 'central', name: 'Центральное', address: 'пр. Мира, 4 · демо', quiet: 2, accessible: true, seating: true, ramp: true, largeBoard: false, pilot: false, waitMin: 25, greenHour: '12:00–14:00', slots: ['Завтра 12:00–14:00', 'Сегодня 18:00–20:00'] },
+    { id: 'zarechnoe', name: 'Заречное', address: 'ул. Речная, 8 · демо', quiet: 1, accessible: false, seating: false, ramp: false, largeBoard: false, pilot: false, waitMin: 40, greenHour: 'нет', slots: ['Завтра 15:00–17:00'] }
   ];
   const PlanningAgent = {
     id: 'planning',
     title: 'Визит в отделение',
     handle(input) {
       const people = Math.max(1, safeInt(input.people, 1));
-      const preferQuiet = Boolean(input.quiet);
-      const needAccessible = Boolean(input.accessible);
+      const seniorMode = input.senior !== undefined ? Boolean(input.senior) : true;
+      const preferQuiet = Boolean(input.quiet) || seniorMode;
+      const needAccessible = Boolean(input.accessible) || seniorMode;
       const preferred = String(input.preferred || 'morning');
       const scored = [];
       OFFICES.forEach(office => {
@@ -225,6 +231,8 @@
           let score = office.quiet * 10 - office.waitMin / 5;
           if (preferQuiet) score += office.quiet * 8;
           if (needAccessible) score += 12;
+          if (seniorMode && office.seating && office.ramp) score += 14;
+          if (seniorMode && /Спокойный час|10:00|12:00/.test(slot)) score += 12;
           if (preferred === 'morning' && /10:00|12:00/.test(slot)) score += 8;
           if (preferred === 'evening' && /16:00|18:00/.test(slot)) score += 8;
           if (people > 2 && office.quiet < 2) score -= 10;
@@ -234,19 +242,37 @@
       });
       scored.sort((a, b) => b.score - a.score || a.office.name.localeCompare(b.office.name));
       const best = scored[0];
-      if (!best) return { agent: this.id, title: 'Визит', error: 'Нет подходящего отделения с доступностью. Выберите другое условие.', requiresConfirmation: false };
+      if (!best) return { agent: this.id, title: 'Визит', error: 'Нет подходящего отделения с пандусом и местами для ожидания. Выберите другое условие.', requiresConfirmation: false };
+      const seniorChecklist = [
+        'Очки и паспорт (если нужно получить заказное письмо или посылку).',
+        'Бумажный список вопросов или номер заявки крупным шрифтом.',
+        'Не берите крупные суммы наличных и никому не называйте коды из СМС.'
+      ];
       return {
         agent: this.id,
-        title: 'План визита',
-        visit: { office: best.office.name, address: best.office.address, slot: best.slot, people, reason: input.reason || 'Печать и отправка', accessible: best.office.accessible, pilot: best.office.pilot },
+        title: seniorMode ? 'План визита · Спокойный час для старших' : 'План визита',
+        visit: {
+          office: best.office.name,
+          address: best.office.address,
+          slot: best.slot,
+          people,
+          reason: input.reason || 'Печать и отправка',
+          accessible: best.office.accessible,
+          seating: best.office.seating,
+          ramp: best.office.ramp,
+          greenHour: best.office.greenHour,
+          seniorMode,
+          pilot: best.office.pilot
+        },
+        seniorChecklist,
         alternatives: scored.slice(1, 4).map(item => ({ office: item.office.name, slot: item.slot })),
         steps: [
-          'Проверьте адрес и часы работы на официальном сайте.',
-          'Возьмите документ получателя, если это требуется.',
-          'Никому не сообщайте коды и пароли.',
-          'Визит в демо не резервирует реальную очередь.'
+          'Приходите в «Спокойный час» (утреннее окно с минимальной очередью).',
+          'В отделении можно обратиться к оператору без смартфона.',
+          'Возьмите паспорт и очки; коды из СМС для консультации не нужны.',
+          'Визит в демо помогает выбрать спокойное окно, без платного обхода общей очереди.'
         ],
-        caveats: ['Это демонстрационное расписание. Реальная запись и приоритет не подтверждены.', 'Людям с ограничениями доступности нужен подтверждённый пандус/помощь.'],
+        caveats: ['Это демонстрационное расписание. Платного приоритета над другими посетителями нет.', 'Наличие пандуса и мест ожидания в реальном пилоте подтверждается паспортом доступности отделения.'],
         sources: citations(['offices', 'services-gosuslugi']),
         requiresConfirmation: true,
         confirmLabel: 'Запланировать (демо)'
@@ -301,6 +327,11 @@
           note: 'SROI — оценочная гипотеза, а не гарантированный эффект. Партнёрские условия не подтверждены.'
         },
         pareto: pareto.slice(0, 6),
+        seniorMetrics: [
+          { label: 'Пожилых получателей без смартфона (офлайн через оператора)', value: Math.round(seats * 0.7) + ' из ' + seats + ' мест (гипотеза)' },
+          { label: 'Сокращение повторных утомительных поездок', value: 'до ' + (seats * months) + ' визитов за счёт предварительной заявки' },
+          { label: 'Защита от телефонного мошенничества', value: 'памятка у телефона + семейное кодовое слово для каждого получателя' }
+        ],
         caveats: [
           'Социальная ценность и стоимость часа помощи — неподтверждённые допущения.',
           'Работодатель получает только агрегированные показатели, без документов и истории получателей.',
@@ -435,6 +466,25 @@
         root.FriendStore.removeMemory(state, input.id);
         return { agent: this.id, title: 'Запись удалена', summary: 'Удаление из локального архива выполнено.', requiresConfirmation: false };
       }
+      if (action === 'rhythm') {
+        const recipient = String(input.recipient || 'Валентина (мама, 72 года)').slice(0, 80);
+        const cadence = input.cadence === 'monthly' ? 'monthly' : 'weekly';
+        const day = String(input.day || 'Воскресенье').slice(0, 40);
+        const needPrint = Boolean(input.needPrint);
+        const quietVisit = Boolean(input.quietVisit);
+        const letter = this.composeLetter({ recipient: recipient.split(' ')[0], sender: input.sender || 'Анна', occasion: 'весточка недели', tone: 'warm' });
+        const planText = `Ритм заботы для «${recipient}»: ${cadence === 'weekly' ? 'каждую неделю' : 'раз в месяц'} (${day}) — тёплая открытка${needPrint ? ', проверка нужных распечаток (до 20 стр. в «Заботе»)' : ''}${quietVisit ? ' и запись в «Спокойный час» без очереди' : ''}.`;
+        return {
+          agent: this.id,
+          title: 'Связь поколений · регулярная весточка',
+          rhythm: { recipient, cadence, day, needPrint, quietVisit, sampleLetter: letter.text },
+          summary: planText,
+          requiresConfirmation: true,
+          confirmLabel: 'Сохранить ритм заботы (демо)',
+          pending: { action: 'rhythm-save', recipient, cadence, day, needPrint, quietVisit, sampleLetter: letter.text },
+          caveats: ['Никаких автосписаний: ритм заботы — это семейная памятка и черновик весточки.', 'Пожилой близкий может получать весточку и помощь через сотрудника отделения без смартфона.']
+        };
+      }
       if (action === 'letter') {
         const letter = this.composeLetter(input);
         return {
@@ -460,6 +510,11 @@
         return state;
       }
       if (pending.action === 'memory-add') return root.FriendStore.addMemory(state, pending);
+      if (pending.action === 'rhythm-save') {
+        state.rhythm = { recipient: pending.recipient, cadence: pending.cadence, day: pending.day, needPrint: pending.needPrint, quietVisit: pending.quietVisit, updatedAt: new Date().toISOString().slice(0, 10) };
+        root.FriendStore.addMemory(state, { title: 'Ритм заботы · ' + pending.recipient, text: pending.sampleLetter, kind: 'Связь поколений', author: 'Семья' });
+        return state;
+      }
       return state;
     }
   };

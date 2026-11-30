@@ -15,7 +15,7 @@
 
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rub = kop => (Math.round(kop) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
-  const icons = { benefit: '🎁', safety: '🛡️', planning: '📅', social: '💌', care: '🤝', finance: '🏢', knowledge: '📖', letter: '✍️', gift: '🎀', family: '👪', archive: '🗂️', effect: '📈' };
+  const icons = { benefit: '🎁', safety: '🛡️', planning: '📅', social: '💌', care: '🤝', finance: '🏢', knowledge: '📖', letter: '✍️', gift: '🎀', family: '👪', archive: '🗂️', effect: '📈', rhythm: '🕊️' };
 
   function section() { return document.getElementById('friend'); }
   function answer() { return document.getElementById('friend-answer'); }
@@ -34,9 +34,10 @@
           <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg" alt="" width="64" height="64">Почтовёнок</h2>
           <p class="friend-lead">Почтовёнок помогает выбрать бонусы, проверить сообщение, спланировать визит и договориться с семьёй. Считает только проверенное ядро; ничего не подключает и не списывает без вашего подтверждения.</p>
         </div>
-        <div class="friend-a11y" role="group" aria-label="Настройки доступности">
+        <div class="friend-a11y" role="group" aria-label="Настройки доступности и режима отделения">
           <button type="button" class="friend-a11y-btn" data-friend-toggle="large" aria-pressed="false"><span aria-hidden="true">Аа</span> Крупный текст</button>
           <button type="button" class="friend-a11y-btn" data-friend-toggle="contrast" aria-pressed="false"><span aria-hidden="true">◐</span> Контраст</button>
+          <button type="button" class="friend-a11y-btn" data-friend-toggle="operatorMode" aria-pressed="false"><span aria-hidden="true">🏢</span> С оператором (без смартфона)</button>
           <button type="button" class="friend-a11y-btn" data-friend-toggle="voice" aria-pressed="true"><span aria-hidden="true">🔊</span> Озвучивать</button>
           <button type="button" class="friend-a11y-btn" data-friend-voice aria-pressed="false"><span aria-hidden="true">🎙️</span> Голосом</button>
         </div>
@@ -47,6 +48,7 @@
           ${quick('safety', 'Проверить сообщение', 'Найти признаки обмана')}
           ${quick('planning', 'Спланировать визит', 'Отделение и спокойное время')}
           ${quick('letter', 'Написать письмо', 'Поздравление или открытка')}
+          ${quick('rhythm', 'Связь поколений', 'Регулярная весточка родителям')}
           ${quick('gift', 'Подарить подписку', 'Без реальной оплаты')}
           ${quick('family', 'Семья и доступ', 'Ограниченные разрешения')}
           ${quick('finance', 'Бизнес с заботой', 'Социальные места и SROI')}
@@ -119,11 +121,12 @@
   function applySettings() {
     const host = section();
     if (!host) return;
-    host.classList.toggle('friend-large', Boolean(state.settings.large));
+    host.classList.toggle('friend-large', Boolean(state.settings.large) || Boolean(state.settings.operatorMode));
     host.classList.toggle('friend-contrast', Boolean(state.settings.contrast));
+    host.classList.toggle('friend-operator', Boolean(state.settings.operatorMode));
     host.querySelectorAll('[data-friend-toggle]').forEach(button => {
       const key = button.dataset.friendToggle;
-      const on = key === 'voice' ? Boolean(state.settings.voice) : key === 'large' ? Boolean(state.settings.large) : Boolean(state.settings.contrast);
+      const on = Boolean(state.settings[key]);
       button.setAttribute('aria-pressed', String(on));
     });
   }
@@ -144,11 +147,48 @@
     } catch { /* озвучивание необязательно */ }
   }
 
+  function downloadPaperMemo(title, bodyText) {
+    const code = (state.safety && state.safety.codeword) || 'Сосновый бор';
+    const text = [
+      '======================================================',
+      'ПОЧТА ПРЕМИУМ · ПАМЯТКА КРУПНЫМ ШРИФТОМ (18 PT)',
+      'Режим: ' + (state.settings.operatorMode ? 'Выдано сотрудником отделения (без смартфона)' : 'Памятка для дома и близких'),
+      '======================================================',
+      '',
+      'РАЗДЕЛ: ' + title,
+      '',
+      bodyText.replace(/\s+/g, ' ').trim(),
+      '',
+      '------------------------------------------------------',
+      'ПАМЯТКА БЕЗОПАСНОСТИ У ДОМАШНЕГО ТЕЛЕФОНА:',
+      '1. Сотрудники Почты, Соцфонда, поликлиники и банка НИКОГДА не просят код из СМС.',
+      '2. Перерасчёт пенсии и замена полиса ОМС НЕ делаются по телефону.',
+      '3. Если звонят «родственник попал в беду» — положите трубку и сами перезвоните близкому.',
+      '4. Ваше семейное кодовое слово для проверки звонка: «' + code + '».',
+      '======================================================'
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Памятка-пенсионеру-крупный-шрифт.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function answerCard(title, body, tone) {
+    const opBanner = state.settings.operatorMode
+      ? `<div class="friend-operator-banner" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#e3f2e3;color:#1b4b24;font-weight:700">🏢 Режим сотрудника отделения (для пенсионера без смартфона): прочитайте итог вслух и выдайте бумажную памятку 18 pt</div>`
+      : '';
     answer().innerHTML = `<article class="friend-card${tone ? ' is-' + tone : ''}">
-      <div class="friend-card-head"><h3>${esc(title)}</h3></div>
+      ${opBanner}
+      <div class="friend-card-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h3>${esc(title)}</h3>
+        <button type="button" class="outline" data-friend-print-memo style="min-height:42px;padding:6px 12px;font-size:14px">🖨️ Памятка крупным шрифтом (18 pt)</button>
+      </div>
       <div class="friend-card-body">${body}</div>
     </article>`;
+    const memoBtn = answer().querySelector('[data-friend-print-memo]');
+    if (memoBtn) memoBtn.onclick = () => downloadPaperMemo(title, answer().querySelector('.friend-card-body')?.innerText || '');
     speak(title + '. ' + answer().textContent);
   }
 
@@ -207,13 +247,23 @@
     return `<p class="friend-verdict friend-risk-${r.risk}"><b>${labels[r.risk]}</b> Оценка ${r.score} из 100.</p>
       ${r.flags.length ? `<ul class="friend-flags">${r.flags.map(f => `<li><b>${esc(f.label)}</b><br>${esc(f.why)}</li>`).join('')}</ul>` : ''}
       <div class="friend-explain"><b>Что сделать</b><ol>${r.advice.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-      <div class="friend-actions-row"><button type="button" class="outline" data-friend-action="safety-quiz">Пройти урок безопасности</button></div>
+      <div class="friend-explain"><b>Семейное кодовое слово: «${esc((state.safety && state.safety.codeword) || 'Сосновый бор')}»</b><p class="small">Договоритесь с пожилым родственником: если кто-то звонит и просит деньги или помощь, нужно спросить это слово.</p></div>
+      <div class="friend-actions-row"><button type="button" class="outline" data-friend-action="safety-quiz">Пройти тренажёр для пенсионеров (5 вопросов)</button><button type="button" class="outline" data-friend-phone-memo>Скачать памятку у домашнего телефона</button></div>
       ${sources(r.sources)}`;
   }
 
   function renderPlanning(r) {
     if (r.error) return `<p>${esc(r.error)}</p>`;
-    return `<div class="friend-visit"><div><span>Отделение</span><b>${esc(r.visit.office)}</b><small>${esc(r.visit.address)}</small></div><div><span>Время</span><b>${esc(r.visit.slot)}</b><small>${r.visit.accessible ? 'Доступная среда · ' : ''}${r.visit.pilot ? 'пилотное отделение' : 'обычное отделение'}</small></div></div>
+    const envBadges = [
+      r.visit.accessible ? 'Пандус и поручни' : null,
+      r.visit.seating ? 'Места для сидения' : null,
+      r.visit.greenHour && r.visit.greenHour !== 'нет' ? 'Спокойный час: ' + r.visit.greenHour : null
+    ].filter(Boolean).join(' · ');
+    const checklist = Array.isArray(r.seniorChecklist) && r.seniorChecklist.length
+      ? `<div class="friend-explain"><b>Чек-лист пенсионеру перед выходом из дома</b><ul>${r.seniorChecklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`
+      : '';
+    return `<div class="friend-visit"><div><span>Отделение</span><b>${esc(r.visit.office)}</b><small>${esc(r.visit.address)}</small></div><div><span>Время</span><b>${esc(r.visit.slot)}</b><small>${esc(envBadges)}</small></div></div>
+      ${checklist}
       <p class="small">Альтернативы: ${r.alternatives.map(a => esc(a.office + ' · ' + a.slot)).join('; ')}.</p>
       <ol class="friend-steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       ${caveats(r.caveats)}${sources(r.sources)}`;
@@ -224,6 +274,7 @@
     return `<p class="friend-verdict ${r.feasible ? '' : 'friend-risk-high'}"><b>${r.feasible ? 'Бюджет сходится' : 'Не хватает бюджета'}</b> ${esc(r.summary)}</p>
       <div class="friend-stats"><div><span>Стоимость</span><b>${rub(r.costKop)}</b></div><div><span>Бюджет</span><b>${rub(r.budgetKop)}</b></div><div><span>SROI (гипотеза)</span><b>${r.sroi.base.toFixed(2)}</b></div><div><span>Мин. покрытие</span><b>${Math.round(r.minSatisfaction * 100)}%</b></div></div>
       <b>Max-Min Fairness: как распределить бюджет</b><ul class="friend-alloc">${allocation}</ul>
+      ${Array.isArray(r.seniorMetrics) ? `<div class="friend-explain"><b>Социальный эффект для старшего поколения (ориентиры пилота)</b><ul>${r.seniorMetrics.map(m => `<li><b>${esc(m.label)}:</b> ${esc(m.value)}</li>`).join('')}</ul></div>` : ''}
       <p class="small">SROI: базовая ${r.sroi.base.toFixed(2)}, диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)} (Монте-Карло, 400 сценариев). ${esc(r.sroi.note)}</p>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
@@ -236,6 +287,7 @@
 
   function renderSocial(r) {
     if (r.letter) return `<div class="friend-letter"><span>Почтовая открытка · ${esc(r.letter.tone === 'warm' ? 'тёплый тон' : r.letter.tone === 'short' ? 'короткий тон' : 'официальный тон')}</span><div class="postcard-preview" style="margin:12px 0;padding:18px;background:#fcf9f0;border:1px solid #c5baa6;border-radius:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><small style="font-weight:700;color:#1928dc;letter-spacing:.08em">ПОЧТА ПРЕМИУМ · ОТКРЫТКА БЛИЗКИМ</small><img src="assets/care.webp" width="56" height="56" alt="Марка" style="border-radius:8px"></div><p id="friend-card-text" style="font-size:18px;margin:12px 0">${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div></div><div class="friend-actions-row"><button type="button" class="btn" data-friend-download-card="${esc(r.letter.text)}">Скачать открытку SVG</button></div>${caveats(r.caveats)}`;
+    if (r.rhythm) return `<p class="friend-verdict"><b>${esc(r.rhythm.recipient)}</b> · ${r.rhythm.cadence === 'weekly' ? 'еженедельная весточка' : 'ежемесячная весточка'} (${esc(r.rhythm.day)})</p><p>${esc(r.summary)}</p><div class="friend-letter"><span>Пример ближайшей весточки</span><p>${esc(r.rhythm.sampleLetter)}</p></div>${caveats(r.caveats)}`;
     if (r.gifts) return `<p>${esc(r.summary)}</p><ul>${r.gifts.map(gift => `<li><b>${esc(gift.name)}</b> · ${esc(gift.plan)} · ${gift.months} мес.</li>`).join('')}</ul>${caveats(r.caveats)}`;
     return `<p>${esc(r.summary || '')}</p>${caveats(r.caveats)}`;
   }
@@ -303,6 +355,9 @@
       };
     });
     answer().querySelectorAll('[data-friend-action="safety-quiz"]').forEach(button => { button.onclick = openQuiz; });
+    answer().querySelectorAll('[data-friend-phone-memo]').forEach(button => {
+      button.onclick = () => downloadPaperMemo('Памятка у домашнего телефона', 'Никому не называйте код из СМС. Семейное кодовое слово: ' + ((state.safety && state.safety.codeword) || 'Сосновый бор'));
+    });
     answer().querySelectorAll('[data-friend-confirm]').forEach(button => {
       button.onclick = () => {
         const done = O.confirm(ctx);
@@ -395,13 +450,29 @@
   }
 
   function openSafety() {
-    renderWorkspace(panel('Проверить сообщение', `<form id="friend-safety-form" class="friend-form">
-      <label>Текст сообщения (без имён, номеров и ссылок на реальные данные)<textarea name="text" rows="5" maxlength="1000" placeholder="Например: «Вам посылка, срочно оплатите доставку по ссылке…»" required></textarea></label>
-      <button class="btn" type="submit">Проверить локально</button>
-    </form>`, 'Текст остаётся в браузере и никуда не отправляется.'));
+    const cw = (state.safety && state.safety.codeword) || 'Сосновый бор';
+    renderWorkspace(panel('Защита пенсионера от мошенников', `<div class="friend-actions-row">
+      <button type="button" class="outline" data-scam-preset="Вам положен перерасчёт пенсии и социальная надбавка. Срочно назовите код из СМС для записи в Соцфонд.">Пример: «Перерасчёт пенсии»</button>
+      <button type="button" class="outline" data-scam-preset="Истекает срок действия вашего полиса ОМС и проверка счётчика воды. Продиктуйте код из СМС.">Пример: «Полис ОМС / счётчик»</button>
+      <button type="button" class="outline" data-scam-preset="Бабушка, я попал в беду в ДТП, срочно нужны деньги курьеру, никому не звони!">Пример: «Родственник в беде»</button>
+    </div>
+    <form id="friend-safety-form" class="friend-form">
+      <label>Текст СМС или слова звонящего (без реальных персональных данных)<textarea name="text" rows="4" maxlength="1000" placeholder="Например: «Вам положен перерасчёт пенсии, назовите код из СМС…»" required></textarea></label>
+      <label>Семейное кодовое слово (хранится только в этом браузере для памятки)<input name="codeword" type="text" maxlength="40" value="${esc(cw)}"></label>
+      <button class="btn" type="submit">Проверить и создать памятку</button>
+    </form>`, 'Бесплатно всегда. Текст и кодовое слово остаются только в вашем браузере.'));
+    workspace().querySelectorAll('[data-scam-preset]').forEach(btn => {
+      btn.onclick = () => {
+        const ta = workspace().querySelector('#friend-safety-form textarea');
+        if (ta) ta.value = btn.dataset.scamPreset;
+      };
+    });
     workspace().querySelector('#friend-safety-form').onsubmit = event => {
       event.preventDefault();
-      run('safety', { text: new FormData(event.target).get('text') });
+      const d = new FormData(event.target);
+      state.safety.codeword = String(d.get('codeword') || 'Сосновый бор').trim().slice(0, 40) || 'Сосновый бор';
+      save();
+      run('safety', { text: d.get('text') });
     };
   }
 
@@ -433,18 +504,26 @@
   }
 
   function openPlanning() {
-    renderWorkspace(panel('Спланировать визит', `<form id="friend-plan-form" class="friend-form">
-      <label>Зачем идёте<select name="reason"><option>Печать и отправка</option><option>Получить посылку</option><option>Помочь близкому</option><option>Разобраться с услугами</option></select></label>
+    renderWorkspace(panel('Спланировать визит · Спокойный час', `<form id="friend-plan-form" class="friend-form">
+      <label>Зачем идёте<select name="reason"><option>Печать и отправка</option><option>Получить посылку</option><option>Помочь пожилому близкому</option><option>Оформить через оператора без смартфона</option></select></label>
       <label>Сколько человек<input name="people" type="number" min="1" max="10" step="1" value="1"></label>
-      <label>Удобное время<select name="preferred"><option value="morning">Утро / день</option><option value="evening">Вечер</option></select></label>
+      <label>Удобное время<select name="preferred"><option value="morning">Утро · Спокойный час для старших (10:00–12:00)</option><option value="evening">Вечер</option></select></label>
+      <label class="friend-check"><input name="senior" type="checkbox" checked> Я пенсионер / иду с пожилым родственником (пандус, место для сидения, чек-лист)</label>
       <label class="friend-check"><input name="quiet" type="checkbox" checked> Хочу спокойное время без очереди</label>
-      <label class="friend-check"><input name="accessible" type="checkbox"> Нужна доступная среда</label>
-      <button class="btn" type="submit">Подобрать отделение</button>
-    </form>`, 'Реальная очередь не резервируется. Это демонстрационное расписание.'));
+      <label class="friend-check"><input name="accessible" type="checkbox" checked> Нужна доступная среда (пандус и поручни)</label>
+      <button class="btn" type="submit">Подобрать отделение и чек-лист</button>
+    </form>`, 'Реальная очередь не резервируется. Это демонстрационное расписание без платного обхода очереди.'));
     workspace().querySelector('#friend-plan-form').onsubmit = event => {
       event.preventDefault();
       const d = new FormData(event.target);
-      run('planning', { reason: d.get('reason'), people: Number(d.get('people')), preferred: d.get('preferred'), quiet: d.get('quiet') === 'on', accessible: d.get('accessible') === 'on' });
+      run('planning', {
+        reason: d.get('reason'),
+        people: Number(d.get('people')),
+        preferred: d.get('preferred'),
+        senior: d.get('senior') === 'on',
+        quiet: d.get('quiet') === 'on',
+        accessible: d.get('accessible') === 'on'
+      });
     };
   }
 
@@ -557,10 +636,36 @@
     };
   }
 
+  function openRhythm() {
+    const r = state.rhythm || { recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true };
+    renderWorkspace(panel('Связь поколений · регулярная весточка', `<p>Помогает семье поддерживать тёплый ритм внимания к пожилым родителям, которые живут отдельно и стесняются лишний раз беспокоить детей.</p>
+    <form id="friend-rhythm-form" class="friend-form">
+      <label>Кому (синтетический профиль близкого)<input name="recipient" type="text" maxlength="80" value="${esc(r.recipient)}" required></label>
+      <label>Как часто готовить весточку<select name="cadence"><option value="weekly" ${r.cadence === 'weekly' ? 'selected' : ''}>Каждую неделю</option><option value="monthly" ${r.cadence === 'monthly' ? 'selected' : ''}>Раз в месяц</option></select></label>
+      <label>День семейной весточки<select name="day"><option>Воскресенье</option><option>Суббота</option><option>Среда</option></select></label>
+      <label class="friend-check"><input name="needPrint" type="checkbox" ${r.needPrint ? 'checked' : ''}> Проверять, нужно ли распечатать документы к врачу / в МФЦ</label>
+      <label class="friend-check"><input name="quietVisit" type="checkbox" ${r.quietVisit ? 'checked' : ''}> Подбирать «Спокойный час» в отделении без смартфона</label>
+      <button class="btn" type="submit">Собрать план заботы и весточку</button>
+    </form>`, 'Без автосписаний и без сбора реальных телефонов. Сохраняется локально после вашего подтверждения.'));
+    workspace().querySelector('#friend-rhythm-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      run('social', {
+        action: 'rhythm',
+        recipient: d.get('recipient'),
+        cadence: d.get('cadence'),
+        day: d.get('day'),
+        needPrint: d.get('needPrint') === 'on',
+        quietVisit: d.get('quietVisit') === 'on',
+        sender: state.profile.displayName || 'Анна'
+      });
+    };
+  }
+
   function openEffect() { openFinance(); setTimeout(() => workspace().querySelector('#friend-sroi-run')?.focus(), 50); }
 
   function openPanel(kind) {
-    const map = { benefit: openBenefit, safety: openSafety, planning: openPlanning, letter: openLetter, gift: openGift, family: openFamily, archive: openArchive, finance: openFinance, effect: openEffect };
+    const map = { benefit: openBenefit, safety: openSafety, planning: openPlanning, letter: openLetter, rhythm: openRhythm, gift: openGift, family: openFamily, archive: openArchive, finance: openFinance, effect: openEffect };
     (map[kind] || openBenefit)();
   }
 
@@ -571,6 +676,16 @@
         const key = toggle.dataset.friendToggle;
         if (key === 'large') state.settings.large = !state.settings.large;
         if (key === 'contrast') state.settings.contrast = !state.settings.contrast;
+        if (key === 'operatorMode') {
+          state.settings.operatorMode = !state.settings.operatorMode;
+          answerCard(
+            state.settings.operatorMode ? 'Включён режим сотрудника отделения (без смартфона)' : 'Включён обычный режим',
+            state.settings.operatorMode
+              ? '<p>Пожилой человек обратился лично или с кнопочного телефона. Введите его вопрос, зачитайте ответ вслух и нажмите <b>«Памятка крупным шрифтом (18 pt)»</b>, чтобы выдать бумажную памятку на руки.</p>'
+              : '<p>Вы вернулись в обычный режим самостоятельного использования.</p>',
+            'ok'
+          );
+        }
         if (key === 'voice') { state.settings.voice = !state.settings.voice; if (!state.settings.voice && 'speechSynthesis' in root) root.speechSynthesis.cancel(); }
         save(); applySettings();
         return;

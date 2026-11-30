@@ -41,7 +41,7 @@
         budgetKop: 30000,
         goal: 'family'
       },
-      settings: { large: false, contrast: false, voice: true, rate: 0.95 },
+      settings: { large: false, contrast: false, voice: true, rate: 0.95, operatorMode: false },
       family: {
         members: clone(MEMBERS),
         grants: [
@@ -52,7 +52,8 @@
       gifts: [],
       visits: [],
       archive: clone(MEMORY_SEED),
-      safety: { lessons: 0, checked: 0, history: [] },
+      safety: { lessons: 0, checked: 0, history: [], codeword: 'Сосновый бор' },
+      rhythm: { recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, updatedAt: '2026-11-30' },
       corp: {
         company: 'Мастерская «Бумага» · демо',
         seats: 10,
@@ -120,6 +121,7 @@
         settings: { ...base.settings, ...(parsed.settings || {}) },
         family: { ...base.family, ...(parsed.family || {}) },
         safety: { ...base.safety, ...(parsed.safety || {}) },
+        rhythm: { ...base.rhythm, ...(parsed.rhythm || {}) },
         corp: { ...base.corp, ...(parsed.corp || {}) },
         consents: { ...base.consents, ...(parsed.consents || {}) }
       });

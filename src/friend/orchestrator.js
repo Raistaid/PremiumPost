@@ -5,11 +5,11 @@
   const A = root.FriendAgents;
   const S = root.FriendStore;
   const INTENT_WORDS = [
-    { intent: 'safety', re: /(мошен|безопас|смс|sms|звон|ссылк|код|парол|карт|обман|подозр)/i },
+    { intent: 'safety', re: /(мошен|безопас|смс|sms|звон|ссылк|код|парол|карт|обман|подозр|перерасч[её]т|полис|сч[её]тчик|дтп|попал в беду)/i },
     { intent: 'planning', re: /(визит|отделени|очеред|запис|слот|прийти)/i },
     { intent: 'finance', re: /(бизнес|корпоратив|сотрудник|esg|sroi|эффект|фонд|работодател)/i },
     { intent: 'care', re: /(забот|родител|мама|папа|бабуш|дедуш|лекарств|печат|сканир)/i },
-    { intent: 'social', re: /(семь|разреш|доступ|подар|письм|открытк|поздрав|архив|памят|воспоминан)/i },
+    { intent: 'social', re: /(семь|разреш|доступ|подар|письм|открытк|поздрав|архив|памят|воспоминан|весточк|ритм|связь поколен)/i },
     { intent: 'benefit', re: /(бонус|выгод|скидк|эконом|тариф|подписк|окупа|плат)/i }
   ];
 
@@ -44,6 +44,7 @@
     if (intent === 'finance') return { seats: state.corp.seats, months: state.corp.months, budgetKop: state.corp.budgetKop, groups: state.corp.groups };
     if (intent === 'care') return { needs: ['print', 'visit'], availability: profile.availability, canPayForRelative: true };
     if (intent === 'social') {
+      if (/(весточк|ритм|связь поколен)/i.test(text)) return { action: 'rhythm', recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, sender: 'Анна' };
       if (/(письм|открытк|поздрав)/i.test(text)) return { action: 'letter', recipient: 'Валентина', occasion: 'День матери', tone: 'warm', sender: 'Анна' };
       if (/(подар)/i.test(text)) return { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Валентина', seed: 11 };
       if (/(архив|памят|воспоминан)/i.test(text)) return { action: 'memory', text: String(text || '') };

@@ -170,3 +170,32 @@ test('Store синхронизирует активный тариф и заяв
   localStorage.removeItem('pp_v5_account');
   localStorage.removeItem('pp_care_company');
 });
+
+test('SafetyAgent распознаёт пенсионные схемы обмана (перерасчёт пенсии, полис ОМС, родственник в беде)', () => {
+  const r1 = Agents.SafetyAgent.handle({ text: 'Вам положен перерасчёт пенсии, срочно назовите код из СМС для записи в Соцфонд' });
+  assert.equal(r1.risk, 'high');
+  assert.ok(r1.flags.some(f => f.code === 'pension'));
+  const r2 = Agents.SafetyAgent.handle({ text: 'Бабушка, я попал в беду в ДТП, срочно нужны деньги' });
+  assert.equal(r2.risk, 'high');
+  assert.ok(r2.flags.some(f => f.code === 'relative'));
+  assert.equal(Agents.SafetyAgent.quiz().length, 5);
+});
+
+test('PlanningAgent выбирает Спокойный час для старших и формирует чек-лист пенсионера', () => {
+  const r = Agents.PlanningAgent.handle({ people: 1, senior: true, quiet: true, accessible: true, preferred: 'morning', reason: 'Печать' });
+  assert.equal(r.visit.seniorMode, true);
+  assert.equal(r.visit.seating, true);
+  assert.equal(r.visit.ramp, true);
+  assert.ok(r.seniorChecklist.length >= 3);
+});
+
+test('SocialAgent формирует ритм Связь поколений (регулярная весточка родителям) с подтверждением', () => {
+  const ctx = makeCtx();
+  const r = Orchestrator.route('social', { action: 'rhythm', recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true }, ctx);
+  assert.equal(r.requiresConfirmation, true);
+  assert.ok(r.rhythm.sampleLetter.includes('Валентина'));
+  const done = Orchestrator.confirm(ctx);
+  assert.equal(done.ok, true);
+  assert.equal(ctx.state.rhythm.cadence, 'weekly');
+  assert.equal(ctx.state.archive[0].kind, 'Связь поколений');
+});
