@@ -116,7 +116,14 @@ const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}
 const careBenefits = `<ul class="plan-benefits"><li>${PRODUCT.care.pages} страниц печати или сканирования</li><li>${PRODUCT.care.visits} посещения в пилотном отделении</li><li>Заявка и история</li><li>Можно оплатить за близкого</li></ul>`;
 let selectedTerm=1;
 const termPrice=(monthly,months=1)=>Math.round(monthly*months*(months===12?0.8:months===6?0.9:1)*100)/100;
-function termOptions(monthly){return [1].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
+function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
+function termNote(monthly, months){
+  if (months === 1) return `${money(monthly)} в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете. Платёж имитируется.`;
+  return `Оплата за ${months} мес. — ${money(termPrice(monthly, months))}. Следующее списание — после оплаченного срока. Пауза и отмена — в кабинете.`;
+}
+function termConsent(monthly, months){
+  return months === 1 ? `Понимаю: ${money(monthly)} в месяц, продление в демо` : `Понимаю: ${money(termPrice(monthly, months))} за ${months} мес., продление в демо`;
+}
 function selectPlan(name) {
   selected = name;
   mark('conditions');
@@ -133,13 +140,17 @@ function selectPlan(name) {
     ${isCare ? careSetupView() : ''}
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
     <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
-    <p class="purchase-note">${money(fee(name))} в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете. Платёж имитируется.</p>
-    <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю: ${money(fee(name))} в месяц, продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions purchase-actions">${button('Оплатить в демо','pay','btn wide')}</div>
+    <p class="purchase-note" id="purchase-note">${termNote(fee(name), selectedTerm)}</p>
+    <label class="consent-row"><input id="payment-consent" type="checkbox"> <span id="consent-label">${termConsent(fee(name), selectedTerm)}</span></label><p id="payment-message" role="status"></p><div class="modal-actions purchase-actions">${button('Оплатить в демо','pay','btn wide')}</div>
   </div>`);
   const term = document.getElementById('retail-term');
   if (term) term.onchange = () => {
     selectedTerm = Number(term.value);
     document.getElementById('purchase-total').textContent = money(termPrice(fee(name), selectedTerm));
+    const note = document.getElementById('purchase-note');
+    const consent = document.getElementById('consent-label');
+    if (note) note.textContent = termNote(fee(name), selectedTerm);
+    if (consent) consent.textContent = termConsent(fee(name), selectedTerm);
     updateTermDisplay();
   };
 }
@@ -246,7 +257,7 @@ function action(name) {
     mark('paid');
     if (selected === care && !saveCareSetup()) return;
     state.plan = selected;
-    const months = 1;
+    const months = Number($('#retail-term')?.value || selectedTerm || 1);
     state.termRemaining = months;
     state.termMonthlyKop = Math.round(inKopecks(termPrice(fee(selected), months)) / months);
     startPaidPeriod();
