@@ -60,7 +60,7 @@ python3 scripts/build_product.py --check
 
 ## Материалы
 
-[Бизнес-обоснование — 5 страниц](docs/business-case.pdf), [презентация — 6 слайдов](docs/pitch.pdf), [видео](docs/demo.mp4), [сценарий видео](docs/demo-script.md), [план социального пилота](docs/care-pilot.md), [архитектура «Почтовёнка»](docs/friend-architecture.md).
+[Бизнес-обоснование — 5 страниц](docs/business-case.pdf), [презентация — 8 слайдов](docs/pitch.pdf), [видео](docs/demo.mp4), [сценарий видео](docs/demo-script.md), [план социального пилота](docs/care-pilot.md), [архитектура «Почтовёнка»](docs/friend-architecture.md).
 
 Для сдачи проверить загрузку актуальных исходников и артефактов в выданный командный GitLab до 01.12.2026 23:59 МСК. Публикация и отправка не выполняются автоматически. Каталог proposal/ — отдельная предыдущая концепция, не текущий сайт; старые планы в docs описывают историю разработки, актуальная спецификация — этот README и data/product.json.
 
