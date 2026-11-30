@@ -43,7 +43,7 @@ test('BenefitAgent считает Комфорт по математическо
 test('BenefitAgent не считает недоступную Заботу выгодной', () => {
   const result = Agents.BenefitAgent.handle({ spendKop: 0, pages: 20, visits: 1, priceKop: 1000, availability: 'unavailable', budgetKop: 30000 }, makeCtx());
   const care = result.rows.find(row => row.id === 'care');
-  assert.equal(care.grossKop, 0);
+  assert.equal(care.grossKop, null);
   assert.equal(result.best, 'free');
 });
 
@@ -198,4 +198,29 @@ test('SocialAgent формирует ритм Связь поколений (р�
   assert.equal(done.ok, true);
   assert.equal(ctx.state.rhythm.cadence, 'weekly');
   assert.equal(ctx.state.archive[0].kind, 'Связь поколений');
+});
+
+test('Отзыв семейного разрешения сразу сохраняется в localStorage', () => {
+  const ctx = makeCtx();
+  Orchestrator.route('social', { action: 'grant', memberId: 'maria', scopes: ['status'] }, ctx);
+  Orchestrator.confirm(ctx);
+  assert.equal(Store.can(ctx.state, 'maria', 'status'), true);
+  Orchestrator.route('social', { action: 'revoke', memberId: 'maria' }, ctx);
+  const saved = JSON.parse(localStorage.getItem('pp_friend_v1'));
+  assert.equal(saved.family.grants.some(g => g.memberId === 'maria'), false);
+});
+
+test('KnowledgeAgent отвечает про отмену подписки, а не про цену', () => {
+  const r = Agents.KnowledgeAgent.handle({ query: 'Как отменить подписку?' }, makeCtx());
+  assert.notEqual(r.title, 'Тарифы из проверенного справочника');
+  assert.ok(Array.isArray(r.sources));
+  assert.ok(r.sources.some(s => s.id === 'pause-cancel'));
+});
+
+test('Свободный запрос «архив» открывает действие архива', () => {
+  const ctx = makeCtx();
+  const { intent, result } = Orchestrator.handleText('покажи семейный архив', ctx);
+  assert.equal(intent, 'social');
+  assert.equal(result.title, 'Семейный архив');
+  assert.equal(result.actions[0].id, 'open-archive');
 });

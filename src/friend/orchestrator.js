@@ -47,7 +47,7 @@
       if (/(весточк|ритм|связь поколен)/i.test(text)) return { action: 'rhythm', recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, sender: 'Анна' };
       if (/(письм|открытк|поздрав)/i.test(text)) return { action: 'letter', recipient: 'Валентина', occasion: 'День матери', tone: 'warm', sender: 'Анна' };
       if (/(подар)/i.test(text)) return { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Валентина', seed: 11 };
-      if (/(архив|памят|воспоминан)/i.test(text)) return { action: 'memory', text: String(text || '') };
+      if (/(архив|памят|воспоминан)/i.test(text)) return { action: 'archive' };
       return { action: 'family' };
     }
     return { query: String(text || '') };
@@ -76,6 +76,7 @@
       }
     }
     ctx.state.lastResult = { intent, at: new Date().toISOString() };
+    S.save(ctx.state);
     return result;
   }
 

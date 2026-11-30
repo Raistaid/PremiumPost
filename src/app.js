@@ -220,7 +220,6 @@ function show(type) {
 function action(name) {
   if (name === 'care-company') return careCompanyView();
   if (name === 'care-economics') return careEconomicsView();
-  if (name.startsWith('switch-plan:')) return choosePlan(name.slice(12));
   if (name.startsWith('holiday-order:')) { const [,id,tier] = name.split(':'); return orderHoliday(id,tier); }
   if (name.startsWith('holiday-card:')) return postcard();
   if (['account','free','care','recommend','postcard','holidays','quiz'].includes(name)) return show(name);

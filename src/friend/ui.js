@@ -31,6 +31,7 @@
       <div class="friend-head">
         <div class="friend-title-wrap">
           <p class="overline">Почта рядом · для старших</p>
+          <h1 class="friend-sr-only">Почтовёнок — почта рядом</h1>
           <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg?v=5" alt="" width="64" height="64">Почтовёнок</h2>
           <p class="friend-lead">Помогу выбрать подписку, проверить сообщение, спланировать визит и написать близким. Без вашего подтверждения ничего не подключаю и не списываю.</p>
         </div>
@@ -286,7 +287,7 @@
       <div class="friend-table-wrap"><table class="friend-table"><caption>Сравнение за месяц</caption><thead><tr><th>Вариант</th><th>Польза</th><th>Плата</th><th>Итог</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="friend-explain"><b>Простыми словами</b><ul>${r.explanation.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       ${r.bundle.feasible && r.bundle.items.length ? `<p class="small">Лучший набор: ${esc(r.bundle.items.join(' + '))}.</p>` : ''}
-      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}<button type="button" class="outline" data-friend-llm-explain>Пояснить ИИ (РФ-модель)</button></div>
+      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" ${a.plan ? `data-friend-plan="${esc(a.plan)}"` : ''} data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}<button type="button" class="outline" data-friend-llm-explain>Пояснить ИИ (РФ-модель)</button></div>
       <div id="friend-llm-box" class="small" aria-live="polite"></div>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
@@ -295,6 +296,7 @@
     return `<p class="friend-verdict"><b>${esc(r.recommendation.title)}</b> ${esc(r.recommendation.text)}</p>
       <div class="friend-two-col"><div><b>Бесплатно всегда</b><ul>${r.freeServices.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <div><b>Что делать</b><ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></div>
+      <div class="friend-actions-row"><button type="button" class="btn" data-friend-action="open-care">Открыть демо «Заботы»</button></div>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
 
@@ -345,7 +347,10 @@
     if (r.letter) return `<div class="friend-letter"><span>Почтовая открытка · ${esc(r.letter.tone === 'warm' ? 'тёплый тон' : r.letter.tone === 'short' ? 'короткий тон' : 'официальный тон')}</span><div class="postcard-preview" style="margin:12px 0;padding:18px;background:#fcf9f0;border:1px solid #c5baa6;border-radius:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><small style="font-weight:700;color:#1928dc;letter-spacing:.08em">ПОЧТА ПРЕМИУМ · ОТКРЫТКА БЛИЗКИМ</small><img src="assets/care.webp" width="56" height="56" alt="Марка" style="border-radius:8px"></div><p id="friend-card-text" style="font-size:18px;margin:12px 0">${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div></div><div class="friend-actions-row"><button type="button" class="btn" data-friend-download-card="${esc(r.letter.text)}">Скачать открытку SVG</button></div>${caveats(r.caveats)}`;
     if (r.rhythm) return `<p class="friend-verdict"><b>${esc(r.rhythm.recipient)}</b> · ${r.rhythm.cadence === 'weekly' ? 'еженедельная весточка' : 'ежемесячная весточка'} (${esc(r.rhythm.day)})</p><p>${esc(r.summary)}</p><div class="friend-letter"><span>Пример ближайшей весточки</span><p>${esc(r.rhythm.sampleLetter)}</p></div>${caveats(r.caveats)}`;
     if (r.gifts) return `<p>${esc(r.summary)}</p><ul>${r.gifts.map(gift => `<li><b>${esc(gift.name)}</b> · ${esc(gift.plan)} · ${gift.months} мес.</li>`).join('')}</ul>${caveats(r.caveats)}`;
-    return `<p>${esc(r.summary || '')}</p>${caveats(r.caveats)}`;
+    const actionHtml = Array.isArray(r.actions) && r.actions.length
+      ? `<div class="friend-actions-row">${r.actions.map(action => `<button type="button" class="btn" data-friend-action="${esc(action.id)}">${esc(action.label)}</button>`).join('')}</div>`
+      : '';
+    return `<p>${esc(r.summary || '')}</p>${actionHtml}${caveats(r.caveats)}`;
   }
 
   function downloadPostcardSvg(text) {
@@ -409,6 +414,15 @@
         const target = document.querySelector('.plan-button[data-profile="' + plan + '"]') || document.querySelector('.plan-button[data-open="business"]');
         if (target) { target.click(); } else { location.href = 'index.html#plans'; }
       };
+    });
+    answer().querySelectorAll('[data-friend-action="open-free"]').forEach(button => {
+      button.onclick = () => { location.href = 'index.html#plans'; };
+    });
+    answer().querySelectorAll('[data-friend-action="open-care"]').forEach(button => {
+      button.onclick = () => { location.href = 'index.html#plans'; };
+    });
+    answer().querySelectorAll('[data-friend-action="open-archive"]').forEach(button => {
+      button.onclick = () => openArchive();
     });
     answer().querySelectorAll('[data-friend-action="safety-quiz"]').forEach(button => { button.onclick = openQuiz; });
     answer().querySelectorAll('[data-friend-phone-memo]').forEach(button => {
@@ -632,7 +646,7 @@
       button.onclick = () => {
         const memberId = button.dataset.familySave;
         const checked = [...workspace().querySelectorAll(`input[data-member="${memberId}"]:checked`)].map(input => input.dataset.scope);
-        if (!checked.length) { O.route('social', { action: 'revoke', memberId }, ctx); renderFamilyAfter(); return; }
+        if (!checked.length) { O.route('social', { action: 'revoke', memberId }, ctx); openFamily(); return; }
         run('social', { action: 'grant', memberId, scopes: checked, allowPay: false });
       };
     });

@@ -38,7 +38,7 @@
 
       const comfortGross = Math.min(product.retail.capKop, Math.round(spendKop * product.retail.percent / 100));
       const pagesCovered = availability === 'pilot' && visits <= care.visits ? Math.min(pages, care.pages) : 0;
-      const careGross = priceKop === null ? null : pagesCovered * priceKop;
+      const careGross = priceKop === null || availability !== 'pilot' ? null : pagesCovered * priceKop;
       const rows = [
         { id: 'free', name: 'Без подписки', grossKop: 0, feeKop: 0, netKop: 0 },
         { id: 'comfort', name: product.retail.name, grossKop: comfortGross, feeKop: product.retail.feeKop, netKop: comfortGross - product.retail.feeKop },
@@ -294,7 +294,7 @@
       const costKop = seats * care.feeKop * months;
       const feasible = costKop <= budgetKop;
       const allocation = M.maxMinFair(Math.min(budgetKop, costKop), groups.map((group, i) => ({
-        id: group.id || 'g' + i,
+        id: group.label || group.id || 'g' + i,
         demandKop: safeInt(group.demandKop, 0),
         weight: group.weight || 1
       })));
@@ -351,7 +351,7 @@
     handle(input, ctx) {
       const product = (ctx && ctx.product) || (typeof PRODUCT !== 'undefined' ? PRODUCT : root.PRODUCT);
       const query = String(input.query || '').slice(0, 500);
-      const asksPrice = /(цена|стои|тариф|сколько|плат|подписк|скидк)/i.test(query);
+      const asksPrice = /(цена|стои|тариф|сколько\s+сто|плат|скидк|дорог|дешев)/i.test(query);
       if (asksPrice) {
         const care = productCare(product);
         const text = [
@@ -454,6 +454,14 @@
           requiresConfirmation: true, confirmLabel: 'Создать подарок (демо)',
           pending: { action, plan, months, recipient, code },
           caveats: ['Получатель должен подтвердить подарок.', 'Платежей нет, это демо.']
+        };
+      }
+      if (action === 'archive') {
+        return {
+          agent: this.id, title: 'Семейный архив',
+          summary: `В архиве ${state.archive.length} записей: письма, открытки и воспоминания.`,
+          actions: [{ id: 'open-archive', label: 'Открыть архив' }],
+          requiresConfirmation: false
         };
       }
       if (action === 'memory-add') {
