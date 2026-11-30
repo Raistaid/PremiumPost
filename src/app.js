@@ -128,11 +128,13 @@ function selectPlan(name) {
   display('Подключение', `<div class="purchase">
     <div class="purchase-head"><div><span class="purchase-kicker">${isCare ? 'Забота о близких' : 'Для регулярных отправлений'}</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
     <p class="purchase-lead">${isCare ? 'Печать и сканирование для вас или близкого. Цена пилота, без обещания экономии.' : 'Скидка на отправления и упаковку. Итог — перед продлением.'}</p>
-    <div class="purchase-benefits">${isCare ? careBenefits + careSetupView() : comfortBenefits}</div>
+    <p class="purchase-section-label">Что входит</p>
+    <div class="purchase-benefits">${isCare ? careBenefits : comfortBenefits}</div>
+    ${isCare ? careSetupView() : ''}
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
     <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
-    <p class="small">199 ₽ в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете.</p>
-    <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю: 199 ₽ в месяц, продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions">${button('Оплатить в демо','pay')}</div>
+    <p class="purchase-note">${money(fee(name))} в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете. Платёж имитируется.</p>
+    <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю: ${money(fee(name))} в месяц, продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions purchase-actions">${button('Оплатить в демо','pay','btn wide')}</div>
   </div>`);
   const term = document.getElementById('retail-term');
   if (term) term.onchange = () => {

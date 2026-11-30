@@ -487,3 +487,15 @@ header nav a,header nav .nav-link{display:inline-flex;align-items:center;min-hei
 .econ-assumptions summary{cursor:pointer;font-weight:700;color:#3b3f49}
 .econ-assumptions p{margin:8px 0 0;line-height:1.45}
 @media(max-width:560px){.econ-summary{grid-template-columns:1fr 1fr}.econ-summary>div:last-child{grid-column:1/-1}.econ-formula span{min-width:54px}.econ-formula span b{font-size:13px}}
+
+/* Экран подключения: заметная цена и аккуратные блоки */
+dialog:focus{outline:0}
+.purchase-section-label{margin:16px 0 4px!important;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6a6252}
+.purchase-note{margin:10px 0 8px!important;font-size:13px;line-height:1.45;color:var(--soft)}
+.purchase .consent-row{display:flex;gap:10px;align-items:flex-start;background:#f4f1e8;border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.4;margin:12px 0}
+.purchase .consent-row input{width:22px;height:22px;flex:none;margin-top:1px}
+.purchase-actions{margin:4px 0 0!important}
+.purchase #payment-message:empty{display:none}
+.purchase-actions .btn{width:100%;min-height:54px;font-size:17px}
+.purchase-total{border:1px solid #d5ddf6}
+.purchase-benefits .plan-benefits{gap:.4em;margin:8px 0 4px}
