@@ -13,7 +13,7 @@
 .friend-actions { display: grid; gap: 10px; }
 .friend-quick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 14px 16px; border: 1px solid var(--friend-line); border-radius: 14px; background: #fff; color: var(--friend-ink); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
 .friend-quick:hover { border-color: var(--friend-blue); transform: translateY(-1px); }
-.friend-quick-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--friend-accent); font-size: 22px; }
+.friend-quick-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 0; background: transparent; font-size: 26px; }
 .friend-quick b { display: block; font-size: 17px; line-height: 1.25; }
 .friend-quick small { display: block; margin-top: 3px; font-size: 13px; color: var(--friend-soft); line-height: 1.35; }
 .friend-stage { min-width: 0; display: grid; gap: 16px; }
@@ -137,8 +137,9 @@
 }
 
 /* Аватар Почтовёнка в заголовке страницы */
-.friend-avatar{width:56px;height:56px;border-radius:50%;vertical-align:-0.35em;margin-right:12px;box-shadow:0 4px 12px #2f6b4733}
+.friend-avatar{width:56px;height:56px;border-radius:50%;flex:none;margin-right:0;box-shadow:0 4px 12px #2f6b4733}
 .friend.friend-large .friend-avatar{width:68px;height:68px}
+#friend-title{display:flex;align-items:center;gap:12px}
 
 /* Кнопки доступности — всегда в одну строку; на узком экране прокручиваются */
 .friend-head{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}

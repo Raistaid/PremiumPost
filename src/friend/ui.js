@@ -31,7 +31,7 @@
       <div class="friend-head">
         <div class="friend-title-wrap">
           <p class="overline">Почта рядом · для старших</p>
-          <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg" alt="" width="64" height="64">Почтовёнок</h2>
+          <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg?v=3" alt="" width="64" height="64">Почтовёнок</h2>
           <p class="friend-lead">Помогу выбрать подписку, проверить сообщение, спланировать визит и написать близким. Без вашего подтверждения ничего не подключаю и не списываю.</p>
         </div>
         <div class="friend-a11y" role="group" aria-label="Настройки доступности и режима отделения">
