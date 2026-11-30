@@ -1,6 +1,14 @@
 /* All people, locations and fulfilment transitions below are synthetic. */
 function careSetupView(){
- return `<section class="care-setup"><h3>Кому нужна помощь?</h3><label>Получатель<select class="field" id="care-person"><option value="parent">Для близкого · Валентина, 72 года</option><option value="self">Для себя · Николай, 68 лет</option></select></label><label>Способ подключения<select class="field" id="care-channel"><option value="web">Самостоятельно на сайте</option><option value="office">Через сотрудника отделения · демо без смартфона</option></select></label><label>Где получать услугу<select class="field" id="care-location"><option value="pilot">Сосновое · пилотное отделение</option><option value="unavailable">Заречное · пока недоступно</option></select></label><p>В Сосновом доступен демонстрационный пакет. В Заречном подключение недоступно: платить за отсутствующую услугу нельзя.</p><label><input type="checkbox" id="care-notify"> Получатель согласен передавать плательщику статусы выполнения. Демо согласия, без контактов и документов.</label><p id="care-setup-message" role="status"></p></section>`;
+ return `<section class="care-setup"><h3>Кому нужна помощь?</h3>
+ <div class="care-setup-row">
+  <label>Получатель<select class="field" id="care-person"><option value="parent">Валентина, 72 года</option><option value="self">Николай, 68 лет</option></select></label>
+  <label>Как подключить<select class="field" id="care-channel"><option value="web">Самостоятельно</option><option value="office">Через сотрудника · без смартфона</option></select></label>
+ </div>
+ <label>Где получать услугу<select class="field" id="care-location"><option value="pilot">Сосновое · пилот</option><option value="unavailable">Заречное · недоступно</option></select></label>
+ <p class="care-setup-note">Сосновое — демо-пакет. Заречное — недоступно.</p>
+ <label class="care-consent"><input type="checkbox" id="care-notify"> Передавать мне статусы заявок — с согласия получателя.</label>
+ <p id="care-setup-message" role="status"></p></section>`;
 }
 function saveCareSetup(){
  if($('#care-location')?.value!=='pilot'){$('#care-setup-message').textContent='В выбранном населённом пункте пилот недоступен. Выберите Сосновое или используйте обычные услуги без подписки.';return false;}

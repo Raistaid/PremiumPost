@@ -113,7 +113,7 @@ function calculate() {
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
-const careBenefits = `<ul class="plan-benefits"><li>До ${PRODUCT.care.pages} чёрно-белых страниц печати или сканирования</li><li>До ${PRODUCT.care.visits} посещений в месяц в пилотном отделении</li><li>Заявка и история выполнения для получателя</li><li>Близкий может оплатить и получать уведомления с согласия</li><li>Базовые бесплатные услуги доступны без подписки</li></ul>`;
+const careBenefits = `<ul class="plan-benefits"><li>${PRODUCT.care.pages} страниц печати или сканирования</li><li>${PRODUCT.care.visits} посещения в пилотном отделении</li><li>Заявка и история</li><li>Можно оплатить за близкого</li></ul>`;
 let selectedTerm=1;
 const termPrice=(monthly,months=1)=>Math.round(monthly*months*(months===12?0.8:months===6?0.9:1)*100)/100;
 function termOptions(monthly){return [1].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
@@ -127,12 +127,12 @@ function selectPlan(name) {
   const isCare = name === care;
   display('Подключение', `<div class="purchase">
     <div class="purchase-head"><div><span class="purchase-kicker">${isCare ? 'Забота о близких' : 'Для регулярных отправлений'}</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
-    <p class="purchase-lead">${isCare ? 'Печать и сканирование в выбранном отделении для себя или близкого человека. 199 ₽ — проверяемая цена пилота, без обещания денежной экономии.' : 'Скидка на отправления и упаковку, открытка и честный итог перед продлением.'}</p>
+    <p class="purchase-lead">${isCare ? 'Печать и сканирование для вас или близкого. Цена пилота, без обещания экономии.' : 'Скидка на отправления и упаковку. Итог — перед продлением.'}</p>
     <div class="purchase-benefits">${isCare ? careBenefits + careSetupView() : comfortBenefits}</div>
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
     <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
-    <p class="small">Ежемесячная плата. Следующее списание — в начале нового демо-месяца. Пауза и отмена отключают продление, льготы сохраняются до конца оплаченного периода. Платёж имитируется.</p>
-    <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю цену и ежемесячное продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions">${button('Оплатить в демо','pay')}</div>
+    <p class="small">199 ₽ в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете.</p>
+    <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю: 199 ₽ в месяц, продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions">${button('Оплатить в демо','pay')}</div>
   </div>`);
   const term = document.getElementById('retail-term');
   if (term) term.onchange = () => {
