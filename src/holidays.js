@@ -174,9 +174,13 @@ function holidaysView() {
   const nearest = holidayPlans
     .map(plan => ({ plan, state: holidayPhase(plan, now) }))
     .sort((a, b) => a.state.days - b.state.days)[0];
-  const emptyText = nearest
-    ? 'Сейчас подписок нет. Ближайшая откроется за неделю до ' + (nearest.plan.genitive || nearest.plan.title) + '.'
-    : 'Сейчас подписок нет.';
+  let emptyText = 'Сейчас подписок нет.';
+  if (nearest) {
+    const openDate = new Date(nearest.state.next);
+    openDate.setDate(openDate.getDate() - HOLIDAY_WINDOW_DAYS);
+    const withYear = openDate.getFullYear() !== today.getFullYear();
+    emptyText = 'Сейчас подписок нет. Ближайшая откроется за неделю до ' + (nearest.plan.genitive || nearest.plan.title) + ' — ' + holidayDateText(openDate, withYear) + '.';
+  }
   const active = holidayOrders().filter(order => holidayParseDate(order.start) <= today && today < holidayParseDate(order.end));
   const activeBlock = active.length ? `<section class="holiday-active"><h3>Ваши подписки</h3>${active.map(order => {
     const plan = holidayPlans.find(item => item.id === order.id);
