@@ -413,3 +413,8 @@ header .account-btn:hover{background:#d7dffa}
 /* Бизнес-тариф заметно отличается от «Комфорта» */
 .main-plans .plan.biz {background:#d3ebdb;border:1px solid #8ec5a4}
 .main-plans .plan.biz:hover {border-color:#5da37c}
+
+/* Четыре тарифа в ряд: Комфорт, Забота, Дело в конверте, Праздничные */
+.main-plans {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.main-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.main-plans .care{grid-column:auto}}
+@media(max-width:740px){.main-plans{grid-template-columns:1fr}}
