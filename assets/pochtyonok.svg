@@ -13,8 +13,6 @@
       <stop offset="1" stop-color="#1526a8"/>
     </linearGradient>
   </defs>
-  <circle cx="48" cy="48" r="46" fill="url(#bg)"/>
-  <circle cx="48" cy="48" r="43.5" fill="none" stroke="#2f6b47" stroke-opacity=".22" stroke-width="2"/>
   <!-- мягкая тень -->
   <ellipse cx="48" cy="83" rx="22" ry="3.6" fill="#2f6b47" opacity=".12"/>
   <!-- ножки -->
