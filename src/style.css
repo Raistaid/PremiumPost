@@ -389,3 +389,8 @@ header .account-btn{margin-left:12px;background:#fcf9f0;color:#2b2d34;border:0;b
 .basket-model label{display:block;margin:14px 0}.basket-model p{margin:12px 0}.basket-model .paired-results{margin-top:20px}
 @media(max-width:900px){.main-plans{grid-template-columns:1fr 1fr}.main-plans .care{grid-column:1/-1}.launch-proof{gap:24px;padding:25px}}
 @media(max-width:740px){header{height:auto}.main-plans,.how-grid,.launch-proof{grid-template-columns:1fr}.main-plans .care{grid-column:auto}.business-overview>div{padding:12px 8px}.business-overview strong{font-size:20px}.business-table{font-size:11px}.jury-materials{align-items:flex-start;flex-direction:column}.main-plans .plan{padding:24px}.launch-proof h2{font-size:32px}}
+
+/* Праздничная подписка — особое выделение */
+.plan.holiday {position:relative;background:linear-gradient(160deg,#fbe9ef,#f7e3d6);border:2px solid #d3a2b0;box-shadow:0 12px 30px #7a3e5a1f}
+.plan.holiday:hover {border-color:#b9778a;box-shadow:0 16px 38px #7a3e5a2a}
+.plan.holiday .plan-badge {background:#f3d3dd;color:#7a3e5a}
