@@ -270,7 +270,6 @@ $('#price').value=PRODUCT.examples.regular.unitKop/100;
 calculate();
 renderPlanProgress();
 initLetterExample();
-if(resetLegacyDemo)$('#migration-note').hidden=false;
 
 function downloadFile(name, data, type) {
   const url = URL.createObjectURL(new Blob([data], {type}));
