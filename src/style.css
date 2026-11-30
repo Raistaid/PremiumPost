@@ -451,3 +451,6 @@ header nav a,header nav .nav-link{display:inline-flex;align-items:center;min-hei
 .care-consent {display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;margin-top:10px}
 .care-consent input {flex:none;margin-top:2px}
 @media(max-width:600px){.care-setup-row{grid-template-columns:1fr}}
+
+/* Кнопка закрытия — ровный круг во всех модальных окнах */
+#close{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 44px;line-height:1;font-size:24px}
