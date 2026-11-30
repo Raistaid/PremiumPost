@@ -8,40 +8,40 @@ const HOLIDAY_OFFERS = {
 };
 
 const holidayPlans = [
-  {id:'knowledge', rule:{month:9, day:1}, title:'День знаний', subscription:'К Дню знаний', reminder:'Не забудь поздравить школьников и учителей', tagline:'Первый звонок', icon:'🎒', stamp:'green',
+  {id:'knowledge', rule:{month:9, day:1}, title:'День знаний', genitive:'Дня знаний', subscription:'К Дню знаний', reminder:'Не забудь поздравить школьников и учителей', tagline:'Первый звонок', icon:'🎒', stamp:'green',
    greeting:'С Днём знаний! Пусть учебный год принесёт много открытий.',
    description:'Начало учебного года — время новых рюкзаков, тетрадей и тёплых писем. Праздничная подписка к 1 сентября помогает собрать школьные посылки и отправить слова поддержки тем, кто садится за парту.'},
-  {id:'teacher', rule:{month:10, day:5}, title:'День учителя', subscription:'Ко Дню учителя', reminder:'Не забудь поблагодарить учителя', tagline:'Спасибо за знания', icon:'🍎', stamp:'comfort',
+  {id:'teacher', rule:{month:10, day:5}, title:'День учителя', genitive:'Дня учителя', subscription:'Ко Дню учителя', reminder:'Не забудь поблагодарить учителя', tagline:'Спасибо за знания', icon:'🍎', stamp:'comfort',
    greeting:'Спасибо за ваши знания и терпение! С Днём учителя.',
    description:'Один день, чтобы сказать спасибо тем, кто каждый день ведёт за руку к знаниям. Подписка к 5 октября — для открыток, небольших подарков и посылок любимым педагогам.'},
-  {id:'unity', rule:{month:11, day:4}, title:'День народного единства', subscription:'Ко Дню народного единства', reminder:'Не забудь поздравить близких', tagline:'Мы рядом', icon:'🤝', stamp:'care',
+  {id:'unity', rule:{month:11, day:4}, title:'День народного единства', genitive:'Дня народного единства', subscription:'Ко Дню народного единства', reminder:'Не забудь поздравить близких', tagline:'Мы рядом', icon:'🤝', stamp:'care',
    greeting:'С Днём народного единства! Мы рядом, даже на расстоянии.',
    description:'Праздник о том, что даже на расстоянии мы вместе. Подписка к 4 ноября — для добрых вестей и подарков тем, кто живёт в другом городе.'},
-  {id:'mother', rule:{month:11, weekday:0, nth:-1}, title:'День матери', subscription:'Ко Дню матери', reminder:'Не забудь поздравить маму', tagline:'Самый тёплый день', icon:'💐', stamp:'care',
+  {id:'mother', rule:{month:11, weekday:0, nth:-1}, title:'День матери', genitive:'Дня матери', subscription:'Ко Дню матери', reminder:'Не забудь поздравить маму', tagline:'Самый тёплый день', icon:'💐', stamp:'care',
    greeting:'Мама, с Днём матери! Спасибо за твою заботу. Обнимаю.',
    description:'В конце ноября есть день, когда особенно хочется обнять маму. Подписка ко Дню матери — чтобы отправить посылку, открытку и несколько слов, которые она будет перечитывать.'},
-  {id:'newyear', rule:{month:1, day:1}, title:'Новый год', subscription:'Новогодняя', reminder:'Не забудь поздравить близких', tagline:'Пора чудес', icon:'🎄', stamp:'comfort',
+  {id:'newyear', rule:{month:1, day:1}, title:'Новый год', genitive:'Нового года', subscription:'Новогодняя', reminder:'Не забудь поздравить близких', tagline:'Пора чудес', icon:'🎄', stamp:'comfort',
    greeting:'С Новым годом! Пусть он будет тёплым и добрым.',
    description:'Самый долгожданный праздник — время подарков, встреч и обещаний. Новогодняя подписка помогает отправить поздравления и посылки так, чтобы они успели к бою курантов.'},
-  {id:'defender', rule:{month:2, day:23}, title:'День защитника Отечества', subscription:'Ко Дню защитника Отечества', reminder:'Не забудь поздравить защитников', tagline:'День мужества и заботы', icon:'🎖️', stamp:'move',
+  {id:'defender', rule:{month:2, day:23}, title:'День защитника Отечества', genitive:'Дня защитника Отечества', subscription:'Ко Дню защитника Отечества', reminder:'Не забудь поздравить защитников', tagline:'День мужества и заботы', icon:'🎖️', stamp:'move',
    greeting:'С Днём защитника Отечества! Спасибо за надёжность.',
    description:'День тех, кто защищает и поддерживает. Подписка к 23 февраля — для подарков и тёплых вестей близким, коллегам и тем, кто сейчас далеко от дома.'},
-  {id:'women', rule:{month:3, day:8}, title:'Международный женский день', subscription:'К 8 Марта', reminder:'Не забудь поздравить женщин', tagline:'День весны и внимания', icon:'🌷', stamp:'care',
+  {id:'women', rule:{month:3, day:8}, title:'Международный женский день', genitive:'Международного женского дня', subscription:'К 8 Марта', reminder:'Не забудь поздравить женщин', tagline:'День весны и внимания', icon:'🌷', stamp:'care',
    greeting:'С 8 Марта! Пусть весна принесёт радость и внимание.',
    description:'Первый весенний праздник, когда хочется порадовать дорогих женщин. Подписка к 8 марта — для цветов, открыток и сюрпризов, которые приятно получать.'},
-  {id:'labour', rule:{month:5, day:1}, title:'День труда', subscription:'Ко Дню труда', reminder:'Не забудь поблагодарить коллег', tagline:'Праздник тех, кто делает мир удобнее', icon:'🌿', stamp:'green',
+  {id:'labour', rule:{month:5, day:1}, title:'День труда', genitive:'Дня труда', subscription:'Ко Дню труда', reminder:'Не забудь поблагодарить коллег', tagline:'Праздник тех, кто делает мир удобнее', icon:'🌿', stamp:'green',
    greeting:'С Днём труда! Спасибо за вашу работу.',
    description:'День весны и труда — повод сказать спасибо коллегам и близким за их работу. Подписка к 1 мая — для добрых слов и небольших подарков.'},
-  {id:'victory', rule:{month:5, day:9}, title:'День Победы', subscription:'Ко Дню Победы', reminder:'Не забудь вспомнить героев', tagline:'День памяти и благодарности', icon:'🎗️', stamp:'comfort',
+  {id:'victory', rule:{month:5, day:9}, title:'День Победы', genitive:'Дня Победы', subscription:'Ко Дню Победы', reminder:'Не забудь вспомнить героев', tagline:'День памяти и благодарности', icon:'🎗️', stamp:'comfort',
    greeting:'С Днём Победы! Спасибо за память и мир.',
    description:'9 мая — день, когда особенно важны память и внимание. Подписка к Дню Победы — для писем, открыток и посылок ветеранам и тем, кто хранит память о близких.'},
-  {id:'children', rule:{month:6, day:1}, title:'День защиты детей', subscription:'Ко Дню защиты детей', reminder:'Не забудь порадовать детей', tagline:'День, когда мир добрее', icon:'🧸', stamp:'care',
+  {id:'children', rule:{month:6, day:1}, title:'День защиты детей', genitive:'Дня защиты детей', subscription:'Ко Дню защиты детей', reminder:'Не забудь порадовать детей', tagline:'День, когда мир добрее', icon:'🧸', stamp:'care',
    greeting:'С Днём защиты детей! Пусть детство будет счастливым.',
    description:'Первый день лета и праздник детства. Подписка к 1 июня — для подарков детям, открыток и посылок с заботой.'},
-  {id:'russia', rule:{month:6, day:12}, title:'День России', subscription:'Ко Дню России', reminder:'Не забудь поздравить близких', tagline:'Праздник страны и людей', icon:'🤍', stamp:'move',
+  {id:'russia', rule:{month:6, day:12}, title:'День России', genitive:'Дня России', subscription:'Ко Дню России', reminder:'Не забудь поздравить близких', tagline:'Праздник страны и людей', icon:'🤍', stamp:'move',
    greeting:'С Днём России! Добрых дел и тёплых вестей.',
    description:'День России — праздник страны и людей, которые в ней живут. Подписка к 12 июня — для добрых дел и вестей по всей стране.'},
-  {id:'post', rule:{month:1, day:29}, title:'День почты', subscription:'К Дню почты', reminder:'Не забудь поздравить почтальонов', tagline:'День рождения Почты', icon:'✉️', stamp:'green',
+  {id:'post', rule:{month:1, day:29}, title:'День почты', genitive:'Дня почты', subscription:'К Дню почты', reminder:'Не забудь поздравить почтальонов', tagline:'День рождения Почты', icon:'✉️', stamp:'green',
    greeting:'С Днём почты! Спасибо, что храните традицию писем.',
    description:'29 января — день, когда открылась первая почта России. Праздничная подписка — для тех, кто хранит традицию писем, открыток и посылок.'}
 ];
@@ -171,6 +171,12 @@ function holidaysView() {
     const {phase} = holidayPhase(plan, now);
     (phase === 'live' ? live : phase === 'upcoming' ? upcoming : archived).push(plan);
   });
+  const nearest = holidayPlans
+    .map(plan => ({ plan, state: holidayPhase(plan, now) }))
+    .sort((a, b) => a.state.days - b.state.days)[0];
+  const emptyText = nearest
+    ? 'Сейчас подписок нет. Ближайшая откроется за неделю до ' + (nearest.plan.genitive || nearest.plan.title) + '.'
+    : 'Сейчас подписок нет.';
   const active = holidayOrders().filter(order => holidayParseDate(order.start) <= today && today < holidayParseDate(order.end));
   const activeBlock = active.length ? `<section class="holiday-active"><h3>Ваши подписки</h3>${active.map(order => {
     const plan = holidayPlans.find(item => item.id === order.id);
@@ -181,7 +187,7 @@ function holidaysView() {
   display('Праздничные подписки', `<p class="holiday-lead">Открытка и скидка к празднику. Один месяц, без продления.</p>
     <div class="holiday-summary"><div class="holiday-summary-price"><b>99 ₽</b><span>за месяц</span></div><ul class="holiday-facts"><li>Открытка</li><li>Скидка 10%</li><li>Без продления</li></ul></div>
     ${activeBlock}
-    ${live.length ? group('Доступны сейчас', live) : '<p class="holiday-empty">Сейчас подписок нет. Ближайшая откроется за неделю до праздника.</p>'}
+    ${live.length ? group('Доступны сейчас', live) : `<p class="holiday-empty">${emptyText}</p>`}
     ${upcoming.length ? `<details class="holiday-archive"><summary>Скоро откроются · ${upcoming.length}</summary><div class="holiday-grid">${upcoming.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
     ${archived.length ? `<details class="holiday-archive"><summary>Архив · ${archived.length}</summary><div class="holiday-grid">${archived.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
     <details class="holiday-demo"><summary>Демо-режим даты</summary><label>Показать окно праздника<select class="field" id="holiday-demo">${holidayDemoOptions(now)}</select></label><p class="small">Показывает, как работает окно подписки. Заказы в демо не влияют на реальные даты.</p></details>`);
