@@ -1,4 +1,4 @@
-/* Интерфейс «Друга»: крупные действия, голос, подтверждения, локальные данные. */
+/* Интерфейс «Почтовёнка»: крупные действия, голос, подтверждения, локальные данные. */
 (function (root) {
   'use strict';
   const O = root.FriendOrchestrator;
@@ -6,7 +6,7 @@
   const A = root.FriendAgents;
   const M = root.FriendMath;
   const K = root.FriendKnowledge;
-  if (!O || !S || !A) { console.error('«Друг»: не загружены модули'); return; }
+  if (!O || !S || !A) { console.error('«Почтовёнок»: не загружены модули'); return; }
 
   const state = S.load();
   const ctx = { state, product: typeof PRODUCT !== 'undefined' ? PRODUCT : root.PRODUCT };
@@ -31,8 +31,8 @@
       <div class="friend-head">
         <div class="friend-title-wrap">
           <p class="overline">Почта рядом · локальный режим</p>
-          <h2 id="friend-title">Друг</h2>
-          <p class="friend-lead">Помогает выбрать бонусы, проверить сообщение, спланировать визит и договориться с семьёй. Считает только проверенное ядро; ничего не подключает и не списывает без вашего подтверждения.</p>
+          <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg" alt="" width="64" height="64">Почтовёнок</h2>
+          <p class="friend-lead">Почтовёнок помогает выбрать бонусы, проверить сообщение, спланировать визит и договориться с семьёй. Считает только проверенное ядро; ничего не подключает и не списывает без вашего подтверждения.</p>
         </div>
         <div class="friend-a11y" role="group" aria-label="Настройки доступности">
           <button type="button" class="friend-a11y-btn" data-friend-toggle="large" aria-pressed="false"><span aria-hidden="true">Аа</span> Крупный текст</button>
@@ -61,7 +61,7 @@
         </div>
       </div>
       <form class="friend-ask" id="friend-ask" autocomplete="off">
-        <label for="friend-ask-input">Спросить «Друга» словами</label>
+        <label for="friend-ask-input">Спросить Почтовёнка словами</label>
         <div class="friend-ask-row">
           <input id="friend-ask-input" name="q" type="text" maxlength="300" placeholder="Например: выгодна ли мне подписка при расходах 2 600 ₽?" aria-describedby="friend-ask-hint">
           <button class="btn" type="submit">Спросить</button>
@@ -69,7 +69,7 @@
         </div>
         <p id="friend-ask-hint" class="small">Без контактов и документов. Голос работает, если браузер поддерживает распознавание речи.</p>
       </form>
-      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Голос, SROI и партнёрские скидки — экспериментальные функции; партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Друг»</a>.</p>`;
+      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Голос, SROI и партнёрские скидки — экспериментальные функции; партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Почтовёнок»</a>.</p>`;
     const anchor = document.getElementById('adviser') || document.getElementById('plans');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
     else document.querySelector('main')?.appendChild(host);
@@ -165,7 +165,7 @@
   function renderResult(intent, result) {
     const card = { benefit: renderBenefit, safety: renderSafety, planning: renderPlanning, finance: renderFinance, care: renderCare, knowledge: renderKnowledge, social: renderSocial }[intent] || renderKnowledge;
     const body = card(result) + pendingBlock(result);
-    answerCard(result.title || 'Друг', body, result.risk || (result.recommendation && result.recommendation.type));
+    answerCard(result.title || 'Почтовёнок', body, result.risk || (result.recommendation && result.recommendation.type));
     bindAnswerActions(intent, result);
   }
 
@@ -268,7 +268,7 @@
       renderResult(intent, result);
       save();
     } catch (error) {
-      answerCard('Не получилось', `<p>${esc(error.message || error)}</p><p class="small">Проверьте числа и попробуйте ещё раз.</p>`, 'high');
+      answerCard('Почтовёнок не смог', `<p>${esc(error.message || error)}</p><p class="small">Проверьте числа и попробуйте ещё раз.</p>`, 'high');
     }
   }
 
@@ -280,7 +280,7 @@
       renderResult(intent, result);
       save();
     } catch (error) {
-      answerCard('Не получилось', `<p>${esc(error.message || error)}</p>`, 'high');
+      answerCard('Почтовёнок не смог', `<p>${esc(error.message || error)}</p>`, 'high');
     }
   }
 
@@ -519,7 +519,7 @@
       if (quickButton) {
         const kind = quickButton.dataset.friendQuick;
         openPanel(kind);
-        answerCard('Открыл «' + quickButton.querySelector('b').textContent + '»', '<p>Заполните поля и нажмите большую кнопку. Все суммы пересчитает локальное ядро.</p>');
+        answerCard('Почтовёнок открыл «' + quickButton.querySelector('b').textContent + '»', '<p>Заполните поля и нажмите большую кнопку. Все суммы пересчитает локальное ядро.</p>');
         return;
       }
       const close = event.target.closest('[data-friend-close]');

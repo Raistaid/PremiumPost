@@ -436,3 +436,10 @@ header .account-btn:hover{background:#d7dffa}
 /* Вкладки меню выровнены по одной линии, включая кнопку «Экономика» */
 header nav{align-items:center}
 header nav a,header nav .nav-link{display:inline-flex;align-items:center;min-height:36px;line-height:1.2;padding:0}
+
+/* Почтовёнок: плавающий аватар-кнопка */
+.pochtyonok-fab{position:fixed;right:22px;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1d2430;border:1px solid #d9d4c7;border-radius:999px;padding:8px 16px 8px 8px;box-shadow:0 10px 30px #1d24301f;font-weight:700;font-size:15px}
+.pochtyonok-fab img{width:48px;height:48px;border-radius:50%}
+.pochtyonok-fab:hover{border-color:#1928dc;transform:translateY(-1px)}
+.pochtyonok-fab:focus-visible{outline:4px solid #f0a500;outline-offset:2px}
+@media(max-width:640px){.pochtyonok-fab{right:14px;bottom:14px}.pochtyonok-fab span{display:none}.pochtyonok-fab{padding:6px}}

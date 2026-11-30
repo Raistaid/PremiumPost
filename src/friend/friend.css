@@ -135,3 +135,7 @@
 @media (prefers-reduced-motion: reduce) {
   .friend-quick, .friend * { transition: none !important; }
 }
+
+/* Аватар Почтовёнка в заголовке страницы */
+.friend-avatar{width:56px;height:56px;border-radius:50%;vertical-align:-0.35em;margin-right:12px;box-shadow:0 4px 12px #2f6b4733}
+.friend.friend-large .friend-avatar{width:68px;height:68px}

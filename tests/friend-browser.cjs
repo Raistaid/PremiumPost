@@ -17,6 +17,8 @@ fs.mkdirSync(output, { recursive: true });
   page.on('pageerror', error => errors.push(error.message));
   const base = process.env.PP_BASE_URL || 'http://127.0.0.1:8765/';
   const friendUrl = new URL('friend.html', base).href;
+  await page.goto(base);
+  assert.equal(await page.locator('.pochtyonok-fab[href="friend.html"]').count(), 1, 'плавающий аватар Почтовёнка');
   await page.goto(friendUrl);
   await page.evaluate(() => { localStorage.removeItem('pp_friend_v1'); });
   await page.reload();
