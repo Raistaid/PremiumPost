@@ -370,7 +370,7 @@ header .account-btn:hover{background:#d7dffa}
 .main-plans .plan-periods{min-height:54px}
 .main-plans .plan-footer{position:relative;padding-top:20px}
 .main-plans .plan-footer .plan-button{top:23px;right:0;width:32px;border:0;padding:0}
-.main-plans .plan-periods>span{padding-right:42px}
+.main-plans .plan-periods>span{padding-right:18px}
 .letter-actions .outline{border:1px solid #2f6b47;color:#245638;background:#edf5ee}
 .letter-actions .outline:hover{background:#dcebdd}
 .letter-actions .btn{background:#2f6b47;color:white}
