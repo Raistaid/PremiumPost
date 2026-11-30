@@ -30,9 +30,9 @@
     host.innerHTML = `
       <div class="friend-head">
         <div class="friend-title-wrap">
-          <p class="overline">Почта рядом · локальный режим</p>
+          <p class="overline">Почта рядом · для старших</p>
           <h2 id="friend-title"><img class="friend-avatar" src="assets/pochtyonok.svg" alt="" width="64" height="64">Почтовёнок</h2>
-          <p class="friend-lead">Почтовёнок помогает выбрать бонусы, проверить сообщение, спланировать визит и договориться с семьёй. Считает только проверенное ядро; ничего не подключает и не списывает без вашего подтверждения.</p>
+          <p class="friend-lead">Помогу выбрать подписку, проверить сообщение, спланировать визит и написать близким. Без вашего подтверждения ничего не подключаю и не списываю.</p>
         </div>
         <div class="friend-a11y" role="group" aria-label="Настройки доступности и режима отделения">
           <button type="button" class="friend-a11y-btn" data-friend-toggle="large" aria-pressed="false"><span aria-hidden="true">Аа</span> Крупный текст</button>
@@ -44,16 +44,16 @@
       </div>
       <div class="friend-grid">
         <div class="friend-actions" role="group" aria-label="Что нужно сделать">
-          ${quick('benefit', 'Подобрать бонусы', 'Сравнить выгоду и бесплатный профиль')}
-          ${quick('safety', 'Проверить сообщение', 'Найти признаки обмана')}
-          ${quick('planning', 'Спланировать визит', 'Отделение и спокойное время')}
-          ${quick('letter', 'Написать письмо', 'Поздравление или открытка')}
-          ${quick('rhythm', 'Связь поколений', 'Регулярная весточка родителям')}
+          ${quick('benefit', 'Подобрать бонусы', 'Выгода и бесплатный профиль')}
+          ${quick('safety', 'Проверить сообщение', 'Защита от мошенников')}
+          ${quick('planning', 'Спланировать визит', 'Спокойный час и пандус')}
+          ${quick('letter', 'Написать письмо', 'Открытка близким')}
+          ${quick('rhythm', 'Связь поколений', 'Весточка родителям')}
           ${quick('gift', 'Подарить подписку', 'Без реальной оплаты')}
-          ${quick('family', 'Семья и доступ', 'Ограниченные разрешения')}
-          ${quick('finance', 'Бизнес с заботой', 'Социальные места и SROI')}
-          ${quick('archive', 'Архив памяти', 'Письма и открытки семьи')}
-          ${quick('effect', 'Социальный эффект', 'SROI и Монте-Карло')}
+          ${quick('family', 'Семья и доступ', 'Только с согласия')}
+          ${quick('finance', 'Бизнес с заботой', 'Места для старших')}
+          ${quick('archive', 'Архив памяти', 'Письма и открытки')}
+          ${quick('effect', 'Социальный эффект', 'Польза для старших')}
         </div>
         <div class="friend-stage">
           <div class="friend-answer" id="friend-answer" aria-live="polite" aria-atomic="false">
@@ -63,15 +63,15 @@
         </div>
       </div>
       <form class="friend-ask" id="friend-ask" autocomplete="off">
-        <label for="friend-ask-input">Спросить Почтовёнка словами</label>
+        <label for="friend-ask-input">Спросить словами</label>
         <div class="friend-ask-row">
-          <input id="friend-ask-input" name="q" type="text" maxlength="300" placeholder="Например: выгодна ли мне подписка при расходах 2 600 ₽?" aria-describedby="friend-ask-hint">
+          <input id="friend-ask-input" name="q" type="text" maxlength="300" placeholder="Например: выгодна ли подписка при расходах 2 600 ₽?" aria-describedby="friend-ask-hint">
           <button class="btn" type="submit">Спросить</button>
           <button class="outline friend-mic" type="button" data-friend-voice aria-label="Сказать голосом">🎙️</button>
         </div>
-        <p id="friend-ask-hint" class="small">Без контактов и документов. Голос работает, если браузер поддерживает распознавание речи.</p>
+        <p id="friend-ask-hint" class="small">Без контактов и документов. Голос — если браузер поддерживает.</p>
       </form>
-      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Голос, SROI и партнёрские скидки — экспериментальные функции; партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Почтовёнок»</a>.</p>`;
+      <p class="friend-note">Это демо. Тарифы и доступность — гипотезы. Внешняя LLM по умолчанию выключена. <a href="docs/friend-architecture.md">Как устроен «Почтовёнок»</a>.</p>`;
     const anchor = document.getElementById('adviser') || document.getElementById('plans');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
     else document.querySelector('main')?.appendChild(host);
@@ -111,10 +111,10 @@
 
   function welcome() {
     return `<div class="friend-welcome">
-      <b>Здравствуйте! Что нужно сделать?</b>
-      <p>Выберите крупную кнопку слева или скажите словами. Я объясню простыми фразами и покажу, сколько это стоит. Подписку не подключу без вашего подтверждения.</p>
+      <b>Здравствуйте! Чем помочь?</b>
+      <p>Нажмите большую кнопку или скажите словами. Объясню простыми фразами.</p>
       ${cabinetBanner()}
-      <div class="friend-badges"><span>Локальное ядро + РФ-модели (GigaChat · YandexGPT · Qwen · DeepSeek)</span><span>Оплата только в демо</span><span>Данные — в этом браузере</span></div>
+      <div class="friend-badges"><span>Работает без смартфона</span><span>Ничего без подтверждения</span><span>Данные только в браузере</span></div>
     </div>`;
   }
 
@@ -177,13 +177,13 @@
 
   function answerCard(title, body, tone) {
     const opBanner = state.settings.operatorMode
-      ? `<div class="friend-operator-banner" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#e3f2e3;color:#1b4b24;font-weight:700">🏢 Режим сотрудника отделения (для пенсионера без смартфона): прочитайте итог вслух и выдайте бумажную памятку 18 pt</div>`
+      ? `<div class="friend-operator-banner" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#e3f2e3;color:#1b4b24;font-weight:700">🏢 Режим оператора: зачитайте вслух и выдайте памятку 18 pt</div>`
       : '';
     answer().innerHTML = `<article class="friend-card${tone ? ' is-' + tone : ''}">
       ${opBanner}
       <div class="friend-card-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3>${esc(title)}</h3>
-        <button type="button" class="outline" data-friend-print-memo style="min-height:42px;padding:6px 12px;font-size:14px">🖨️ Памятка крупным шрифтом (18 pt)</button>
+        <button type="button" class="outline" data-friend-print-memo style="min-height:42px;padding:6px 12px;font-size:14px">🖨️ Памятка 18 pt</button>
       </div>
       <div class="friend-card-body">${body}</div>
     </article>`;
@@ -194,7 +194,7 @@
 
   function sources(list) {
     if (!Array.isArray(list) || !list.length) return '';
-    return `<div class="friend-sources"><b>Источники</b><ul>${list.map(item => `<li>${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.title)}</a>` : esc(item.title)} <small>${esc(item.source || 'демо-выдержка')}</small></li>`).join('')}</ul><p class="small">Демонстрационные выдержки. Актуальные условия проверяйте на официальном сайте.</p></div>`;
+    return `<div class="friend-sources"><b>Источники</b><ul>${list.map(item => `<li>${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.title)}</a>` : esc(item.title)} <small>${esc(item.source || 'демо-выдержка')}</small></li>`).join('')}</ul><p class="small">Демо-выдержки. Проверяйте на официальном сайте.</p></div>`;
   }
 
   function caveats(list) {
@@ -229,8 +229,8 @@
     return `<p class="friend-verdict"><b>${esc(r.recommendation.title)}</b> ${esc(r.recommendation.text)}</p>
       <div class="friend-table-wrap"><table class="friend-table"><caption>Сравнение за месяц</caption><thead><tr><th>Вариант</th><th>Польза</th><th>Плата</th><th>Итог</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="friend-explain"><b>Простыми словами</b><ul>${r.explanation.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <p class="small">Оптимальный набор по MILP: ${r.bundle.feasible ? esc(r.bundle.items.join(' + ') || 'ничего не подключать') : 'нет допустимого набора'}${r.bundle.nodes ? ' · проверено вариантов: ' + r.bundle.nodes : ''}.</p>
-      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}<button type="button" class="outline" data-friend-llm-explain>Пояснить через РФ-модель (GigaChat / YandexGPT / Qwen / DeepSeek)</button></div>
+      ${r.bundle.feasible && r.bundle.items.length ? `<p class="small">Лучший набор: ${esc(r.bundle.items.join(' + '))}.</p>` : ''}
+      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}<button type="button" class="outline" data-friend-llm-explain>Пояснить ИИ (РФ-модель)</button></div>
       <div id="friend-llm-box" class="small" aria-live="polite"></div>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
@@ -248,7 +248,7 @@
       ${r.flags.length ? `<ul class="friend-flags">${r.flags.map(f => `<li><b>${esc(f.label)}</b><br>${esc(f.why)}</li>`).join('')}</ul>` : ''}
       <div class="friend-explain"><b>Что сделать</b><ol>${r.advice.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="friend-explain"><b>Семейное кодовое слово: «${esc((state.safety && state.safety.codeword) || 'Сосновый бор')}»</b><p class="small">Договоритесь с пожилым родственником: если кто-то звонит и просит деньги или помощь, нужно спросить это слово.</p></div>
-      <div class="friend-actions-row"><button type="button" class="outline" data-friend-action="safety-quiz">Пройти тренажёр для пенсионеров (5 вопросов)</button><button type="button" class="outline" data-friend-phone-memo>Скачать памятку у домашнего телефона</button></div>
+      <div class="friend-actions-row"><button type="button" class="outline" data-friend-action="safety-quiz">Тренажёр для пенсионеров · 5 вопросов</button><button type="button" class="outline" data-friend-phone-memo>Памятка у телефона</button></div>
       ${sources(r.sources)}`;
   }
 
@@ -273,9 +273,9 @@
     const allocation = r.allocation.map(item => `<li><span>${esc(item.id)}</span><b>${rub(item.allocKop)}</b><small>${Math.round(item.satisfaction * 100)}% потребности</small></li>`).join('');
     return `<p class="friend-verdict ${r.feasible ? '' : 'friend-risk-high'}"><b>${r.feasible ? 'Бюджет сходится' : 'Не хватает бюджета'}</b> ${esc(r.summary)}</p>
       <div class="friend-stats"><div><span>Стоимость</span><b>${rub(r.costKop)}</b></div><div><span>Бюджет</span><b>${rub(r.budgetKop)}</b></div><div><span>SROI (гипотеза)</span><b>${r.sroi.base.toFixed(2)}</b></div><div><span>Мин. покрытие</span><b>${Math.round(r.minSatisfaction * 100)}%</b></div></div>
-      <b>Max-Min Fairness: как распределить бюджет</b><ul class="friend-alloc">${allocation}</ul>
-      ${Array.isArray(r.seniorMetrics) ? `<div class="friend-explain"><b>Социальный эффект для старшего поколения (ориентиры пилота)</b><ul>${r.seniorMetrics.map(m => `<li><b>${esc(m.label)}:</b> ${esc(m.value)}</li>`).join('')}</ul></div>` : ''}
-      <p class="small">SROI: базовая ${r.sroi.base.toFixed(2)}, диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)} (Монте-Карло, 400 сценариев). ${esc(r.sroi.note)}</p>
+      <b>Распределение бюджета мест</b><ul class="friend-alloc">${allocation}</ul>
+      ${Array.isArray(r.seniorMetrics) ? `<div class="friend-explain"><b>Польза для старших · ориентиры пилота</b><ul>${r.seniorMetrics.map(m => `<li><b>${esc(m.label)}:</b> ${esc(m.value)}</li>`).join('')}</ul></div>` : ''}
+      <p class="small">SROI: ${r.sroi.base.toFixed(2)} · диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)}. Это оценка, не гарантия.</p>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
 
@@ -417,14 +417,14 @@
   function openBenefit() {
     const p = state.profile;
     renderWorkspace(panel('Подобрать бонусы', `<form id="friend-benefit-form" class="friend-form">
-      <label>Совместимые отправления и упаковка, ₽/мес<input name="spend" type="number" min="0" step="0.01" value="${p.spendKop / 100}" required></label>
+      <label>Отправления и упаковка, ₽ в месяц<input name="spend" type="number" min="0" step="0.01" value="${p.spendKop / 100}" required></label>
       <label>Страниц печати или сканирования<input name="pages" type="number" min="0" step="1" value="${p.pages}" required></label>
-      <label>Посещений для этих страниц<input name="visits" type="number" min="0" step="1" value="${p.visits}" required></label>
-      <label>Местная цена страницы, ₽ (пусто — неизвестна)<input name="price" type="number" min="0" step="0.01" value="${p.priceKop === null ? '' : p.priceKop / 100}"></label>
-      <label>Заказы Wildberries в ПВЗ, ₽/мес (гипотеза)<input name="wb" type="number" min="0" step="0.01" value="${(p.wbSpendKop || 0) / 100}"></label>
-      <label>Бюджет на подписки, ₽/мес<input name="budget" type="number" min="0" step="0.01" value="${p.budgetKop / 100}" required></label>
-      <label>Доступность «Заботы»<select name="availability"><option value="pilot" ${p.availability === 'pilot' ? 'selected' : ''}>Сосновое — пилот</option><option value="unavailable" ${p.availability === 'unavailable' ? 'selected' : ''}>Недоступно</option><option value="unknown" ${p.availability === 'unknown' ? 'selected' : ''}>Не знаю</option></select></label>
-      <button class="btn" type="submit">Сравнить и объяснить</button>
+      <label>Сколько раз прийти в отделение<input name="visits" type="number" min="0" step="1" value="${p.visits}" required></label>
+      <label>Цена одной страницы в отделении, ₽<input name="price" type="number" min="0" step="0.01" value="${p.priceKop === null ? '' : p.priceKop / 100}"></label>
+      <label>Заказы Wildberries в ПВЗ, ₽ в месяц<input name="wb" type="number" min="0" step="0.01" value="${(p.wbSpendKop || 0) / 100}"></label>
+      <label>Сколько готовы платить за подписки, ₽<input name="budget" type="number" min="0" step="0.01" value="${p.budgetKop / 100}" required></label>
+      <label>Есть ли «Забота» в вашем отделении<select name="availability"><option value="pilot" ${p.availability === 'pilot' ? 'selected' : ''}>Сосновое — пилот</option><option value="unavailable" ${p.availability === 'unavailable' ? 'selected' : ''}>Недоступно</option><option value="unknown" ${p.availability === 'unknown' ? 'selected' : ''}>Не знаю</option></select></label>
+      <button class="btn" type="submit">Показать, что выгоднее</button>
     </form>`, 'Суммы считает локальное математическое ядро. Ничего не подключается автоматически.'));
     const form = workspace().querySelector('#friend-benefit-form');
     form.onsubmit = event => {
@@ -457,10 +457,10 @@
       <button type="button" class="outline" data-scam-preset="Бабушка, я попал в беду в ДТП, срочно нужны деньги курьеру, никому не звони!">Пример: «Родственник в беде»</button>
     </div>
     <form id="friend-safety-form" class="friend-form">
-      <label>Текст СМС или слова звонящего (без реальных персональных данных)<textarea name="text" rows="4" maxlength="1000" placeholder="Например: «Вам положен перерасчёт пенсии, назовите код из СМС…»" required></textarea></label>
-      <label>Семейное кодовое слово (хранится только в этом браузере для памятки)<input name="codeword" type="text" maxlength="40" value="${esc(cw)}"></label>
-      <button class="btn" type="submit">Проверить и создать памятку</button>
-    </form>`, 'Бесплатно всегда. Текст и кодовое слово остаются только в вашем браузере.'));
+      <label>Текст СМС или слова звонящего<textarea name="text" rows="4" maxlength="1000" placeholder="Например: «Вам положен перерасчёт пенсии, назовите код из СМС…»" required></textarea></label>
+      <label>Семейное кодовое слово<input name="codeword" type="text" maxlength="40" value="${esc(cw)}"></label>
+      <button class="btn" type="submit">Проверить сообщение</button>
+    </form>`, 'Бесплатно. Текст и слово остаются в браузере.'));
     workspace().querySelectorAll('[data-scam-preset]').forEach(btn => {
       btn.onclick = () => {
         const ta = workspace().querySelector('#friend-safety-form textarea');
@@ -508,11 +508,11 @@
       <label>Зачем идёте<select name="reason"><option>Печать и отправка</option><option>Получить посылку</option><option>Помочь пожилому близкому</option><option>Оформить через оператора без смартфона</option></select></label>
       <label>Сколько человек<input name="people" type="number" min="1" max="10" step="1" value="1"></label>
       <label>Удобное время<select name="preferred"><option value="morning">Утро · Спокойный час для старших (10:00–12:00)</option><option value="evening">Вечер</option></select></label>
-      <label class="friend-check"><input name="senior" type="checkbox" checked> Я пенсионер / иду с пожилым родственником (пандус, место для сидения, чек-лист)</label>
-      <label class="friend-check"><input name="quiet" type="checkbox" checked> Хочу спокойное время без очереди</label>
-      <label class="friend-check"><input name="accessible" type="checkbox" checked> Нужна доступная среда (пандус и поручни)</label>
-      <button class="btn" type="submit">Подобрать отделение и чек-лист</button>
-    </form>`, 'Реальная очередь не резервируется. Это демонстрационное расписание без платного обхода очереди.'));
+      <label class="friend-check"><input name="senior" type="checkbox" checked> Я пенсионер или иду с пожилым родственником</label>
+      <label class="friend-check"><input name="quiet" type="checkbox" checked> Спокойное время без очереди</label>
+      <label class="friend-check"><input name="accessible" type="checkbox" checked> Нужен пандус и поручни</label>
+      <button class="btn" type="submit">Подобрать отделение</button>
+    </form>`, 'Это демонстрация. Реальная очередь не резервируется.'));
     workspace().querySelector('#friend-plan-form').onsubmit = event => {
       event.preventDefault();
       const d = new FormData(event.target);
@@ -638,14 +638,14 @@
 
   function openRhythm() {
     const r = state.rhythm || { recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true };
-    renderWorkspace(panel('Связь поколений · регулярная весточка', `<p>Помогает семье поддерживать тёплый ритм внимания к пожилым родителям, которые живут отдельно и стесняются лишний раз беспокоить детей.</p>
+    renderWorkspace(panel('Связь поколений · регулярная весточка', `<p>Напоминает регулярно писать и помогать пожилым родителям, которые живут отдельно.</p>
     <form id="friend-rhythm-form" class="friend-form">
       <label>Кому (синтетический профиль близкого)<input name="recipient" type="text" maxlength="80" value="${esc(r.recipient)}" required></label>
-      <label>Как часто готовить весточку<select name="cadence"><option value="weekly" ${r.cadence === 'weekly' ? 'selected' : ''}>Каждую неделю</option><option value="monthly" ${r.cadence === 'monthly' ? 'selected' : ''}>Раз в месяц</option></select></label>
-      <label>День семейной весточки<select name="day"><option>Воскресенье</option><option>Суббота</option><option>Среда</option></select></label>
+      <label>Как часто писать<select name="cadence"><option value="weekly" ${r.cadence === 'weekly' ? 'selected' : ''}>Каждую неделю</option><option value="monthly" ${r.cadence === 'monthly' ? 'selected' : ''}>Раз в месяц</option></select></label>
+      <label>День недели<select name="day"><option>Воскресенье</option><option>Суббота</option><option>Среда</option></select></label>
       <label class="friend-check"><input name="needPrint" type="checkbox" ${r.needPrint ? 'checked' : ''}> Проверять, нужно ли распечатать документы к врачу / в МФЦ</label>
       <label class="friend-check"><input name="quietVisit" type="checkbox" ${r.quietVisit ? 'checked' : ''}> Подбирать «Спокойный час» в отделении без смартфона</label>
-      <button class="btn" type="submit">Собрать план заботы и весточку</button>
+      <button class="btn" type="submit">Собрать весточку</button>
     </form>`, 'Без автосписаний и без сбора реальных телефонов. Сохраняется локально после вашего подтверждения.'));
     workspace().querySelector('#friend-rhythm-form').onsubmit = event => {
       event.preventDefault();
@@ -681,7 +681,7 @@
           answerCard(
             state.settings.operatorMode ? 'Включён режим сотрудника отделения (без смартфона)' : 'Включён обычный режим',
             state.settings.operatorMode
-              ? '<p>Пожилой человек обратился лично или с кнопочного телефона. Введите его вопрос, зачитайте ответ вслух и нажмите <b>«Памятка крупным шрифтом (18 pt)»</b>, чтобы выдать бумажную памятку на руки.</p>'
+              ? '<p>Пожилой человек обратился лично или с кнопочного телефона. Введите его вопрос, зачитайте ответ вслух и нажмите <b>«Памятка 18 pt»</b>, чтобы выдать бумажную памятку на руки.</p>'
               : '<p>Вы вернулись в обычный режим самостоятельного использования.</p>',
             'ok'
           );
