@@ -218,11 +218,12 @@ function compareView(){
 function postcard(holidayId) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
   const art = holiday ? holiday.stamp : 'care';
-  const message = holiday ? holiday.greeting : 'Просто хочу сказать, что скучаю.';
+  const greetings = ['Ближе, даже издалека. Обнимаю!', 'Спасибо за заботу. Хорошего дня!', 'С праздником! Тепла и добрых вестей.'];
+  const greetingOptions = greetings.map(text => `<option>${escapeHTML(text)}</option>`).join('');
   const heading = holiday ? 'Открытка · ' + holiday.title : 'Открытка для близких';
   const artOptions = [['care','Ласточки'],['comfort','Чай у окна'],['green','Хвойная ветка'],['move','Почтовый поезд']]
     .map(([value, label]) => `<option value="${value}" ${value === art ? 'selected' : ''}>${label}</option>`).join('');
-  display(heading, `<label>Марка<select class="field" id="art">${artOptions}<option value="custom" hidden>Своя марка</option><option value="upload">Загрузить свою марку…</option></select></label><input id="stamp-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><p class="small" id="stamp-status" role="status"></p><label>Пара строк <textarea id="message" maxlength="80" rows="2">${escapeHTML(message)}</textarea></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><p class="small">Удерживайте левую кнопку мыши и распишитесь на открытке.</p><div class="modal-actions"><button class="btn" id="download">Сохранить открытку PNG</button><button class="outline" id="clear-signature" type="button">Очистить подпись</button></div>`);
+  display(heading, `<label>Марка<select class="field" id="art">${artOptions}<option value="custom" hidden>Своя марка</option><option value="upload">Загрузить свою марку…</option></select></label><input id="stamp-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><p class="small" id="stamp-status" role="status"></p><label>Поздравление<select class="field" id="message">${greetingOptions}</select></label><canvas class="post-preview" id="card" width="960" height="540" aria-label="Предпросмотр открытки"></canvas><p class="small">Удерживайте левую кнопку мыши и распишитесь на открытке.</p><div class="modal-actions"><button class="btn" id="download">Сохранить открытку PNG</button><button class="outline" id="clear-signature" type="button">Очистить подпись</button></div>`);
   const canvas=$('#card'), ctx=canvas.getContext('2d');
   const ink = document.createElement('canvas');
   ink.width = canvas.width; ink.height = canvas.height;
@@ -325,7 +326,7 @@ function postcard(holidayId) {
     }
     previousStamp = $('#art').value;
     draw();
-  }; $('#message').oninput=draw;
+  }; $('#message').onchange=draw;
   $('#download').onclick=async()=>{await draw(); const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='Почтовая открытка.png';link.click();};
   draw();
 }
