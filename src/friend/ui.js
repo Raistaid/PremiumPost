@@ -94,11 +94,25 @@
     </button>`;
   }
 
+  function cabinetBanner() {
+    if (S.syncFromCabinet) S.syncFromCabinet(state);
+    const active = ['active', 'pause_scheduled', 'cancel_scheduled'].includes(state.status);
+    if (!active && state.status !== 'paused') {
+      return `<p class="small">Статус в кабинете: <b>Без спешки (бесплатно)</b>${state.corp.paidOnMain ? ' · Корпоративная «Забота»: ' + state.corp.seats + ' мест оплачено в демо' : ''}.</p>`;
+    }
+    const statusLabel = state.status === 'paused' ? 'На паузе' : state.status === 'pause_scheduled' ? 'Пауза со следующего месяца' : state.status === 'cancel_scheduled' ? 'Отмена со следующего месяца' : 'Активна';
+    const extra = state.plan === 'Забота'
+      ? ` · заявок в этом месяце: ${state.cabinetCareVisits || 0}, страниц: ${state.cabinetCarePages || 0}`
+      : state.cabinetCreditKop ? ` · применено скидок: ${rub(state.cabinetCreditKop)}` : '';
+    return `<p class="small">Синхронизировано с кабинетом: тариф <b>«${esc(state.plan)}» (${statusLabel})</b>${extra}.</p>`;
+  }
+
   function welcome() {
     return `<div class="friend-welcome">
       <b>Здравствуйте! Что нужно сделать?</b>
       <p>Выберите крупную кнопку слева или скажите словами. Я объясню простыми фразами и покажу, сколько это стоит. Подписку не подключу без вашего подтверждения.</p>
-      <div class="friend-badges"><span>Без внешнего API</span><span>Оплата только в демо</span><span>Данные — в этом браузере</span></div>
+      ${cabinetBanner()}
+      <div class="friend-badges"><span>Локальное ядро + РФ-модели (GigaChat · YandexGPT · Qwen · DeepSeek)</span><span>Оплата только в демо</span><span>Данные — в этом браузере</span></div>
     </div>`;
   }
 
@@ -176,7 +190,8 @@
       <div class="friend-table-wrap"><table class="friend-table"><caption>Сравнение за месяц</caption><thead><tr><th>Вариант</th><th>Польза</th><th>Плата</th><th>Итог</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="friend-explain"><b>Простыми словами</b><ul>${r.explanation.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <p class="small">Оптимальный набор по MILP: ${r.bundle.feasible ? esc(r.bundle.items.join(' + ') || 'ничего не подключать') : 'нет допустимого набора'}${r.bundle.nodes ? ' · проверено вариантов: ' + r.bundle.nodes : ''}.</p>
-      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}</div>
+      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}<button type="button" class="outline" data-friend-llm-explain>Пояснить через РФ-модель (GigaChat / YandexGPT / Qwen / DeepSeek)</button></div>
+      <div id="friend-llm-box" class="small" aria-live="polite"></div>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
 
@@ -220,14 +235,59 @@
   }
 
   function renderSocial(r) {
-    if (r.letter) return `<div class="friend-letter"><span>Черновик · ${esc(r.letter.tone === 'warm' ? 'тёплый' : r.letter.tone === 'short' ? 'короткий' : 'официальный')}</span><p>${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div><div class="friend-actions-row"><button type="button" class="outline" data-friend-action="postcard">Открыть открытку</button></div>${caveats(r.caveats)}`;
+    if (r.letter) return `<div class="friend-letter"><span>Почтовая открытка · ${esc(r.letter.tone === 'warm' ? 'тёплый тон' : r.letter.tone === 'short' ? 'короткий тон' : 'официальный тон')}</span><div class="postcard-preview" style="margin:12px 0;padding:18px;background:#fcf9f0;border:1px solid #c5baa6;border-radius:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><small style="font-weight:700;color:#1928dc;letter-spacing:.08em">ПОЧТА ПРЕМИУМ · ОТКРЫТКА БЛИЗКИМ</small><img src="assets/care.webp" width="56" height="56" alt="Марка" style="border-radius:8px"></div><p id="friend-card-text" style="font-size:18px;margin:12px 0">${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div></div><div class="friend-actions-row"><button type="button" class="btn" data-friend-download-card="${esc(r.letter.text)}">Скачать открытку SVG</button></div>${caveats(r.caveats)}`;
     if (r.gifts) return `<p>${esc(r.summary)}</p><ul>${r.gifts.map(gift => `<li><b>${esc(gift.name)}</b> · ${esc(gift.plan)} · ${gift.months} мес.</li>`).join('')}</ul>${caveats(r.caveats)}`;
     return `<p>${esc(r.summary || '')}</p>${caveats(r.caveats)}`;
   }
 
+  function downloadPostcardSvg(text) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520"><rect width="900" height="520" fill="#fcf9f0"/><rect x="32" y="32" width="836" height="456" rx="14" fill="none" stroke="#1928dc" stroke-width="3"/><text x="68" y="105" fill="#1928dc" font-size="22" font-family="sans-serif" font-weight="bold">ПОЧТА ПРЕМИУМ · ПОЧТОВЁНОК</text><foreignObject x="68" y="145" width="760" height="260"><div xmlns="http://www.w3.org/1999/xhtml" style="font:26px/1.45 sans-serif;color:#1d2430">${esc(text)}</div></foreignObject><text x="68" y="445" fill="#4d5564" font-size="16" font-family="sans-serif">Почта рядом · бесплатная электронная открытка</text></svg>`;
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Открытка-Почтовёнок.svg';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function bindAnswerActions(intent, result) {
-    answer().querySelectorAll('[data-friend-action="postcard"]').forEach(button => {
-      button.onclick = () => { const target = document.querySelector('[data-open="postcard"]'); if (target) target.click(); else location.href = 'index.html#plans'; };
+    answer().querySelectorAll('[data-friend-download-card]').forEach(button => {
+      button.onclick = () => downloadPostcardSvg(button.dataset.friendDownloadCard);
+    });
+    answer().querySelectorAll('[data-friend-llm-explain]').forEach(button => {
+      button.onclick = async () => {
+        const box = answer().querySelector('#friend-llm-box');
+        if (!box) return;
+        button.disabled = true;
+        box.textContent = 'Проверяем шлюз РФ-модели (проверенный расчёт в копейках без персональных данных)…';
+        const p = state.profile;
+        const payload = {
+          spendKop: p.spendKop,
+          pages: p.pages,
+          coveredPages: Math.min(20, p.pages),
+          visits: p.visits,
+          priceKop: p.priceKop,
+          availability: ['pilot', 'unavailable', 'unknown'].includes(p.availability) ? p.availability : 'unknown'
+        };
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 9000);
+          const resp = await fetch('/api/friend/explain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error('status');
+          const data = await resp.json();
+          box.textContent = (data.mode === 'ai' ? `Объяснение ИИ (${data.provider || 'РФ-модель'}): ` : `Локальный режим (${data.provider || 'без внешнего API'}): `) + data.text;
+        } catch {
+          box.textContent = 'Локальный режим (серверный шлюз не запущен): все суммы выше уже посчитаны математическим ядром. Для подключения GigaChat, YandexGPT, Qwen, DeepSeek или локальной модели запустите scripts/adviser_server.py.';
+        } finally {
+          button.disabled = false;
+        }
+      };
     });
     answer().querySelectorAll('[data-friend-action="open-account"]').forEach(button => {
       button.onclick = () => {
@@ -263,6 +323,7 @@
   }
 
   function run(intent, payload) {
+    if (S.syncFromCabinet) S.syncFromCabinet(state);
     try {
       const result = O.route(intent, payload, ctx);
       renderResult(intent, result);
@@ -273,6 +334,7 @@
   }
 
   function runText(text) {
+    if (S.syncFromCabinet) S.syncFromCabinet(state);
     const value = String(text || '').trim();
     if (!value) return;
     try {

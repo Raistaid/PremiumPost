@@ -147,3 +147,26 @@ test('Семейный архив добавляет и удаляет запи�
   Orchestrator.route('social', { action: 'memory-remove', id }, ctx);
   assert.equal(ctx.state.archive.some(item => item.id === id), false);
 });
+
+test('Store синхронизирует активный тариф и заявки из основного кабинета pp_v5_account', () => {
+  localStorage.setItem('pp_v5_account', JSON.stringify({
+    status: 'active',
+    plan: 'Комфорт',
+    month: 2,
+    period: { spendKop: 40000, creditKop: 4000 },
+    careRequests: [{ id: 1, month: 2, pages: 12, status: 'confirmed' }]
+  }));
+  localStorage.setItem('pp_care_company', JSON.stringify({ seats: 7, paid: true, month: 1 }));
+  const loaded = Store.load();
+  assert.equal(loaded.status, 'active');
+  assert.equal(loaded.plan, 'Комфорт');
+  assert.equal(loaded.profile.spendKop, 40000);
+  assert.equal(loaded.cabinetCreditKop, 4000);
+  assert.equal(loaded.cabinetCarePages, 12);
+  assert.equal(loaded.corp.seats, 7);
+  assert.equal(loaded.corp.paidOnMain, true);
+  const res = Agents.BenefitAgent.handle({ spendKop: loaded.profile.spendKop, pages: 0, visits: 0, priceKop: null, availability: 'pilot', budgetKop: 30000 }, { state: loaded, product: PRODUCT });
+  assert.equal(res.recommendation.type, 'pause');
+  localStorage.removeItem('pp_v5_account');
+  localStorage.removeItem('pp_care_company');
+});

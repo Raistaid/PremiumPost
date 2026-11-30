@@ -186,7 +186,7 @@ function account() {
     <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.filter(item=>!item.includes('Забота · заявка')).slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
-    <div class="modal-actions cabinet-actions">${button('Для вас · готовые примеры','recommend','outline')}</div></div>`);
+    <div class="modal-actions cabinet-actions">${button('Для вас · готовые примеры','recommend','outline')}<a class="outline" href="friend.html">Почтовёнок · Почта рядом →</a></div></div>`);
   bindRetailOperation();
   bindCareAccount();
 }

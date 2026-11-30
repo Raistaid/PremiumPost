@@ -70,14 +70,50 @@
     };
   }
 
+  function syncFromCabinet(state) {
+    try {
+      const rawAcc = localStorage.getItem('pp_v5_account');
+      if (rawAcc) {
+        const acc = JSON.parse(rawAcc);
+        if (acc && typeof acc === 'object') {
+          state.status = acc.status || 'inactive';
+          state.plan = acc.plan || 'Комфорт';
+          state.month = acc.month || 1;
+          state.termRemaining = acc.termRemaining || 1;
+          if (acc.period && Number.isFinite(acc.period.spendKop) && acc.period.spendKop > 0) {
+            state.profile.spendKop = acc.period.spendKop;
+            state.cabinetCreditKop = acc.period.creditKop || 0;
+          }
+          if (Array.isArray(acc.careRequests)) {
+            const reqs = acc.careRequests.filter(x => x.month === (acc.month || 1) && x.status !== 'cancelled');
+            state.cabinetCarePages = reqs.reduce((n, x) => n + (Number(x.pages) || 0), 0);
+            state.cabinetCareVisits = reqs.length;
+          }
+          if (acc.careProfile && acc.careProfile.location) {
+            state.profile.availability = acc.careProfile.location === 'pilot' ? 'pilot' : 'unavailable';
+          }
+        }
+      }
+      const rawCareOrg = localStorage.getItem('pp_care_company');
+      if (rawCareOrg) {
+        const org = JSON.parse(rawCareOrg);
+        if (org && Number.isFinite(org.seats) && org.seats > 0) {
+          state.corp.seats = org.seats;
+          state.corp.paidOnMain = Boolean(org.paid);
+        }
+      }
+    } catch { /* игнорируем ошибки парсинга чужих ключей */ }
+    return state;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return defaults();
+      if (!raw) return syncFromCabinet(defaults());
       const parsed = JSON.parse(raw);
-      if (!parsed || parsed.version !== 1) return defaults();
+      if (!parsed || parsed.version !== 1) return syncFromCabinet(defaults());
       const base = defaults();
-      return {
+      return syncFromCabinet({
         ...base,
         ...parsed,
         profile: { ...base.profile, ...(parsed.profile || {}) },
@@ -86,9 +122,9 @@
         safety: { ...base.safety, ...(parsed.safety || {}) },
         corp: { ...base.corp, ...(parsed.corp || {}) },
         consents: { ...base.consents, ...(parsed.consents || {}) }
-      };
+      });
     } catch {
-      return defaults();
+      return syncFromCabinet(defaults());
     }
   }
 
@@ -193,7 +229,7 @@
 
   const api = {
     KEY, SCOPES, MEMBERS,
-    defaults, load, save, reset, audit,
+    defaults, load, save, reset, audit, syncFromCabinet,
     member, grant, revoke, can,
     addMemory, removeMemory, addGift, addVisit,
     setPending, getPending
