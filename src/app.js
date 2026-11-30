@@ -164,7 +164,7 @@ function account() {
   } else if (state.status === 'paused') {
     choices = button('Возобновить за ' + money(fee(state.plan)),'resume') + button('Завершить подписку','end','outline');
   } else {
-    choices = button('Посмотреть подписки','plans');
+    choices = '';
   }
 
   let current = '';
