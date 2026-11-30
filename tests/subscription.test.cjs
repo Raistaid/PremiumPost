@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const app = vm.createContext({});
-for (const file of ['renewal.js','dispatch.js']) {
+for (const file of ['product.js','model.js','renewal.js','dispatch.js']) {
   const script = fs.readFileSync(path.join(__dirname,'..','src',file),'utf8');
   vm.runInContext(script,app,{filename:file});
 }
@@ -13,9 +13,9 @@ for (const file of ['renewal.js','dispatch.js']) {
 test('fractional credits accrue once per period regardless of grouping',()=>{
   const grouped=app.newPeriod(1,'Комфорт',9900);
   const separate=app.newPeriod(1,'Комфорт',9900);
-  const all=app.applyShipments(grouped,4,49499);
+  const all=app.applyShipments(grouped,4,24749);
   let sum=0;
-  for(let i=0;i<4;i++) sum+=app.applyShipments(separate,1,49499);
+  for(let i=0;i<4;i++) sum+=app.applyShipments(separate,1,24749);
   assert.equal(all,9900);
   assert.equal(sum,all);
   assert.equal(separate.creditKop-separate.chargedKop,0);
@@ -37,14 +37,14 @@ test('legacy credit survives migration and cannot be redeemed twice',()=>{
   user.period=app.newPeriod(9,'Комфорт',9900);
   app.applyShipments(user.period,1,40000);
   assert.equal(last.creditKop,15000);
-  assert.equal(user.period.creditKop-user.period.chargedKop,-7900);
+  assert.equal(user.period.creditKop-user.period.chargedKop,-5900);
 });
 
 test('both decisions preserve the October and November letters',()=>{
-  for(const [choice,bill] of [['paused',0],['renewed',9900]]){
+  for(const [choice,bill] of [['cancelled',0],['renewed',9900]]){
     const [oct,nov,dec]=app.annaPeriods(choice);
-    assert.equal(oct.creditKop-oct.chargedKop,3100);
-    assert.equal(nov.creditKop-nov.chargedKop,-7900);
+    assert.equal(oct.creditKop-oct.chargedKop,5100);
+    assert.equal(nov.creditKop-nov.chargedKop,-5900);
     assert.equal(dec.chargedKop,bill);
   }
 });

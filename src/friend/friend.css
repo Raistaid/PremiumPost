@@ -1,0 +1,137 @@
+/* «Друг»: доступный интерфейс. Крупные цели, высокий контраст, понятные подписи. */
+.friend { --friend-blue: #1928dc; --friend-ink: #1d2430; --friend-soft: #4d5564; --friend-line: #d9d4c7; --friend-bg: #fcf9f0; --friend-panel: #ffffff; --friend-accent: #e9edff; --friend-ok: #25622c; --friend-warn: #8a3d12; --friend-danger: #8c1d1d; }
+.friend * { box-sizing: border-box; }
+.friend-head { display: flex; justify-content: space-between; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.friend-title-wrap { max-width: 720px; }
+.friend-head h2 { font-size: clamp(40px, 5vw, 64px); letter-spacing: -.06em; margin: 4px 0 12px; }
+.friend-lead { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; color: var(--friend-soft); max-width: 70ch; }
+.friend-a11y { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; }
+.friend-a11y-btn { min-height: 48px; padding: 10px 14px; border: 1px solid #c9c2b2; border-radius: 12px; background: #fff; color: var(--friend-ink); font: inherit; font-weight: 650; cursor: pointer; }
+.friend-a11y-btn[aria-pressed="true"] { background: var(--friend-blue); color: #fff; border-color: var(--friend-blue); }
+.friend-a11y-btn:focus-visible, .friend button:focus-visible, .friend a:focus-visible, .friend input:focus-visible, .friend select:focus-visible, .friend textarea:focus-visible { outline: 4px solid #f0a500; outline-offset: 2px; }
+.friend-grid { display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); gap: 22px; margin-top: 26px; align-items: start; }
+.friend-actions { display: grid; gap: 10px; }
+.friend-quick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 14px 16px; border: 1px solid var(--friend-line); border-radius: 14px; background: #fff; color: var(--friend-ink); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
+.friend-quick:hover { border-color: var(--friend-blue); transform: translateY(-1px); }
+.friend-quick-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--friend-accent); font-size: 22px; }
+.friend-quick b { display: block; font-size: 17px; line-height: 1.25; }
+.friend-quick small { display: block; margin-top: 3px; font-size: 13px; color: var(--friend-soft); line-height: 1.35; }
+.friend-stage { min-width: 0; display: grid; gap: 16px; }
+.friend-answer { background: var(--friend-panel); border: 1px solid var(--friend-line); border-radius: 18px; padding: 22px; min-height: 160px; }
+.friend-welcome b { font-size: 20px; }
+.friend-welcome p { margin: 8px 0 14px; font-size: 16px; line-height: 1.55; color: var(--friend-soft); }
+.friend-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.friend-badges span { padding: 5px 10px; border-radius: 999px; background: var(--friend-accent); color: #24368f; font-size: 12px; font-weight: 700; }
+.friend-card-head h3 { margin: 0 0 12px; font-size: clamp(22px, 2.2vw, 30px); letter-spacing: -.03em; }
+.friend-card-body { font-size: 16px; line-height: 1.55; }
+.friend-card.is-high { border-left: 6px solid var(--friend-danger); }
+.friend-card.is-medium { border-left: 6px solid #b86a00; }
+.friend-card.is-low { border-left: 6px solid var(--friend-ok); }
+.friend-card.is-ok { border-left: 6px solid var(--friend-ok); }
+.friend-verdict { margin: 0 0 14px; padding: 14px 16px; border-radius: 12px; background: #f5f2e7; font-size: 17px; }
+.friend-verdict b { color: var(--friend-blue); }
+.friend-risk-high { background: #fbe7e7; }
+.friend-risk-medium { background: #fff3da; }
+.friend-risk-low { background: #eaf5ea; }
+.friend-table-wrap { overflow-x: auto; margin: 12px 0; }
+.friend-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 460px; }
+.friend-table caption { text-align: left; font-weight: 700; padding: 6px 0; }
+.friend-table th, .friend-table td { border-bottom: 1px solid var(--friend-line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.friend-table th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--friend-soft); }
+.friend-table tr.is-best td { background: #eaf5ea; font-weight: 700; }
+.friend-explain, .friend-two-col, .friend-stats, .friend-visit { margin: 14px 0; }
+.friend-explain ul, .friend-explain ol, .friend-two-col ul, .friend-two-col ol { padding-left: 22px; display: grid; gap: 8px; }
+.friend-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.friend-flags { list-style: none; padding: 0; display: grid; gap: 10px; }
+.friend-flags li { padding: 12px 14px; border: 1px solid #e7b7b7; border-radius: 12px; background: #fff7f7; }
+.friend-actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.friend-actions-row .btn, .friend-actions-row .outline { min-height: 48px; padding: 10px 16px; font-size: 15px; }
+.friend-caveats { margin: 12px 0; padding: 14px 16px 14px 34px; border-radius: 12px; background: #fff8e6; color: #5a4412; font-size: 14px; line-height: 1.5; }
+.friend-sources { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--friend-line); font-size: 14px; }
+.friend-sources ul { padding-left: 20px; }
+.friend-sources a { color: var(--friend-blue); text-underline-offset: 3px; }
+.friend-confirm { margin-top: 16px; padding: 18px; border: 2px solid var(--friend-blue); border-radius: 14px; background: #eef1ff; }
+.friend-confirm b { font-size: 18px; }
+.friend-confirm p { margin: 8px 0; font-size: 15px; }
+.friend-confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
+.friend-confirm-actions .btn, .friend-confirm-actions .outline { min-height: 52px; padding: 12px 20px; }
+.friend-visit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.friend-visit > div, .friend-stats > div { padding: 14px; border: 1px solid var(--friend-line); border-radius: 12px; background: #fbf9f3; }
+.friend-visit span, .friend-stats span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--friend-soft); }
+.friend-visit b, .friend-stats b { display: block; margin: 4px 0; font-size: 18px; }
+.friend-visit small, .friend-stats small { color: var(--friend-soft); }
+.friend-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.friend-steps { padding-left: 22px; display: grid; gap: 7px; }
+.friend-alloc { list-style: none; padding: 0; display: grid; gap: 8px; }
+.friend-alloc li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-radius: 10px; background: #f7f5ec; }
+.friend-alloc small { grid-column: 1 / -1; color: var(--friend-soft); }
+.friend-letter { padding: 20px; border: 1px dashed #b9ad91; border-radius: 14px; background: #fffdf6; }
+.friend-letter span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--friend-soft); }
+.friend-letter p { margin: 10px 0; font-size: 18px; line-height: 1.55; }
+.friend-ask { margin-top: 22px; display: grid; gap: 8px; }
+.friend-ask label { font-weight: 700; font-size: 17px; }
+.friend-ask-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.friend-ask-row input { flex: 1 1 320px; min-height: 54px; padding: 12px 16px; border: 1px solid #a8acb3; border-radius: 12px; font: inherit; font-size: 17px; }
+.friend-ask-row .btn, .friend-mic { min-height: 54px; padding: 12px 22px; font-size: 16px; }
+.friend-note { margin-top: 14px; font-size: 14px; line-height: 1.55; color: var(--friend-soft); max-width: 90ch; }
+.friend-note a { color: var(--friend-blue); }
+.friend-panel { background: #fbf8ef; border: 1px solid var(--friend-line); border-radius: 16px; padding: 20px; }
+.friend-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.friend-panel-head h3 { margin: 0; font-size: 22px; }
+.friend-panel-head .outline { min-height: 44px; padding: 8px 14px; }
+.friend-form { display: grid; gap: 12px; }
+.friend-form label, .friend-effect label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.friend-form input, .friend-form select, .friend-form textarea, .friend-effect input { min-height: 50px; padding: 10px 14px; border: 1px solid #a8acb3; border-radius: 10px; font: inherit; font-size: 16px; background: #fff; }
+.friend-form textarea { min-height: 110px; resize: vertical; }
+.friend-form .btn { min-height: 54px; font-size: 16px; }
+.friend-check { display: flex !important; align-items: center; gap: 10px; min-height: 44px; font-weight: 500 !important; }
+.friend-check input { min-height: auto; width: 22px; height: 22px; }
+.friend-family { list-style: none; padding: 0; display: grid; gap: 14px; }
+.friend-family > li { padding: 16px; border: 1px solid var(--friend-line); border-radius: 12px; background: #fff; }
+.friend-family > li > div:first-child { margin-bottom: 10px; }
+.friend-family b { font-size: 18px; display: block; }
+.friend-family small { color: var(--friend-soft); }
+.friend-scopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 14px; margin-bottom: 12px; }
+.friend-scopes .friend-check { font-size: 14px; }
+.friend-audit { margin-top: 14px; font-size: 14px; }
+.friend-audit ul { padding-left: 20px; display: grid; gap: 4px; max-height: 200px; overflow: auto; }
+.friend-archive { list-style: none; padding: 0; display: grid; gap: 10px; margin-bottom: 18px; }
+.friend-archive article { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; padding: 14px; border: 1px solid var(--friend-line); border-radius: 12px; background: #fff; }
+.friend-archive span { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--friend-soft); }
+.friend-archive b { display: block; margin: 4px 0; font-size: 17px; }
+.friend-archive p { margin: 0 0 4px; font-size: 15px; }
+.friend-archive small { color: var(--friend-soft); }
+.friend-effect { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--friend-line); display: grid; gap: 10px; }
+.friend-effect h4 { margin: 0; font-size: 19px; }
+.friend-effect .outline { min-height: 48px; }
+
+/* Крупный текст для пожилых пользователей */
+.friend.friend-large { font-size: 19px; }
+.friend.friend-large .friend-lead, .friend.friend-large .friend-card-body { font-size: 19px; line-height: 1.65; }
+.friend.friend-large .friend-quick { min-height: 84px; }
+.friend.friend-large .friend-quick b { font-size: 19px; }
+.friend.friend-large .friend-quick small { font-size: 15px; }
+.friend.friend-large .friend-table { font-size: 17px; }
+.friend.friend-large .friend-a11y-btn, .friend.friend-large .friend-actions-row .btn, .friend.friend-large .friend-actions-row .outline, .friend.friend-large .friend-form input, .friend.friend-large .friend-form select, .friend.friend-large .friend-form textarea, .friend.friend-large .friend-ask-row input { min-height: 58px; font-size: 18px; }
+.friend.friend-large .friend-card-head h3 { font-size: 30px; }
+
+/* Высокий контраст */
+.friend.friend-contrast { --friend-blue: #001a9c; --friend-ink: #000; --friend-soft: #1a1a1a; --friend-line: #000; --friend-bg: #fff; --friend-panel: #fff; --friend-accent: #ffef9e; }
+.friend.friend-contrast .friend-answer, .friend.friend-contrast .friend-panel, .friend.friend-contrast .friend-quick { border-width: 2px; }
+.friend.friend-contrast .friend-verdict, .friend.friend-contrast .friend-caveats { border: 2px solid #000; }
+.friend.friend-contrast .friend-table th, .friend.friend-contrast .friend-table td { border-bottom: 2px solid #000; }
+
+@media (max-width: 900px) {
+  .friend-grid { grid-template-columns: 1fr; }
+  .friend-actions { grid-template-columns: 1fr 1fr; }
+  .friend-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .friend-actions { grid-template-columns: 1fr; }
+  .friend-two-col, .friend-visit { grid-template-columns: 1fr; }
+  .friend-answer { padding: 16px; }
+  .friend-ask-row .btn, .friend-mic { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .friend-quick, .friend * { transition: none !important; }
+}

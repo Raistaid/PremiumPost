@@ -57,18 +57,18 @@ function dispatchView(message='') {
   });
   if (!isOwner) return;
   content.querySelectorAll('[data-unplan]').forEach(control=>control.onclick=()=>{
-    company = load('pp_v2_company',company);
+    company = load('pp_v5_company',company);
     if (company.role === 'member') return dispatchView();
     company.visits = (company.visits || []).filter(v=>v.id!==Number(control.dataset.unplan));
-    save('pp_v2_company',company);
+    save('pp_v5_company',company);
     dispatchView('План отменён. Заказы снова доступны для выбора.');
   });
   const memberButton = $('#dispatch-member');
   if (memberButton) memberButton.onclick=()=>{
-    company = load('pp_v2_company',company);
+    company = load('pp_v5_company',company);
     if (company.role !== 'member' && company.members === 1) {
       company.members=2;
-      save('pp_v2_company',company);
+      save('pp_v5_company',company);
     }
     dispatchView('В команде доступны заказы Марии.');
   };
@@ -96,7 +96,7 @@ function dispatchView(message='') {
     event.preventDefault();
     const day=Number($('#dispatch-day').value), office=$('#dispatch-office').value, assignee=$('#dispatch-person').value;
     const orders=selectedIds();
-    company=load('pp_v2_company',company);
+    company=load('pp_v5_company',company);
     const latest=company.visits || [];
     if (company.role === 'member') return dispatchView('Назначать сдачу может владелец.');
     const validOrders=workshopOrders.filter(order=>order.owner<company.members && !orderConflict(order,office,day,latest));
@@ -106,7 +106,7 @@ function dispatchView(message='') {
     const visit={id:(company.lastVisitId || 0)+1, day, office, assignee, orders};
     company.lastVisitId=visit.id;
     company.visits=[...latest,visit];
-    save('pp_v2_company',company);
+    save('pp_v5_company',company);
     dispatchView(`Сохранён реестр ${visitNumber(visit)}. Заказов в этом визите: ${orders.length}.`);
   };
   showOrders();

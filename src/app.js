@@ -42,11 +42,8 @@ const funnel = load('pp_funnel', {});
 const eventLog = load('pp_events',[]);
 function mark(stage) { funnel[stage]=true; save('pp_funnel',funnel); eventLog.push({stage,timestamp:new Date().toISOString(),scope:'synthetic_local_demo',version:PRODUCT.version}); if(eventLog.length>500)eventLog.shift(); save('pp_events',eventLog); }
 mark('visit');
-const careFee = 199;
+const careFee = PRODUCT.care.feeKop / 100;
 const fee = plan => plan === care ? careFee : PRODUCT.retail.feeKop / 100;
-const wbPercent = 5;
-const wbCapKop = 30000;
-const wbDiscountKop = spendKop => Math.min(wbCapKop, Math.round(spendKop * wbPercent / 100));
 const grossFor = (volume, price) => retailCredit(volume * inKopecks(price)) / 100;
 function record(event) {
   state.history.unshift('Месяц ' + state.month + ' · ' + event);
@@ -105,7 +102,7 @@ function calculate() {
   }
   const gross = grossFor(count, Number(input.value));
   const net = Math.round((gross - retailPriceKop / 100) * 100) / 100;
-  // Окупаемость: скидка 10% с лимитом 200 ₽ покрывает 99 ₽ при расходах от 990 ₽.
+  // Окупаемость: скидка 10% с лимитом 150 ₽ покрывает 99 ₽ при расходах от 990 ₽.
   const threshold = Math.ceil(retailBreakEvenKop / inKopecks(input.value));
   $('#payback').textContent = !Number.isFinite(threshold) ? 'Недостижима при 0 ₽' : threshold <= count ? 'На операции № ' + threshold : 'Ещё операций: ' + (threshold-count);
   $('#gross').textContent = money(gross);
@@ -116,10 +113,10 @@ function calculate() {
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
-const careBenefits = `<ul class="plan-benefits"><li>Доставка лекарств и продуктов — 2 в месяц</li><li>Помощь с Госуслугами и печатью</li><li>Измерение здоровья в отделении</li><li>Пресса или «Дерево Добра»</li><li>Скидка 5% на заказы Wildberries в ПВЗ</li><li>Куратор-почтальон и запись без очереди</li></ul>`;
+const careBenefits = `<ul class="plan-benefits"><li>До ${PRODUCT.care.pages} чёрно-белых страниц печати или сканирования</li><li>До ${PRODUCT.care.visits} посещений в месяц в пилотном отделении</li><li>Заявка и история выполнения для получателя</li><li>Близкий может оплатить и получать уведомления с согласия</li><li>Базовые бесплатные услуги доступны без подписки</li></ul>`;
 let selectedTerm=1;
 const termPrice=(monthly,months=1)=>Math.round(monthly*months*(months===12?0.8:months===6?0.9:1)*100)/100;
-function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
+function termOptions(monthly){return [1].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
 function selectPlan(name) {
   selected = name;
   mark('conditions');
@@ -130,8 +127,8 @@ function selectPlan(name) {
   const isCare = name === care;
   display('Подключение', `<div class="purchase">
     <div class="purchase-head"><div><span class="purchase-kicker">${isCare ? 'Забота о близких' : 'Для регулярных отправлений'}</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
-    <p class="purchase-lead">${isCare ? 'Помощь родителям и близким: доставки, Госуслуги, здоровье, пресса и куратор.' : 'Скидка на отправления и упаковку, открытка и честный итог перед продлением.'}</p>
-    <div class="purchase-benefits">${isCare ? careBenefits : comfortBenefits}</div>
+    <p class="purchase-lead">${isCare ? 'Печать и сканирование в выбранном отделении для себя или близкого человека. 199 ₽ — проверяемая цена пилота, без обещания денежной экономии.' : 'Скидка на отправления и упаковку, открытка и честный итог перед продлением.'}</p>
+    <div class="purchase-benefits">${isCare ? careBenefits + careSetupView() : comfortBenefits}</div>
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
     <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
     <p class="small">Ежемесячная плата. Следующее списание — в начале нового демо-месяца. Пауза и отмена отключают продление, льготы сохраняются до конца оплаченного периода. Платёж имитируется.</p>
@@ -164,7 +161,7 @@ function account() {
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
   let choices;
   if (active) {
-    choices = state.termRemaining > 1 ? '' : state.status === 'active'
+    choices = state.status === 'active'
       ? button('Пауза','pause','outline') + button('Отменить','cancel','outline')
       : button('Сохранить подписку','retain','outline');
     choices += button('Следующий демо-месяц','next','outline');
@@ -175,64 +172,23 @@ function account() {
   }
 
   let current = '';
-  if (active) current = retailAccountTools();
+  if (state.plan === care) current = careAccountView(active);
+  else if (active) current = retailAccountTools();
   const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
-  const accountStatus = `<div class="account-status"><div class="account-status-topline"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${active?row('Применённые скидки',formatKop(state.period.creditKop))+row('Остаток лимита',formatKop(Math.max(0,retailCapKop-state.period.creditKop)))+row('Итог после платы',signedKop(state.period.creditKop-state.period.chargedKop)):''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
+  const accountStatus = `<div class="account-status"><div class="account-status-topline"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${active&&state.plan!==care?row('Применённые скидки',formatKop(state.period.creditKop))+row('Остаток лимита',formatKop(Math.max(0,retailCapKop-state.period.creditKop)))+row('Итог после платы',signedKop(state.period.creditKop-state.period.chargedKop)):''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
   const planSwitch = '';
   const postAccount = '<p>Фиксированный синтетический профиль. Настоящий аккаунт Почты не подключается.</p>';
   const personalForm = '<p class="small">Контакты, адреса и платёжные реквизиты не вводятся и не сохраняются.</p>';
   const orderItems = `${postOrders.length ? postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}`;
 
-  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}${planSwitch}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>${wbAccountTools()}
+  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}${planSwitch}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
     
     <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
-    <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
+    <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.filter(item=>!item.includes('Забота · заявка')).slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
     <div class="modal-actions cabinet-actions">${button('Для вас · готовые примеры','recommend','outline')}</div></div>`);
   bindRetailOperation();
-  bindWbOperation();
-}
-function wbAccountTools() {
-  if (!['active','pause_scheduled','cancel_scheduled'].includes(state.status)) return '';
-  if (!profiles.includes(state.plan)) return '';
-  const used = Math.min(wbCapKop, Math.max(0, Math.round(state.wbUsedKop || 0)));
-  return `<div class="wb-block"><h3>Wildberries в ПВЗ Почты</h3>
-    <p>Скидка ${wbPercent}% на заказы Wildberries при получении в ПВЗ Почты, до ${money(wbCapKop / 100)} в месяц.</p>
-    <p class="small">Использовано: <span id="wb-used">${money(used / 100)}</span> из ${money(wbCapKop / 100)}.</p>
-    <form id="wb-form" class="wb-form"><label>Сумма заказа, ₽<input class="field" name="amount" type="number" min="1" max="100000" step="0.01" value="3000" required></label><button class="btn" type="submit">Рассчитать скидку</button></form>
-    <div id="wb-result" aria-live="polite"></div>
-    <p class="small">Гипотеза: скидка действует при наличии договора с Wildberries. Демо не связано с реальными заказами.</p></div>`;
-}
-function bindWbOperation() {
-  const form = document.getElementById('wb-form');
-  if (!form) return;
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const amountKop = inKopecks(form.elements.amount.value);
-    const used = Math.max(0, Math.round(state.wbUsedKop || 0));
-    const discount = Math.min(Math.max(0, wbCapKop - used), wbDiscountKop(amountKop));
-    const result = $('#wb-result');
-    if (discount <= 0) { result.textContent = 'Лимит скидки на этот месяц исчерпан.'; return; }
-    state.wbUsedKop = used + discount;
-    save('pp_v5_account', state);
-    record('Wildberries в ПВЗ · заказ ' + formatKop(amountKop) + ' · скидка ' + formatKop(discount));
-    $('#wb-used').textContent = money(state.wbUsedKop / 100);
-    result.innerHTML = `<div class="modal-box">${row('Заказ', formatKop(amountKop))}${row('Скидка', formatKop(discount))}${row('Остаток лимита', formatKop(wbCapKop - state.wbUsedKop))}</div>`;
-  });
-}
-function choosePlan(plan){if(state.status!=='inactive')return account();selectPlan(plan);}
-function quizView(){return recommend();}
-function recommend() {
-  display('Для вас', `<p>Посмотрим на обычный месяц в вашем демо-кабинете. При редких отправлениях предложим бесплатный профиль.</p><label for="customer">История из кабинета</label><select class="field" id="customer" ${state.status === 'inactive' ? '' : 'disabled'}>${Object.entries(customers).map(([key,c])=>`<option value="${key}" ${state.customer===key?'selected':''}>${c.name} · ${c.count} отправл. по ${money(c.price)}</option>`).join('')}</select><p class="small">Все истории вымышленные. Для подбора используются только расходы, цена одинакова для всех.</p><label><input type="checkbox" id="consent"> Учесть выбранную демо-историю</label><div class="modal-actions">${button('Посмотреть рекомендацию','suggest')}</div><div id="suggestion" aria-live="polite"></div>`);
-  $('#customer').onchange = () => { $('#suggestion').replaceChildren(); $('#consent').checked=false; };
-}
-function suggest() {
-  if (!$('#consent').checked) { $('#suggestion').textContent = 'Подтвердите использование демо-истории или воспользуйтесь калькулятором без неё.'; return; }
-  state.customer = $('#customer').value;
-  save('pp_v5_account',state);
-  const c = customers[state.customer], gain = grossFor(c.count,c.price), positive = gain > retailPriceKop / 100;
-  $('#suggestion').innerHTML = `<div class="modal-box"><b>${positive ? c.plan : 'Без спешки'}</b><p>${c.count} × ${money(c.price)} за месяц дают скидку ${money(gain)}. После оплаты подписки ${money(gain - retailPriceKop / 100)}.</p><p>${positive ? 'Профиль соответствует вашей привычке — '+c.habit+'. Партнёрские льготы в расчёт не включены.' : 'Вам выгоднее пользоваться бесплатными сервисами.'}</p>${positive ? `<button class="btn" data-profile="${c.plan}">Посмотреть условия</button>` : button('Открыть бесплатный профиль','free')}</div>`;
+  bindCareAccount();
 }
 function careView(){return selectPlan(care);}
 function postcard(){
@@ -260,6 +216,8 @@ function show(type) {
   }
 }
 function action(name) {
+  if (name === 'care-company') return careCompanyView();
+  if (name === 'care-economics') return careEconomicsView();
   if (name.startsWith('switch-plan:')) return choosePlan(name.slice(12));
   if (name.startsWith('holiday-order:')) { const [,id,tier] = name.split(':'); return orderHoliday(id,tier); }
   if (name.startsWith('holiday-card:')) return postcard();
@@ -273,8 +231,9 @@ function action(name) {
   if (name === 'pay' && state.status === 'inactive') {
     if (!$('#payment-consent')?.checked) { $('#payment-message').textContent='Подтвердите цену и периодичность.'; return; }
     mark('paid');
+    if (selected === care && !saveCareSetup()) return;
     state.plan = selected;
-    const months = Number($('#retail-term')?.value || selectedTerm || 1);
+    const months = 1;
     state.termRemaining = months;
     state.termMonthlyKop = Math.round(inKopecks(termPrice(fee(selected), months)) / months);
     startPaidPeriod();

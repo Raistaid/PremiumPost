@@ -1,0 +1,56 @@
+{
+  "version": "pilot-2026-11-30-v6",
+  "retail": {
+    "name": "Комфорт",
+    "feeKop": 9900,
+    "percent": 10,
+    "capKop": 15000,
+    "serviceCostKop": 1500
+  },
+  "business": {
+    "name": "Дело в конверте",
+    "feeKop": 29900,
+    "percent": 5,
+    "capKop": 40000,
+    "members": 5,
+    "serviceCostKop": 5000
+  },
+  "economics": {
+    "incrementalMarginKop": 10000,
+    "retailExtra": 0.8,
+    "businessExtra": 2,
+    "averageBenefitKop": 11000,
+    "cohortExtra": 0.5,
+    "churnPercent": 5,
+    "cacKop": 15000,
+    "payingCustomers": 1000,
+    "baselineFrequency": 2
+  },
+  "examples": {
+    "regular": {
+      "count": 4,
+      "unitKop": 65000
+    },
+    "rare": {
+      "count": 1,
+      "unitKop": 40000
+    },
+    "businessSpendKop": 1500000
+  },
+  "pilot": {
+    "alternativeFeeKop": 2900,
+    "interestPercent": 8,
+    "activationPercent": 50,
+    "renewalPercent": 60,
+    "maxWaitGrowthPercent": 5,
+    "periods": 2
+  },
+  "care": {
+    "feeKop": 19900,
+    "pages": 20,
+    "visits": 2,
+    "pageCostKop": 300,
+    "visitCostKop": 3000,
+    "supportCostKop": 2000
+  }
+}

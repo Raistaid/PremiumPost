@@ -142,7 +142,7 @@ function holidayCard(plan, now = holidayNow()) {
     <p>${escapeHTML(plan.description)}</p>
     <details class="holiday-offer"><summary>Что входит</summary>
       <ul>
-        <li><b>Праздничная · ${HOLIDAY_OFFERS.full.price} ₽ / месяц</b>: скидка 10% на праздничные отправления (до 200 ₽), тематическая открытка и приоритетный слот в праздничную неделю.</li>
+        <li><b>Праздничная · ${HOLIDAY_OFFERS.full.price} ₽ / месяц</b>: скидка 10% на праздничные отправления (до 200 ₽), тематическая открытка.</li>
       </ul>
       <p class="small">Гипотеза: цены и бонусы демонстрационные. Продления нет.</p>
     </details>
@@ -178,8 +178,8 @@ function holidaysView() {
     return row(escapeHTML(plan ? (plan.subscription || plan.title) : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</section>` : '';
   const group = (title, plans) => plans.length ? `<section class="holiday-group"><h3>${title} <span>${plans.length}</span></h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div></section>` : '';
-  display('Праздничные подписки', `<p class="holiday-lead">Открытка, скидка и приоритет к ближайшему празднику. Подписка открывается за неделю, действует один месяц и возвращается через год.</p>
-    <div class="holiday-summary"><div class="holiday-summary-price"><b>99 ₽</b><span>за месяц</span></div><ul class="holiday-facts"><li>Тематическая открытка</li><li>Скидка 10%, до 200 ₽</li><li>Приоритет в праздничную неделю</li><li>Без продления</li></ul></div>
+  display('Праздничные подписки', `<p class="holiday-lead">Открытка и скидка к ближайшему празднику. Подписка открывается за неделю, действует один месяц и возвращается через год.</p>
+    <div class="holiday-summary"><div class="holiday-summary-price"><b>99 ₽</b><span>за месяц</span></div><ul class="holiday-facts"><li>Тематическая открытка</li><li>Скидка 10%, до 200 ₽</li><li>Обслуживание в обычном порядке</li><li>Без продления</li></ul></div>
     ${activeBlock}
     ${live.length ? group('Доступны сейчас', live) : '<p class="holiday-empty">Сейчас праздничных подписок нет. Ближайшая откроется за неделю до праздника.</p>'}
     ${upcoming.length ? `<details class="holiday-archive"><summary>Скоро откроются · ${upcoming.length}</summary><div class="holiday-grid">${upcoming.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}

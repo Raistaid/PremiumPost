@@ -1,0 +1,570 @@
+/* Интерфейс «Друга»: крупные действия, голос, подтверждения, локальные данные. */
+(function (root) {
+  'use strict';
+  const O = root.FriendOrchestrator;
+  const S = root.FriendStore;
+  const A = root.FriendAgents;
+  const M = root.FriendMath;
+  const K = root.FriendKnowledge;
+  if (!O || !S || !A) { console.error('«Друг»: не загружены модули'); return; }
+
+  const state = S.load();
+  const ctx = { state, product: typeof PRODUCT !== 'undefined' ? PRODUCT : root.PRODUCT };
+  let recognition = null;
+  let lastSpoken = '';
+
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rub = kop => (Math.round(kop) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+  const icons = { benefit: '🎁', safety: '🛡️', planning: '📅', social: '💌', care: '🤝', finance: '🏢', knowledge: '📖', letter: '✍️', gift: '🎀', family: '👪', archive: '🗂️', effect: '📈' };
+
+  function section() { return document.getElementById('friend'); }
+  function answer() { return document.getElementById('friend-answer'); }
+  function workspace() { return document.getElementById('friend-workspace'); }
+
+  function ensureSection() {
+    if (document.getElementById('friend')) return;
+    const host = document.createElement('section');
+    host.className = 'section friend';
+    host.id = 'friend';
+    host.setAttribute('aria-labelledby', 'friend-title');
+    host.innerHTML = `
+      <div class="friend-head">
+        <div class="friend-title-wrap">
+          <p class="overline">Почта рядом · локальный режим</p>
+          <h2 id="friend-title">Друг</h2>
+          <p class="friend-lead">Помогает выбрать бонусы, проверить сообщение, спланировать визит и договориться с семьёй. Считает только проверенное ядро; ничего не подключает и не списывает без вашего подтверждения.</p>
+        </div>
+        <div class="friend-a11y" role="group" aria-label="Настройки доступности">
+          <button type="button" class="friend-a11y-btn" data-friend-toggle="large" aria-pressed="false"><span aria-hidden="true">Аа</span> Крупный текст</button>
+          <button type="button" class="friend-a11y-btn" data-friend-toggle="contrast" aria-pressed="false"><span aria-hidden="true">◐</span> Контраст</button>
+          <button type="button" class="friend-a11y-btn" data-friend-toggle="voice" aria-pressed="true"><span aria-hidden="true">🔊</span> Озвучивать</button>
+          <button type="button" class="friend-a11y-btn" data-friend-voice aria-pressed="false"><span aria-hidden="true">🎙️</span> Голосом</button>
+        </div>
+      </div>
+      <div class="friend-grid">
+        <div class="friend-actions" role="group" aria-label="Что нужно сделать">
+          ${quick('benefit', 'Подобрать бонусы', 'Сравнить выгоду и бесплатный профиль')}
+          ${quick('safety', 'Проверить сообщение', 'Найти признаки обмана')}
+          ${quick('planning', 'Спланировать визит', 'Отделение и спокойное время')}
+          ${quick('letter', 'Написать письмо', 'Поздравление или открытка')}
+          ${quick('gift', 'Подарить подписку', 'Без реальной оплаты')}
+          ${quick('family', 'Семья и доступ', 'Ограниченные разрешения')}
+          ${quick('finance', 'Бизнес с заботой', 'Социальные места и SROI')}
+          ${quick('archive', 'Архив памяти', 'Письма и открытки семьи')}
+          ${quick('effect', 'Социальный эффект', 'SROI и Монте-Карло')}
+        </div>
+        <div class="friend-stage">
+          <div class="friend-answer" id="friend-answer" aria-live="polite" aria-atomic="false">
+            ${welcome()}
+          </div>
+          <div id="friend-workspace"></div>
+        </div>
+      </div>
+      <form class="friend-ask" id="friend-ask" autocomplete="off">
+        <label for="friend-ask-input">Спросить «Друга» словами</label>
+        <div class="friend-ask-row">
+          <input id="friend-ask-input" name="q" type="text" maxlength="300" placeholder="Например: выгодна ли мне подписка при расходах 2 600 ₽?" aria-describedby="friend-ask-hint">
+          <button class="btn" type="submit">Спросить</button>
+          <button class="outline friend-mic" type="button" data-friend-voice aria-label="Сказать голосом">🎙️</button>
+        </div>
+        <p id="friend-ask-hint" class="small">Без контактов и документов. Голос работает, если браузер поддерживает распознавание речи.</p>
+      </form>
+      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Друг»</a>.</p>`;
+    const anchor = document.getElementById('adviser') || document.getElementById('plans');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
+    else document.querySelector('main')?.appendChild(host);
+
+    const businessFeature = document.getElementById('business');
+    if (businessFeature && !businessFeature.querySelector('[data-friend-biz]')) {
+      const openCare = document.createElement('button');
+      openCare.type = 'button';
+      openCare.className = 'outline';
+      openCare.dataset.friendBiz = '1';
+      openCare.textContent = 'Бизнес с заботой →';
+      openCare.style.marginTop = '10px';
+      openCare.onclick = () => { openPanel('finance'); document.getElementById('friend')?.scrollIntoView({ behavior: 'smooth' }); };
+      businessFeature.appendChild(openCare);
+    }
+    const nav = document.querySelector('header nav');
+    if (nav && !nav.querySelector('a[href="#friend"]')) {
+      const link = document.createElement('a');
+      link.href = '#friend';
+      link.textContent = 'Друг';
+      const second = nav.querySelectorAll('a')[1];
+      if (second) nav.insertBefore(link, second); else nav.appendChild(link);
+    }
+  }
+
+  function quick(intent, title, hint) {
+    return `<button type="button" class="friend-quick" data-friend-quick="${intent}">
+      <span class="friend-quick-icon" aria-hidden="true">${icons[intent] || '✉️'}</span>
+      <span><b>${title}</b><small>${hint}</small></span>
+    </button>`;
+  }
+
+  function welcome() {
+    return `<div class="friend-welcome">
+      <b>Здравствуйте! Что нужно сделать?</b>
+      <p>Выберите крупную кнопку слева или скажите словами. Я объясню простыми фразами и покажу, сколько это стоит. Подписку не подключу без вашего подтверждения.</p>
+      <div class="friend-badges"><span>Без внешнего API</span><span>Оплата только в демо</span><span>Данные — в этом браузере</span></div>
+    </div>`;
+  }
+
+  function applySettings() {
+    const host = section();
+    if (!host) return;
+    host.classList.toggle('friend-large', Boolean(state.settings.large));
+    host.classList.toggle('friend-contrast', Boolean(state.settings.contrast));
+    host.querySelectorAll('[data-friend-toggle]').forEach(button => {
+      const key = button.dataset.friendToggle;
+      const on = key === 'voice' ? Boolean(state.settings.voice) : key === 'large' ? Boolean(state.settings.large) : Boolean(state.settings.contrast);
+      button.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function save() { S.save(state); }
+
+  function speak(text) {
+    if (!state.settings.voice || !('speechSynthesis' in root)) return;
+    const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900);
+    if (!clean || clean === lastSpoken) return;
+    lastSpoken = clean;
+    try {
+      root.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = 'ru-RU';
+      utterance.rate = Number(state.settings.rate) || 0.95;
+      root.speechSynthesis.speak(utterance);
+    } catch { /* озвучивание необязательно */ }
+  }
+
+  function answerCard(title, body, tone) {
+    answer().innerHTML = `<article class="friend-card${tone ? ' is-' + tone : ''}">
+      <div class="friend-card-head"><h3>${esc(title)}</h3></div>
+      <div class="friend-card-body">${body}</div>
+    </article>`;
+    speak(title + '. ' + answer().textContent);
+  }
+
+  function sources(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    return `<div class="friend-sources"><b>Источники</b><ul>${list.map(item => `<li>${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.title)}</a>` : esc(item.title)} <small>${esc(item.source || 'демо-выдержка')}</small></li>`).join('')}</ul><p class="small">Демонстрационные выдержки. Актуальные условия проверяйте на официальном сайте.</p></div>`;
+  }
+
+  function caveats(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    return `<ul class="friend-caveats">${list.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
+  }
+
+  function pendingBlock(result) {
+    const pending = S.getPending(state);
+    if (!pending || !result || !result.pending) return '';
+    return `<div class="friend-confirm" role="group" aria-label="Подтверждение действия">
+      <b>Нужно ваше подтверждение</b>
+      <p>${esc(pending.summary || result.confirmLabel || 'Подтвердить действие?')}</p>
+      <div class="friend-confirm-actions">
+        <button class="btn" type="button" data-friend-confirm>${esc(result.confirmLabel || 'Подтвердить')}</button>
+        <button class="outline" type="button" data-friend-cancel>Отменить</button>
+      </div>
+      <p class="small">Без нажатия кнопки ничего не изменится: подписка не подключится, деньги не спишутся, доступ не передастся.</p>
+    </div>`;
+  }
+
+  function renderResult(intent, result) {
+    const card = { benefit: renderBenefit, safety: renderSafety, planning: renderPlanning, finance: renderFinance, care: renderCare, knowledge: renderKnowledge, social: renderSocial }[intent] || renderKnowledge;
+    const body = card(result) + pendingBlock(result);
+    answerCard(result.title || 'Друг', body, result.risk || (result.recommendation && result.recommendation.type));
+    bindAnswerActions(intent, result);
+  }
+
+  function renderBenefit(r) {
+    const signed = value => value === null ? 'неизвестно' : (value > 0 ? '+' : value < 0 ? '−' : '') + rub(Math.abs(value));
+    const rows = r.rows.map(row => `<tr class="${r.best === row.id ? 'is-best' : ''}"><td>${esc(row.name)}</td><td>${rub(row.grossKop)}</td><td>${row.feeKop ? '−' + rub(row.feeKop) : '0 ₽'}</td><td>${signed(row.netKop)}</td></tr>`).join('');
+    return `<p class="friend-verdict"><b>${esc(r.recommendation.title)}</b> ${esc(r.recommendation.text)}</p>
+      <div class="friend-table-wrap"><table class="friend-table"><caption>Сравнение за месяц</caption><thead><tr><th>Вариант</th><th>Польза</th><th>Плата</th><th>Итог</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="friend-explain"><b>Простыми словами</b><ul>${r.explanation.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <p class="small">Оптимальный набор по MILP: ${r.bundle.feasible ? esc(r.bundle.items.join(' + ') || 'ничего не подключать') : 'нет допустимого набора'}${r.bundle.nodes ? ' · проверено вариантов: ' + r.bundle.nodes : ''}.</p>
+      <div class="friend-actions-row">${r.actions.map(a => `<button type="button" class="btn" data-friend-plan="${esc(a.plan || '')}" data-friend-action="${esc(a.id)}">${esc(a.label)}</button>`).join('')}</div>
+      ${caveats(r.caveats)}${sources(r.sources)}`;
+  }
+
+  function renderCare(r) {
+    return `<p class="friend-verdict"><b>${esc(r.recommendation.title)}</b> ${esc(r.recommendation.text)}</p>
+      <div class="friend-two-col"><div><b>Бесплатно всегда</b><ul>${r.freeServices.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div><b>Что делать</b><ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></div>
+      ${caveats(r.caveats)}${sources(r.sources)}`;
+  }
+
+  function renderSafety(r) {
+    const labels = { high: 'Высокий риск', medium: 'Есть тревожные признаки', low: 'Явных признаков нет' };
+    return `<p class="friend-verdict friend-risk-${r.risk}"><b>${labels[r.risk]}</b> Оценка ${r.score} из 100.</p>
+      ${r.flags.length ? `<ul class="friend-flags">${r.flags.map(f => `<li><b>${esc(f.label)}</b><br>${esc(f.why)}</li>`).join('')}</ul>` : ''}
+      <div class="friend-explain"><b>Что сделать</b><ol>${r.advice.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      <div class="friend-actions-row"><button type="button" class="outline" data-friend-action="safety-quiz">Пройти урок безопасности</button></div>
+      ${sources(r.sources)}`;
+  }
+
+  function renderPlanning(r) {
+    if (r.error) return `<p>${esc(r.error)}</p>`;
+    return `<div class="friend-visit"><div><span>Отделение</span><b>${esc(r.visit.office)}</b><small>${esc(r.visit.address)}</small></div><div><span>Время</span><b>${esc(r.visit.slot)}</b><small>${r.visit.accessible ? 'Доступная среда · ' : ''}${r.visit.pilot ? 'пилотное отделение' : 'обычное отделение'}</small></div></div>
+      <p class="small">Альтернативы: ${r.alternatives.map(a => esc(a.office + ' · ' + a.slot)).join('; ')}.</p>
+      <ol class="friend-steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${caveats(r.caveats)}${sources(r.sources)}`;
+  }
+
+  function renderFinance(r) {
+    const allocation = r.allocation.map(item => `<li><span>${esc(item.id)}</span><b>${rub(item.allocKop)}</b><small>${Math.round(item.satisfaction * 100)}% потребности</small></li>`).join('');
+    return `<p class="friend-verdict ${r.feasible ? '' : 'friend-risk-high'}"><b>${r.feasible ? 'Бюджет сходится' : 'Не хватает бюджета'}</b> ${esc(r.summary)}</p>
+      <div class="friend-stats"><div><span>Стоимость</span><b>${rub(r.costKop)}</b></div><div><span>Бюджет</span><b>${rub(r.budgetKop)}</b></div><div><span>SROI (гипотеза)</span><b>${r.sroi.base.toFixed(2)}</b></div><div><span>Мин. покрытие</span><b>${Math.round(r.minSatisfaction * 100)}%</b></div></div>
+      <b>Max-Min Fairness: как распределить бюджет</b><ul class="friend-alloc">${allocation}</ul>
+      <p class="small">SROI: базовая ${r.sroi.base.toFixed(2)}, диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)} (Монте-Карло, 400 сценариев). ${esc(r.sroi.note)}</p>
+      ${caveats(r.caveats)}${sources(r.sources)}`;
+  }
+
+  function renderKnowledge(r) {
+    return `<div class="friend-answer-text">${String(r.text || '').split('\n\n').map(par => `<p>${esc(par)}</p>`).join('')}</div>
+      ${r.followUps ? `<div class="friend-actions-row">${r.followUps.map(x => `<button type="button" class="outline" data-friend-follow="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      ${sources(r.sources)}`;
+  }
+
+  function renderSocial(r) {
+    if (r.letter) return `<div class="friend-letter"><span>Черновик · ${esc(r.letter.tone === 'warm' ? 'тёплый' : r.letter.tone === 'short' ? 'короткий' : 'официальный')}</span><p>${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div>${caveats(r.caveats)}`;
+    return `<p>${esc(r.summary || '')}</p>${caveats(r.caveats)}`;
+  }
+
+  function bindAnswerActions(intent, result) {
+    answer().querySelectorAll('[data-friend-action="open-account"]').forEach(button => {
+      button.onclick = () => {
+        const target = document.querySelector('[data-open="account"]');
+        if (target) target.click(); else location.hash = 'plans';
+      };
+    });
+    answer().querySelectorAll('[data-friend-plan]').forEach(button => {
+      button.onclick = () => {
+        const plan = button.dataset.friendPlan;
+        const target = document.querySelector('.plan-button[data-profile="' + plan + '"]') || document.querySelector('.plan-button[data-open="business"]');
+        if (target) { target.click(); } else { location.hash = 'plans'; }
+      };
+    });
+    answer().querySelectorAll('[data-friend-action="safety-quiz"]').forEach(button => { button.onclick = openQuiz; });
+    answer().querySelectorAll('[data-friend-confirm]').forEach(button => {
+      button.onclick = () => {
+        const done = O.confirm(ctx);
+        answerCard(done.title, `<p>${esc(done.text)}</p>`, 'ok');
+        renderWorkspace(null);
+        applySettings();
+      };
+    });
+    answer().querySelectorAll('[data-friend-cancel]').forEach(button => {
+      button.onclick = () => {
+        const done = O.cancel(ctx);
+        answerCard(done.title, `<p>${esc(done.text)}</p>`);
+      };
+    });
+    answer().querySelectorAll('[data-friend-follow]').forEach(button => {
+      button.onclick = () => runText(button.dataset.friendFollow);
+    });
+  }
+
+  function run(intent, payload) {
+    try {
+      const result = O.route(intent, payload, ctx);
+      renderResult(intent, result);
+      save();
+    } catch (error) {
+      answerCard('Не получилось', `<p>${esc(error.message || error)}</p><p class="small">Проверьте числа и попробуйте ещё раз.</p>`, 'high');
+    }
+  }
+
+  function runText(text) {
+    const value = String(text || '').trim();
+    if (!value) return;
+    try {
+      const { intent, result } = O.handleText(value, ctx);
+      renderResult(intent, result);
+      save();
+    } catch (error) {
+      answerCard('Не получилось', `<p>${esc(error.message || error)}</p>`, 'high');
+    }
+  }
+
+  /* ---------- Рабочие панели ---------- */
+  function renderWorkspace(html) {
+    workspace().innerHTML = html || '';
+    if (!html) return;
+    const first = workspace().querySelector('input, select, textarea, button');
+    if (first) first.focus({ preventScroll: true });
+    workspace().scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function panel(title, body, note) {
+    return `<section class="friend-panel" aria-labelledby="friend-panel-title"><div class="friend-panel-head"><h3 id="friend-panel-title">${esc(title)}</h3><button type="button" class="outline" data-friend-close>Закрыть</button></div>${body}${note ? `<p class="small">${note}</p>` : ''}</section>`;
+  }
+
+  function openBenefit() {
+    const p = state.profile;
+    renderWorkspace(panel('Подобрать бонусы', `<form id="friend-benefit-form" class="friend-form">
+      <label>Совместимые отправления и упаковка, ₽/мес<input name="spend" type="number" min="0" step="0.01" value="${p.spendKop / 100}" required></label>
+      <label>Страниц печати или сканирования<input name="pages" type="number" min="0" step="1" value="${p.pages}" required></label>
+      <label>Посещений для этих страниц<input name="visits" type="number" min="0" step="1" value="${p.visits}" required></label>
+      <label>Местная цена страницы, ₽ (пусто — неизвестна)<input name="price" type="number" min="0" step="0.01" value="${p.priceKop === null ? '' : p.priceKop / 100}"></label>
+      <label>Заказы Wildberries в ПВЗ, ₽/мес (гипотеза)<input name="wb" type="number" min="0" step="0.01" value="${(p.wbSpendKop || 0) / 100}"></label>
+      <label>Бюджет на подписки, ₽/мес<input name="budget" type="number" min="0" step="0.01" value="${p.budgetKop / 100}" required></label>
+      <label>Доступность «Заботы»<select name="availability"><option value="pilot" ${p.availability === 'pilot' ? 'selected' : ''}>Сосновое — пилот</option><option value="unavailable" ${p.availability === 'unavailable' ? 'selected' : ''}>Недоступно</option><option value="unknown" ${p.availability === 'unknown' ? 'selected' : ''}>Не знаю</option></select></label>
+      <button class="btn" type="submit">Сравнить и объяснить</button>
+    </form>`, 'Суммы считает локальное математическое ядро. Ничего не подключается автоматически.'));
+    const form = workspace().querySelector('#friend-benefit-form');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(form);
+      state.profile = {
+        ...state.profile,
+        spendKop: Math.round(Number(d.get('spend')) * 100),
+        pages: Number(d.get('pages')),
+        visits: Number(d.get('visits')),
+        priceKop: d.get('price') === '' ? null : Math.round(Number(d.get('price')) * 100),
+        wbSpendKop: Math.round(Number(d.get('wb')) * 100),
+        budgetKop: Math.round(Number(d.get('budget')) * 100),
+        availability: d.get('availability')
+      };
+      save();
+      run('benefit', {
+        spendKop: state.profile.spendKop, pages: state.profile.pages, visits: state.profile.visits,
+        priceKop: state.profile.priceKop, availability: state.profile.availability,
+        wbSpendKop: state.profile.wbSpendKop, budgetKop: state.profile.budgetKop
+      });
+    };
+  }
+
+  function openSafety() {
+    renderWorkspace(panel('Проверить сообщение', `<form id="friend-safety-form" class="friend-form">
+      <label>Текст сообщения (без имён, номеров и ссылок на реальные данные)<textarea name="text" rows="5" maxlength="1000" placeholder="Например: «Вам посылка, срочно оплатите доставку по ссылке…»" required></textarea></label>
+      <button class="btn" type="submit">Проверить локально</button>
+    </form>`, 'Текст остаётся в браузере и никуда не отправляется.'));
+    workspace().querySelector('#friend-safety-form').onsubmit = event => {
+      event.preventDefault();
+      run('safety', { text: new FormData(event.target).get('text') });
+    };
+  }
+
+  function openQuiz() {
+    const quiz = A.SafetyAgent.quiz();
+    let index = 0, correct = 0;
+    const render = () => {
+      if (index >= quiz.length) {
+        answerCard('Урок пройден', `<p>Правильных ответов: <b>${correct} из ${quiz.length}</b>.</p><p>Главное: коды из СМС, пароли Госуслуг и данные карты не сообщают никому. Ссылки из неожиданных сообщений не открывают.</p><button class="btn" type="button" data-friend-quick="safety">Проверить ещё сообщение</button>`, 'ok');
+        state.safety.lessons += 1; save();
+        return;
+      }
+      const item = quiz[index];
+      answer().innerHTML = `<article class="friend-card"><div class="friend-card-head"><h3>Урок безопасности · ${index + 1} из ${quiz.length}</h3></div><div class="friend-card-body"><p>${esc(item.q)}</p><div class="friend-actions-row">${item.a.map((text, i) => `<button type="button" class="outline" data-quiz-answer="${i}">${esc(text)}</button>`).join('')}</div><p class="small" id="quiz-note" role="status"></p></div></article>`;
+      answer().querySelectorAll('[data-quiz-answer]').forEach(button => {
+        button.onclick = () => {
+          const chosen = Number(button.dataset.quizAnswer);
+          if (chosen === item.correct) { correct += 1; answer().querySelector('#quiz-note').textContent = 'Верно. Так и нужно действовать.'; }
+          else answer().querySelector('#quiz-note').textContent = 'Это опасный вариант. Правильный ответ: ' + item.a[item.correct] + '.';
+          answer().querySelectorAll('[data-quiz-answer]').forEach(b => { b.disabled = true; });
+          const next = document.createElement('button');
+          next.className = 'btn'; next.type = 'button'; next.textContent = index + 1 >= quiz.length ? 'Завершить' : 'Дальше';
+          next.onclick = () => { index += 1; render(); };
+          answer().querySelector('#quiz-note').after(next);
+        };
+      });
+    };
+    render();
+  }
+
+  function openPlanning() {
+    renderWorkspace(panel('Спланировать визит', `<form id="friend-plan-form" class="friend-form">
+      <label>Зачем идёте<select name="reason"><option>Печать и отправка</option><option>Получить посылку</option><option>Помочь близкому</option><option>Разобраться с услугами</option></select></label>
+      <label>Сколько человек<input name="people" type="number" min="1" max="10" step="1" value="1"></label>
+      <label>Удобное время<select name="preferred"><option value="morning">Утро / день</option><option value="evening">Вечер</option></select></label>
+      <label class="friend-check"><input name="quiet" type="checkbox" checked> Хочу спокойное время без очереди</label>
+      <label class="friend-check"><input name="accessible" type="checkbox"> Нужна доступная среда</label>
+      <button class="btn" type="submit">Подобрать отделение</button>
+    </form>`, 'Реальная очередь не резервируется. Это демонстрационное расписание.'));
+    workspace().querySelector('#friend-plan-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      run('planning', { reason: d.get('reason'), people: Number(d.get('people')), preferred: d.get('preferred'), quiet: d.get('quiet') === 'on', accessible: d.get('accessible') === 'on' });
+    };
+  }
+
+  function openLetter() {
+    renderWorkspace(panel('Письмо или открытка', `<form id="friend-letter-form" class="friend-form">
+      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Валентина" required></label>
+      <label>Повод<input name="occasion" type="text" maxlength="80" value="День матери"></label>
+      <label>Тон<select name="tone"><option value="warm">Тёплый</option><option value="short">Короткий</option><option value="official">Официальный</option></select></label>
+      <label>От кого<input name="sender" type="text" maxlength="60" value="Анна"></label>
+      <button class="btn" type="submit">Создать черновик</button>
+    </form>`, 'Текст создаётся локальным шаблоном. Перед отправкой проверьте обращение.'));
+    workspace().querySelector('#friend-letter-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      run('social', { action: 'letter', recipient: d.get('recipient'), occasion: d.get('occasion'), tone: d.get('tone'), sender: d.get('sender') });
+    };
+  }
+
+  function openGift() {
+    renderWorkspace(panel('Подарочная подписка', `<form id="friend-gift-form" class="friend-form">
+      <label>Тариф<select name="plan"><option>Комфорт</option><option>Забота</option><option>Дело в конверте</option></select></label>
+      <label>Срок<select name="months"><option value="1">1 месяц</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
+      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Валентина" required></label>
+      <button class="btn" type="submit">Подготовить подарок</button>
+    </form>`, 'Код и подарок создаются только после подтверждения. Реальная оплата не выполняется.'));
+    workspace().querySelector('#friend-gift-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      run('social', { action: 'gift', plan: d.get('plan'), months: Number(d.get('months')), recipient: d.get('recipient'), seed: Date.now() % 997 });
+    };
+  }
+
+  function openFamily() {
+    const scopes = Object.values(S.SCOPES);
+    const rows = state.family.members.map(member => {
+      const grant = state.family.grants.find(g => g.memberId === member.id);
+      return `<li><div><b>${esc(member.name)}</b><small>${esc(member.note)}</small></div>
+        <div class="friend-scopes">${scopes.map(scope => `<label class="friend-check ${grant && grant.scopes.includes(scope.id) ? 'is-on' : ''}"><input type="checkbox" data-member="${esc(member.id)}" data-scope="${esc(scope.id)}" ${grant && grant.scopes.includes(scope.id) ? 'checked' : ''}> ${esc(scope.label)}${scope.sensitive ? ' · чувствительное' : ''}</label>`).join('')}</div>
+        <button type="button" class="outline" data-family-save="${esc(member.id)}">Сохранить доступ</button></li>`;
+    }).join('');
+    const audit = state.family.audit.length ? `<details class="friend-audit"><summary>Журнал действий · ${state.family.audit.length}</summary><ul>${state.family.audit.map(item => `<li>${esc(item.at.slice(0, 16).replace('T', ' '))} · ${esc(item.action)} · ${esc(item.details)}</li>`).join('')}</ul></details>` : '';
+    renderWorkspace(panel('Семья и доступ', `<p>Разрешения ограниченные и отзывные. По умолчанию близкий не видит документы и историю. Платёж не выполняется без отдельного подтверждения.</p><ul class="friend-family">${rows}</ul>${audit}`, 'Это демонстрация ролей в одном браузере, а не защищённая авторизация.'));
+    workspace().querySelectorAll('[data-family-save]').forEach(button => {
+      button.onclick = () => {
+        const memberId = button.dataset.familySave;
+        const checked = [...workspace().querySelectorAll(`input[data-member="${memberId}"]:checked`)].map(input => input.dataset.scope);
+        if (!checked.length) { O.route('social', { action: 'revoke', memberId }, ctx); renderFamilyAfter(); return; }
+        run('social', { action: 'grant', memberId, scopes: checked, allowPay: false });
+      };
+    });
+  }
+  function renderFamilyAfter() {
+    const pending = S.getPending(state);
+    if (pending) { answerCard('Подтвердите доступ', `<p>${esc(pending.summary)}</p>`, 'ok'); }
+  }
+
+  function openArchive() {
+    const items = state.archive.length ? state.archive.map(item => `<li><article><div><span>${esc(item.kind)} · ${esc(item.date)}</span><b>${esc(item.title)}</b><p>${esc(item.text)}</p><small>${esc(item.author)}</small></div><button type="button" class="outline" data-memory-delete="${esc(item.id)}">Удалить</button></article></li>`).join('') : '<li><p>Пока пусто. Добавьте первое воспоминание.</p></li>';
+    renderWorkspace(panel('Семейный архив воспоминаний', `<ul class="friend-archive">${items}</ul><form id="friend-memory-form" class="friend-form"><label>Заголовок<input name="title" type="text" maxlength="120" placeholder="Например: открытка от мамы" required></label><label>Тип<select name="kind"><option>Письмо</option><option>Открытка</option><option>Визит</option><option>Фотография</option></select></label><label>Текст<textarea name="text" rows="3" maxlength="1000" required></textarea></label><button class="btn" type="submit">Добавить в архив</button></form>`, 'Архив хранится локально в браузере. Реальные документы и фотографии не загружаются.'));
+    workspace().querySelector('#friend-memory-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      run('social', { action: 'memory-add', title: d.get('title'), kind: d.get('kind'), text: d.get('text'), author: 'Анна' });
+      setTimeout(openArchive, 0);
+    };
+    workspace().querySelectorAll('[data-memory-delete]').forEach(button => {
+      button.onclick = () => {
+        if (!root.confirm('Удалить эту запись из локального архива?')) return;
+        run('social', { action: 'memory-remove', id: button.dataset.memoryDelete });
+        openArchive();
+      };
+    });
+  }
+
+  function openFinance() {
+    const c = state.corp;
+    renderWorkspace(panel('Бизнес с заботой', `<p>Организация оплачивает социальные подписки для родителей сотрудников или подопечных фонда. Получатель даёт согласие; работодатель видит только агрегированные показатели.</p>
+      <form id="friend-corp-form" class="friend-form">
+        <label>Мест<input name="seats" type="number" min="1" max="100" step="1" value="${c.seats}"></label>
+        <label>Месяцев<input name="months" type="number" min="1" max="12" step="1" value="${c.months}"></label>
+        <label>Бюджет, ₽<input name="budget" type="number" min="0" step="0.01" value="${c.budgetKop / 100}"></label>
+        <button class="btn" type="submit">Рассчитать места и SROI</button>
+      </form>
+      <div class="friend-effect">
+        <h4>Калькулятор социального эффекта</h4>
+        <p class="small">SROI — отношение оценочной социальной ценности к затратам. Это гипотеза, не гарантия.</p>
+        <label>Социальная ценность, ₽<input id="friend-sroi-value" type="number" min="0" step="0.01" value="36000"></label>
+        <label>Затраты, ₽<input id="friend-sroi-cost" type="number" min="0" step="0.01" value="20000"></label>
+        <button type="button" class="outline" id="friend-sroi-run">Посчитать SROI</button>
+        <div id="friend-sroi-result" aria-live="polite"></div>
+      </div>`, 'Корпоративный сценарий — демо. Партнёрские условия и стоимость часа помощи не подтверждены.'));
+    workspace().querySelector('#friend-corp-form').onsubmit = event => {
+      event.preventDefault();
+      const d = new FormData(event.target);
+      state.corp.seats = Number(d.get('seats')); state.corp.months = Number(d.get('months')); state.corp.budgetKop = Math.round(Number(d.get('budget')) * 100); save();
+      run('finance', { seats: state.corp.seats, months: state.corp.months, budgetKop: state.corp.budgetKop, groups: state.corp.groups });
+    };
+    workspace().querySelector('#friend-sroi-run').onclick = () => {
+      const value = Math.round(Number(workspace().querySelector('#friend-sroi-value').value) * 100);
+      const cost = Math.round(Number(workspace().querySelector('#friend-sroi-cost').value) * 100);
+      const result = M.sroi(value, cost);
+      const band = M.monteCarlo(rng => Math.round(value * (0.8 + rng() * 0.4)), 300, 20261130);
+      workspace().querySelector('#friend-sroi-result').innerHTML = `<p><b>${result.ratio === null ? 'не определено' : result.ratio.toFixed(2)}</b> · диапазон ${(band.p05 / Math.max(1, cost)).toFixed(2)}–${(band.p95 / Math.max(1, cost)).toFixed(2)}</p><p class="small">Монте-Карло: 300 сценариев, допущение ±20%. Не является обещанием эффекта.</p>`;
+    };
+  }
+
+  function openEffect() { openFinance(); setTimeout(() => workspace().querySelector('#friend-sroi-run')?.focus(), 50); }
+
+  function openPanel(kind) {
+    const map = { benefit: openBenefit, safety: openSafety, planning: openPlanning, letter: openLetter, gift: openGift, family: openFamily, archive: openArchive, finance: openFinance, effect: openEffect };
+    (map[kind] || openBenefit)();
+  }
+
+  function bindGlobal() {
+    section().addEventListener('click', event => {
+      const toggle = event.target.closest('[data-friend-toggle]');
+      if (toggle) {
+        const key = toggle.dataset.friendToggle;
+        if (key === 'large') state.settings.large = !state.settings.large;
+        if (key === 'contrast') state.settings.contrast = !state.settings.contrast;
+        if (key === 'voice') { state.settings.voice = !state.settings.voice; if (!state.settings.voice && 'speechSynthesis' in root) root.speechSynthesis.cancel(); }
+        save(); applySettings();
+        return;
+      }
+      const mic = event.target.closest('[data-friend-voice]');
+      if (mic) { startVoice(mic); return; }
+      const quickButton = event.target.closest('[data-friend-quick]');
+      if (quickButton) {
+        const kind = quickButton.dataset.friendQuick;
+        openPanel(kind);
+        answerCard('Открыл «' + quickButton.querySelector('b').textContent + '»', '<p>Заполните поля и нажмите большую кнопку. Все суммы пересчитает локальное ядро.</p>');
+        return;
+      }
+      const close = event.target.closest('[data-friend-close]');
+      if (close) { renderWorkspace(null); return; }
+    });
+
+    const form = section().querySelector('#friend-ask');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const input = form.querySelector('input');
+      runText(input.value);
+    });
+  }
+
+  function startVoice(button) {
+    const Recognition = root.SpeechRecognition || root.webkitSpeechRecognition;
+    if (!Recognition) {
+      answerCard('Голосовой ввод недоступен', '<p>Этот браузер не поддерживает распознавание речи. Можно пользоваться крупными кнопками и клавиатурой — все функции доступны без голоса.</p><p class="small">Озвучивание ответов тоже зависит от голосов, установленных в системе.</p>');
+      return;
+    }
+    if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+    recognition = new Recognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    const target = section().querySelector('#friend-ask-input');
+    button.setAttribute('aria-pressed', 'true');
+    answerCard('Слушаю', '<p>Скажите, что нужно: «выгодна ли подписка», «проверь сообщение», «запиши в архив».</p>');
+    recognition.onresult = event => {
+      const text = event.results[0][0].transcript;
+      target.value = text;
+      runText(text);
+    };
+    recognition.onerror = () => answerCard('Не расслышал', '<p>Попробуйте ещё раз или введите текст в поле ниже. Голосовой ввод можно выключить в любой момент.</p>');
+    recognition.onend = () => { button.setAttribute('aria-pressed', 'false'); recognition = null; };
+    try { recognition.start(); } catch { answerCard('Микрофон недоступен', '<p>Проверьте разрешение браузера или введите текст вручную.</p>'); }
+  }
+
+  function init() {
+    ensureSection();
+    applySettings();
+    bindGlobal();
+    // Восстановить незавершённое подтверждение.
+    const pending = S.getPending(state);
+    if (pending) answerCard('Есть незавершённое действие', `<p>${esc(pending.summary)}</p><p>Подтвердите или отмените его, чтобы продолжить.</p>${pendingBlock({ pending, confirmLabel: 'Подтвердить' })}`);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})(typeof globalThis !== 'undefined' ? globalThis : this);
