@@ -249,6 +249,14 @@ function action(name) {
   if (['plans','services'].includes(name)) {
     modal.close();location.hash=name;document.getElementById(name).scrollIntoView();return;
   }
+  if (name === 'queue-join') {
+    if (state.plan === care && state.careRole !== 'payer' && ['active','pause_scheduled','cancel_scheduled'].includes(state.status) && !state.queueTicket) { state.queueTicket = true; record('Получен демо-талон П-07 · Сосновое'); }
+    return account();
+  }
+  if (name === 'queue-cancel') {
+    if (state.plan === care && state.careRole !== 'payer' && state.queueTicket) { delete state.queueTicket; record('Демо-талон отменён'); }
+    return account();
+  }
   if (name === 'benefit') return; // The shipment form validates and submits with either mouse or keyboard.
   if (name === 'suggest') return suggest();
   if (name === 'join-care') return careView();
@@ -257,6 +265,7 @@ function action(name) {
     mark('paid');
     if (selected === care && !saveCareSetup()) return;
     state.plan = selected;
+    if (state.plan !== care) delete state.queueTicket;
     const months = Number($('#retail-term')?.value || selectedTerm || 1);
     state.termRemaining = months;
     state.termMonthlyKop = Math.round(inKopecks(termPrice(fee(selected), months)) / months);
@@ -274,6 +283,7 @@ function action(name) {
     state.booked='';
     if (state.status === 'cancel_scheduled') state.status='inactive';
     if (state.status === 'pause_scheduled') state.status='paused';
+    if (state.status === 'inactive' || state.status === 'paused') delete state.queueTicket;
     if (state.termRemaining > 1) state.termRemaining--; else { state.termRemaining = 1; state.termMonthlyKop = inKopecks(fee(state.plan)); }
     if (state.status === 'active') {startPaidPeriod();mark('renewed');}
     else state.lastChargeKop=0;
@@ -286,6 +296,7 @@ function action(name) {
     record('Подписка сохранена');
   } else if (name === 'end' && state.status==='paused') {
     state.status='inactive';
+    delete state.queueTicket;
     record('Подписка завершена');
   }
   account();
