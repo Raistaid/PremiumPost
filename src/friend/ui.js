@@ -69,7 +69,7 @@
         </div>
         <p id="friend-ask-hint" class="small">Без контактов и документов. Голос работает, если браузер поддерживает распознавание речи.</p>
       </form>
-      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Друг»</a>.</p>`;
+      <p class="friend-note">Демо: тарифы и доступность — гипотезы пилота. Голос, SROI и партнёрские скидки — экспериментальные функции; партнёрские условия не подтверждены. Внешняя LLM по умолчанию выключена — все ответы и суммы считаются локально. <a href="docs/friend-architecture.md">Как устроен «Друг»</a>.</p>`;
     const anchor = document.getElementById('adviser') || document.getElementById('plans');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
     else document.querySelector('main')?.appendChild(host);
@@ -228,11 +228,15 @@
   }
 
   function renderSocial(r) {
-    if (r.letter) return `<div class="friend-letter"><span>Черновик · ${esc(r.letter.tone === 'warm' ? 'тёплый' : r.letter.tone === 'short' ? 'короткий' : 'официальный')}</span><p>${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div>${caveats(r.caveats)}`;
+    if (r.letter) return `<div class="friend-letter"><span>Черновик · ${esc(r.letter.tone === 'warm' ? 'тёплый' : r.letter.tone === 'short' ? 'короткий' : 'официальный')}</span><p>${esc(r.letter.text)}</p><small>Кому: ${esc(r.letter.recipient)} · от: ${esc(r.letter.sender)}</small></div><div class="friend-actions-row"><button type="button" class="outline" data-friend-action="postcard">Открыть открытку</button></div>${caveats(r.caveats)}`;
+    if (r.gifts) return `<p>${esc(r.summary)}</p><ul>${r.gifts.map(gift => `<li><b>${esc(gift.name)}</b> · ${esc(gift.plan)} · ${gift.months} мес.</li>`).join('')}</ul>${caveats(r.caveats)}`;
     return `<p>${esc(r.summary || '')}</p>${caveats(r.caveats)}`;
   }
 
   function bindAnswerActions(intent, result) {
+    answer().querySelectorAll('[data-friend-action="postcard"]').forEach(button => {
+      button.onclick = () => { const target = document.querySelector('[data-open="postcard"]'); if (target) target.click(); };
+    });
     answer().querySelectorAll('[data-friend-action="open-account"]').forEach(button => {
       button.onclick = () => {
         const target = document.querySelector('[data-open="account"]');
@@ -410,12 +414,18 @@
       <label>Тариф<select name="plan"><option>Комфорт</option><option>Забота</option><option>Дело в конверте</option></select></label>
       <label>Срок<select name="months"><option value="1">1 месяц</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
       <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Валентина" required></label>
-      <button class="btn" type="submit">Подготовить подарок</button>
+      <label>Бюджет для подбора набора, ₽<input name="budget" type="number" min="0" step="0.01" value="300"></label>
+      <button class="btn" type="submit">Подготовить один подарок</button>
+      <button class="outline" type="button" id="friend-gift-budget">Подобрать набор на бюджет</button>
     </form>`, 'Код и подарок создаются только после подтверждения. Реальная оплата не выполняется.'));
     workspace().querySelector('#friend-gift-form').onsubmit = event => {
       event.preventDefault();
       const d = new FormData(event.target);
       run('social', { action: 'gift', plan: d.get('plan'), months: Number(d.get('months')), recipient: d.get('recipient'), seed: Date.now() % 997 });
+    };
+    workspace().querySelector('#friend-gift-budget').onclick = () => {
+      const d = new FormData(workspace().querySelector('#friend-gift-form'));
+      run('social', { action: 'gift-plan', plan: d.get('plan'), months: Number(d.get('months')), budgetKop: Math.round(Number(d.get('budget')) * 100) });
     };
   }
 

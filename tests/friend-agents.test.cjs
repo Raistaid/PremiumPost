@@ -98,6 +98,15 @@ test('SocialAgent: подарок и разрешение требуют под�
   assert.equal(ctx.state.gifts.length, 1);
 });
 
+test('SocialAgent подбирает подарки задачей о рюкзаке', () => {
+  const ctx = makeCtx();
+  const result = Orchestrator.route('social', { action: 'gift-plan', plan: 'Комфорт', months: 1, budgetKop: 25000 }, ctx);
+  assert.equal(result.requiresConfirmation, true);
+  assert.ok(result.gifts.length >= 2 && result.gifts.length <= 3);
+  Orchestrator.confirm(ctx);
+  assert.equal(ctx.state.gifts.length, result.gifts.length);
+});
+
 test('Orchestrator: отмена подтверждения ничего не меняет', () => {
   const ctx = makeCtx();
   Orchestrator.route('social', { action: 'gift', plan: 'Забота', months: 6, recipient: 'Валентина', seed: 5 }, ctx);

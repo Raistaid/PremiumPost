@@ -386,6 +386,31 @@
         root.FriendStore.revoke(state, memberId, input.scope);
         return { agent: this.id, title: 'Разрешение отозвано', summary: 'Доступ обновлён сразу. Это обратимое действие.', requiresConfirmation: false };
       }
+      if (action === 'gift-plan') {
+        const product = (ctx && ctx.product) || (typeof PRODUCT !== 'undefined' ? PRODUCT : root.PRODUCT);
+        const budgetKop = safeInt(input.budgetKop, 30000);
+        const plan = String(input.plan || 'Комфорт');
+        const planFee = plan === 'Забота' ? productCare(product).feeKop : plan === product.business.name ? product.business.feeKop : product.retail.feeKop;
+        const months = Math.max(1, Math.min(12, safeInt(input.months, 1)));
+        const people = [
+          { id: 'valentina', name: 'Валентина', valueKop: 3 },
+          { id: 'nikolay', name: 'Николай', valueKop: 2 },
+          { id: 'maria', name: 'Мария', valueKop: 2 }
+        ];
+        const items = people.map(person => ({ id: person.id, costKop: planFee * months, valueKop: person.valueKop }));
+        let best;
+        try { best = M.knapsack(items, budgetKop); } catch { best = { ids: [], valueKop: 0, costKop: 0 }; }
+        const chosen = people.filter(person => best.ids.includes(person.id));
+        if (!chosen.length) return { agent: this.id, title: 'Подарки на бюджет', summary: `Бюджета ${rub(budgetKop)} не хватает даже на один подарок «${plan}». Уменьшите срок или выберите другой тариф.`, requiresConfirmation: false };
+        return {
+          agent: this.id, title: 'Подарки на бюджет',
+          summary: `По задаче о рюкзаке выбрано ${chosen.length}: ${chosen.map(p => p.name).join(', ')}. Стоимость ${rub(best.costKop)}, бюджет ${rub(budgetKop)}.`,
+          gifts: chosen.map(person => ({ name: person.name, plan, months })),
+          requiresConfirmation: true, confirmLabel: 'Создать подарки (демо)',
+          pending: { action: 'gift-batch', gifts: chosen.map(person => ({ name: person.name, plan, months })) },
+          caveats: ['Каждый получатель подтверждает подарок отдельно.', 'Реальных платежей и уведомлений нет.']
+        };
+      }
       if (action === 'gift') {
         const plan = String(input.plan || 'Комфорт');
         const months = Math.max(1, Math.min(12, safeInt(input.months, 1)));
@@ -427,6 +452,13 @@
       const state = ctx.state;
       if (pending.action === 'grant') return root.FriendStore.grant(state, pending.memberId, pending.scopes);
       if (pending.action === 'gift') return root.FriendStore.addGift(state, pending);
+      if (pending.action === 'gift-batch') {
+        (pending.gifts || []).forEach((gift, index) => {
+          const base = { 'Комфорт': 'KOM', 'Забота': 'ZAB', 'Дело в конверте': 'DEL' }[gift.plan] || 'BOX';
+          root.FriendStore.addGift(state, { plan: gift.plan, months: gift.months, recipient: gift.name, code: 'PODAROK-' + base + '-' + gift.months + '-' + String(10000 + index) });
+        });
+        return state;
+      }
       if (pending.action === 'memory-add') return root.FriendStore.addMemory(state, pending);
       return state;
     }
