@@ -45,6 +45,7 @@
       </div>
       <div class="friend-grid">
         <div class="friend-actions" role="group" aria-label="Что нужно сделать">
+          <div class="friend-notice" id="friend-notice" role="status" aria-live="polite"></div>
           ${quick('benefit', 'Подобрать бонусы', 'Выгода и бесплатный профиль')}
           ${quick('safety', 'Проверить сообщение', 'Защита от мошенников')}
           ${quick('planning', 'Спланировать визит', 'Спокойный час и пандус')}
@@ -125,6 +126,37 @@
       ${cabinetBanner()}
       <div class="friend-badges"><span>Работает без смартфона</span><span>Ничего без подтверждения</span><span>Данные только в браузере</span></div>
     </div>`;
+  }
+
+  function renderNotice() {
+    const host = document.getElementById('friend-notice');
+    if (!host) return;
+    if (S.syncFromCabinet) S.syncFromCabinet(state);
+    const threshold = PRODUCT.retail.feeKop / (PRODUCT.retail.percent / 100);
+    const spend = Number(state.profile.spendKop) || 0;
+    const active = ['active', 'pause_scheduled', 'cancel_scheduled'].includes(state.status);
+    const low = spend < threshold;
+    let text, action, href;
+    if (active && state.plan === 'Забота') {
+      text = 'Если услугами «Заботы» не пользуетесь, честно советую паузу: платить за неиспользованный пакет невыгодно.';
+      action = 'Открыть кабинет';
+      href = 'index.html?view=account';
+    } else if (active && low) {
+      text = `Вы мало отправляли: ${rub(spend)} за месяц — меньше порога ${rub(threshold)}. Подписка не окупается. Честно советую поставить её на паузу или отменить — так вы не переплатите.`;
+      action = 'Открыть кабинет';
+      href = 'index.html?view=account';
+    } else if (active) {
+      text = `У вас ${rub(spend)} отправлений за месяц — подписка окупается. Но если расходы упадут ниже ${rub(threshold)}, я сам предложу паузу.`;
+      action = 'Проверить мои расходы';
+    } else {
+      text = `Если в месяц у вас меньше ${rub(threshold)} на отправления, подписка не окупится — лучше остаться на бесплатном профиле. Скажу об этом прямо, без уговоров.`;
+      action = 'Проверить мои расходы';
+    }
+    host.innerHTML = `<span class="friend-notice-icon" aria-hidden="true">🔔</span><div><b>Почтовёнок подсказывает</b><p>${esc(text)}</p><button class="textbtn" type="button">${esc(action)} →</button></div>`;
+    host.querySelector('button').onclick = () => {
+      if (href) location.href = href;
+      else openBenefit();
+    };
   }
 
   function applySettings() {
@@ -453,6 +485,7 @@
       const result = O.route(intent, payload, ctx);
       renderResult(intent, result);
       save();
+      renderNotice();
     } catch (error) {
       answerCard('Почтовёнок не смог', `<p>${esc(error.message || error)}</p><p class="small">Проверьте числа и попробуйте ещё раз.</p>`, 'high');
     }
@@ -466,6 +499,7 @@
       const { intent, result } = O.handleText(value, ctx);
       renderResult(intent, result);
       save();
+      renderNotice();
     } catch (error) {
       answerCard('Почтовёнок не смог', `<p>${esc(error.message || error)}</p>`, 'high');
     }
@@ -811,6 +845,7 @@
     applySettings();
     bindGlobal();
     initVoiceSettings();
+    renderNotice();
     // Восстановить незавершённое подтверждение.
     const pending = S.getPending(state);
     if (pending) answerCard('Есть незавершённое действие', `<p>${esc(pending.summary)}</p><p>Подтвердите или отмените его, чтобы продолжить.</p>${pendingBlock({ pending, confirmLabel: 'Подтвердить' })}`);
