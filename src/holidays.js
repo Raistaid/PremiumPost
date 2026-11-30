@@ -178,10 +178,10 @@ function holidaysView() {
     return row(escapeHTML(plan ? (plan.subscription || plan.title) : order.id) + ' · ' + offer.label, 'до ' + holidayDateText(holidayParseDate(order.end)));
   }).join('')}</section>` : '';
   const group = (title, plans) => plans.length ? `<section class="holiday-group"><h3>${title} <span>${plans.length}</span></h3><div class="holiday-grid">${plans.map(plan => holidayCard(plan, now)).join('')}</div></section>` : '';
-  display('Праздничные подписки', `<p class="holiday-lead">Открытка и скидка к ближайшему празднику. Подписка открывается за неделю, действует один месяц и возвращается через год.</p>
-    <div class="holiday-summary"><div class="holiday-summary-price"><b>99 ₽</b><span>за месяц</span></div><ul class="holiday-facts"><li>Тематическая открытка</li><li>Скидка 10%, до 200 ₽</li><li>Обслуживание в обычном порядке</li><li>Без продления</li></ul></div>
+  display('Праздничные подписки', `<p class="holiday-lead">Открытка и скидка к празднику. Один месяц, без продления.</p>
+    <div class="holiday-summary"><div class="holiday-summary-price"><b>99 ₽</b><span>за месяц</span></div><ul class="holiday-facts"><li>Открытка</li><li>Скидка 10%</li><li>Без продления</li></ul></div>
     ${activeBlock}
-    ${live.length ? group('Доступны сейчас', live) : '<p class="holiday-empty">Сейчас праздничных подписок нет. Ближайшая откроется за неделю до праздника.</p>'}
+    ${live.length ? group('Доступны сейчас', live) : '<p class="holiday-empty">Сейчас подписок нет. Ближайшая откроется за неделю до праздника.</p>'}
     ${upcoming.length ? `<details class="holiday-archive"><summary>Скоро откроются · ${upcoming.length}</summary><div class="holiday-grid">${upcoming.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
     ${archived.length ? `<details class="holiday-archive"><summary>Архив · ${archived.length}</summary><div class="holiday-grid">${archived.map(plan => holidayCard(plan, now)).join('')}</div></details>` : ''}
     <details class="holiday-demo"><summary>Демо-режим даты</summary><label>Показать окно праздника<select class="field" id="holiday-demo">${holidayDemoOptions(now)}</select></label><p class="small">Показывает, как работает окно подписки. Заказы в демо не влияют на реальные даты.</p></details>`);

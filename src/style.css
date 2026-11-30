@@ -227,19 +227,19 @@ header .account-btn:hover{background:#d7dffa}
 @media(max-width:420px){.services-grid{grid-template-columns:1fr}}
 
 /* Праздничные подписки: читаемая модалка */
-.holiday-lead {font-size:.95rem;color:var(--soft);margin:0 0 14px;line-height:1.5}
-.holiday-summary {display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 18px}
-.holiday-summary-price b {display:block;font-size:1.9rem;line-height:1;color:#7a3e5a}
+.holiday-lead {font-size:.9rem;color:var(--soft);margin:0 0 12px;line-height:1.45}
+.holiday-summary {display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px 18px;border:1px solid #e6cbd4;border-radius:16px;background:linear-gradient(135deg,#fdf2f5,#f9e9e0);margin:0 0 16px}
+.holiday-summary-price b {display:block;font-size:1.8rem;line-height:1;color:#7a3e5a;letter-spacing:-.04em}
 .holiday-summary-price span {font-size:.8rem;color:var(--soft)}
-.holiday-facts {list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:.86rem;flex:1;min-width:220px}
-.holiday-facts li {padding-left:14px;position:relative}
-.holiday-facts li:before {content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#7a3e5a}
+.holiday-facts {list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;font-size:.8rem}
+.holiday-facts li {padding:5px 9px;border-radius:999px;background:#fff;border:1px solid #ecd2da;color:#7a3e5a;font-weight:650;line-height:1.2;white-space:nowrap}
+.holiday-facts li:before {display:none}
 .holiday-group {margin:18px 0}
 .holiday-group > h3 {display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .holiday-group > h3 span {font-size:.8rem;color:var(--soft);background:#ecebe3;border-radius:999px;padding:2px 8px}
 .holiday-active {border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;margin-bottom:16px}
 .holiday-active h3 {margin-top:0}
-.holiday-empty {color:var(--soft);font-size:.92rem}
+.holiday-empty {margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#f4f1e8;color:#5b5345;font-size:.88rem;line-height:1.4}
 .holiday-demo {margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .holiday-demo summary {cursor:pointer;font-weight:600;color:#243aa1}
 .holiday-demo label {display:block;margin:10px 0 0;font-size:.9rem}
