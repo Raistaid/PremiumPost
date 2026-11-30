@@ -85,14 +85,6 @@
       openCare.onclick = () => { openPanel('finance'); document.getElementById('friend')?.scrollIntoView({ behavior: 'smooth' }); };
       businessFeature.appendChild(openCare);
     }
-    const nav = document.querySelector('header nav');
-    if (nav && !nav.querySelector('a[href="#friend"]')) {
-      const link = document.createElement('a');
-      link.href = '#friend';
-      link.textContent = 'Друг';
-      const second = nav.querySelectorAll('a')[1];
-      if (second) nav.insertBefore(link, second); else nav.appendChild(link);
-    }
   }
 
   function quick(intent, title, hint) {
@@ -235,19 +227,19 @@
 
   function bindAnswerActions(intent, result) {
     answer().querySelectorAll('[data-friend-action="postcard"]').forEach(button => {
-      button.onclick = () => { const target = document.querySelector('[data-open="postcard"]'); if (target) target.click(); };
+      button.onclick = () => { const target = document.querySelector('[data-open="postcard"]'); if (target) target.click(); else location.href = 'index.html#plans'; };
     });
     answer().querySelectorAll('[data-friend-action="open-account"]').forEach(button => {
       button.onclick = () => {
         const target = document.querySelector('[data-open="account"]');
-        if (target) target.click(); else location.hash = 'plans';
+        if (target) target.click(); else location.href = 'index.html?view=account';
       };
     });
     answer().querySelectorAll('[data-friend-plan]').forEach(button => {
       button.onclick = () => {
         const plan = button.dataset.friendPlan;
         const target = document.querySelector('.plan-button[data-profile="' + plan + '"]') || document.querySelector('.plan-button[data-open="business"]');
-        if (target) { target.click(); } else { location.hash = 'plans'; }
+        if (target) { target.click(); } else { location.href = 'index.html#plans'; }
       };
     });
     answer().querySelectorAll('[data-friend-action="safety-quiz"]').forEach(button => { button.onclick = openQuiz; });
@@ -567,6 +559,7 @@
   }
 
   function init() {
+    if (!document.body.classList.contains('friend-page')) return;
     ensureSection();
     applySettings();
     bindGlobal();

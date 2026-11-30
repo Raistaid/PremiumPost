@@ -432,3 +432,7 @@ header .account-btn:hover{background:#d7dffa}
   header nav{order:3;width:100%;justify-content:flex-start;gap:18px;padding-top:2px}
   header .account-btn{margin-left:auto}
 }
+
+/* Вкладки меню выровнены по одной линии, включая кнопку «Экономика» */
+header nav{align-items:center}
+header nav a,header nav .nav-link{display:inline-flex;align-items:center;min-height:36px;line-height:1.2;padding:0}
