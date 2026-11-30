@@ -212,7 +212,8 @@ nav{margin-left:auto;gap:clamp(18px,2.4vw,42px);font-size:1.02rem}
 nav a,nav .nav-link{color:var(--ink);font-weight:500}
 .nav-link{background:transparent;padding:0;font:inherit;font-weight:500;color:var(--ink)}
 nav a:hover,nav .nav-link:hover{text-decoration:underline;text-underline-offset:4px}
-header .account-btn{margin-left:12px;background:#e7e1d4;color:#2b2d34;border:0;border-radius:12px;padding:12px 20px;font-weight:700}
+header .account-btn{margin-left:12px;background:#e4e9fb;color:#243aa1;border:0;border-radius:12px;padding:12px 20px;font-weight:700;transition:background .16s}
+header .account-btn:hover{background:#d7dffa}
 
 /* Сервисы Почты: карточки */
 .services-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
