@@ -63,11 +63,18 @@ function display(title, body) {
   if (headTitle) headTitle.focus({preventScroll:true});
 }
 function renderPlanProgress() {
- const host=$('#plan-progress'); if(!host)return;
- const active=['active','pause_scheduled','cancel_scheduled'].includes(state.status);
- const step=active?(state.used>0?3:2):(funnel.calculator?1:0);
- const labels=['Рассчитать','Подключить','Применить льготу'];
- host.innerHTML=`<div class="plan-progress-head"><span>${active?escapeHTML(state.plan):'Ваш путь к выгоде'}</span><span class="plan-progress-badge">${active?'Подключена':state.status==='paused'?'На паузе':'Начнём с расчёта'}</span></div><div class="plan-progress-track" role="progressbar" aria-label="Этап подключения" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${step}"><span style="width:${step/3*100}%"></span></div><div class="plan-progress-steps">${labels.map((label,i)=>`<span class="${i<step?'is-done':''}">${label}</span>`).join('')}</div>`;
+  const host=$('#plan-progress'); if(!host)return;
+  const steps=['Комфорт','Забота','Дело в конверте'];
+  const active=['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  const paused=state.status==='paused';
+  let index=-1,label='Без спешки',price=0,badge='Бесплатно',on=false;
+  if((active||paused)&&state.plan===care){index=1;label='Забота';price=199;badge=paused?'На паузе':'Оформлена';on=!paused;}
+  else if((active||paused)&&state.plan===profiles[0]){index=0;label='Комфорт';price=99;badge=paused?'На паузе':'Оформлена';on=!paused;}
+  else if(typeof company!=='undefined'&&company.active){index=2;label='Дело в конверте';price=299;badge='Оформлена';on=true;}
+  const fill=index<0?0:Math.round((index+1)/steps.length*100);
+  host.innerHTML=`<div class="plan-progress-head"><span>${label}${price?' · '+price+' ₽':''}</span><span class="plan-progress-badge${on?' is-on':''}">${badge}</span></div>
+    <div class="plan-progress-track" role="progressbar" aria-label="Текущая подписка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}"><span style="width:${fill}%"></span></div>
+    <div class="plan-progress-steps">${steps.map((step,i)=>`<span class="${i===index?'is-current':i<index?'is-done':''}">${step}</span>`).join('')}</div>`;
 }
 function renderPlanCards() {
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
