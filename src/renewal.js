@@ -109,7 +109,7 @@ function initLetterExample() {
     } else {
       controls = finished && page !== 2 ? '<button class="btn" data-month="2">Итог декабря →</button>' : '<button class="outline" data-choice="restart">Начать пример заново</button>';
     }
-    const firstName = 'Анна';
+    const firstName = 'Галина Николаевна';
     root.innerHTML = `<div class="month-switch" role="group" aria-label="Месяц Анны">${periods.map((_,i)=>`<button data-month="${i}" aria-pressed="${i===page}">${labels[i]}</button>`).join('')}</div>
       ${monthLetter(periods[page], firstName, labels[page])}<div class="letter-actions">${controls}</div>`;
   }

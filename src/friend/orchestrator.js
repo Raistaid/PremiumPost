@@ -44,9 +44,9 @@
     if (intent === 'finance') return { seats: state.corp.seats, months: state.corp.months, budgetKop: state.corp.budgetKop, groups: state.corp.groups };
     if (intent === 'care') return { needs: ['print', 'visit'], availability: profile.availability, canPayForRelative: true };
     if (intent === 'social') {
-      if (/(весточк|ритм|связь поколен)/i.test(text)) return { action: 'rhythm', recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, sender: 'Анна' };
-      if (/(письм|открытк|поздрав)/i.test(text)) return { action: 'letter', recipient: 'Валентина', occasion: 'День матери', tone: 'warm', sender: 'Анна' };
-      if (/(подар)/i.test(text)) return { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Валентина', seed: 11 };
+      if (/(весточк|ритм|связь поколен)/i.test(text)) return { action: 'rhythm', recipient: 'Анна и внуки', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, sender: 'Галина Николаевна' };
+      if (/(письм|открытк|поздрав)/i.test(text)) return { action: 'letter', recipient: 'Анна', occasion: 'День матери', tone: 'warm', sender: 'Галина Николаевна' };
+      if (/(подар)/i.test(text)) return { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Анна', seed: 11 };
       if (/(архив|памят|воспоминан)/i.test(text)) return { action: 'archive' };
       return { action: 'family' };
     }

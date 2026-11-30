@@ -386,8 +386,8 @@
     id: 'social',
     title: 'Семья, подарки и память',
     composeLetter(input) {
-      const recipient = String(input.recipient || 'близкий человек').slice(0, 60);
-      const sender = String(input.sender || 'Анна').slice(0, 60);
+      const recipient = String(input.recipient || 'Анна').slice(0, 60);
+      const sender = String(input.sender || 'Галина Николаевна').slice(0, 60);
       const occasion = String(input.occasion || 'просто так').slice(0, 80);
       const tone = input.tone === 'short' ? 'short' : input.tone === 'warm' ? 'warm' : 'official';
       const variants = {
@@ -424,7 +424,7 @@
         const planFee = plan === 'Забота' ? productCare(product).feeKop : plan === product.business.name ? product.business.feeKop : product.retail.feeKop;
         const months = Math.max(1, Math.min(12, safeInt(input.months, 1)));
         const people = [
-          { id: 'valentina', name: 'Валентина', valueKop: 3 },
+          { id: 'anna', name: 'Анна', valueKop: 3 },
           { id: 'nikolay', name: 'Николай', valueKop: 2 },
           { id: 'maria', name: 'Мария', valueKop: 2 }
         ];
@@ -445,7 +445,7 @@
       if (action === 'gift') {
         const plan = String(input.plan || 'Комфорт');
         const months = Math.max(1, Math.min(12, safeInt(input.months, 1)));
-        const recipient = String(input.recipient || 'Валентина').slice(0, 60);
+        const recipient = String(input.recipient || 'Анна').slice(0, 60);
         const codeBase = { 'Комфорт': 'KOM', 'Забота': 'ZAB', 'Дело в конверте': 'DEL' }[plan] || 'BOX';
         const code = 'PODAROK-' + codeBase + '-' + months + '-' + String(Math.abs((input.seed || 7) * 2654435761) % 100000).padStart(5, '0');
         return {
@@ -475,12 +475,12 @@
         return { agent: this.id, title: 'Запись удалена', summary: 'Удаление из локального архива выполнено.', requiresConfirmation: false };
       }
       if (action === 'rhythm') {
-        const recipient = String(input.recipient || 'Валентина (мама, 72 года)').slice(0, 80);
+        const recipient = String(input.recipient || 'Анна и внуки').slice(0, 80);
         const cadence = input.cadence === 'monthly' ? 'monthly' : 'weekly';
         const day = String(input.day || 'Воскресенье').slice(0, 40);
         const needPrint = Boolean(input.needPrint);
         const quietVisit = Boolean(input.quietVisit);
-        const letter = this.composeLetter({ recipient: recipient.split(' ')[0], sender: input.sender || 'Анна', occasion: 'весточка недели', tone: 'warm' });
+        const letter = this.composeLetter({ recipient: recipient.split(' ')[0], sender: input.sender || 'Галина Николаевна', occasion: 'весточка недели', tone: 'warm' });
         const planText = `Ритм заботы для «${recipient}»: ${cadence === 'weekly' ? 'каждую неделю' : 'раз в месяц'} (${day}) — тёплая открытка${needPrint ? ', проверка нужных распечаток (до 20 стр. в «Заботе»)' : ''}${quietVisit ? ' и запись в «Спокойный час» без очереди' : ''}.`;
         return {
           agent: this.id,

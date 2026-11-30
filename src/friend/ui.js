@@ -121,7 +121,7 @@
 
   function welcome() {
     return `<div class="friend-welcome">
-      <b>Здравствуйте! Чем помочь?</b>
+      <b>Здравствуйте, ${esc(state.profile.displayName)}!</b>
       <p>Нажмите большую кнопку или скажите словами. Объясню простыми фразами.</p>
       ${cabinetBanner()}
       <div class="friend-badges"><span>Работает без смартфона</span><span>Ничего без подтверждения</span><span>Данные только в браузере</span></div>
@@ -633,10 +633,10 @@
 
   function openLetter() {
     renderWorkspace(panel('Письмо или открытка', `<form id="friend-letter-form" class="friend-form">
-      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Валентина" required></label>
+      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Анна" required></label>
       <label>Повод<input name="occasion" type="text" maxlength="80" value="День матери"></label>
       <label>Тон<select name="tone"><option value="warm">Тёплый</option><option value="short">Короткий</option><option value="official">Официальный</option></select></label>
-      <label>От кого<input name="sender" type="text" maxlength="60" value="Анна"></label>
+      <label>От кого<input name="sender" type="text" maxlength="60" value="Галина Николаевна"></label>
       <button class="btn" type="submit">Создать черновик</button>
     </form>`, 'Текст создаётся локальным шаблоном. Перед отправкой проверьте обращение.'));
     workspace().querySelector('#friend-letter-form').onsubmit = event => {
@@ -650,7 +650,7 @@
     renderWorkspace(panel('Подарочная подписка', `<form id="friend-gift-form" class="friend-form">
       <label>Тариф<select name="plan"><option>Комфорт</option><option>Забота</option><option>Дело в конверте</option></select></label>
       <label>Срок<select name="months"><option value="1">1 месяц</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
-      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Валентина" required></label>
+      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Анна" required></label>
       <label>Бюджет для подбора набора, ₽<input name="budget" type="number" min="0" step="0.01" value="300"></label>
       <button class="btn" type="submit">Подготовить один подарок</button>
       <button class="outline" type="button" id="friend-gift-budget">Подобрать набор на бюджет</button>
@@ -696,7 +696,7 @@
     workspace().querySelector('#friend-memory-form').onsubmit = event => {
       event.preventDefault();
       const d = new FormData(event.target);
-      run('social', { action: 'memory-add', title: d.get('title'), kind: d.get('kind'), text: d.get('text'), author: 'Анна' });
+      run('social', { action: 'memory-add', title: d.get('title'), kind: d.get('kind'), text: d.get('text'), author: 'Галина Николаевна' });
       setTimeout(openArchive, 0);
     };
     workspace().querySelectorAll('[data-memory-delete]').forEach(button => {
@@ -741,7 +741,7 @@
   }
 
   function openRhythm() {
-    const r = state.rhythm || { recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true };
+    const r = state.rhythm || { recipient: 'Анна и внуки (дочь и внуки)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true };
     renderWorkspace(panel('Связь поколений · регулярная весточка', `<p>Напоминает регулярно писать и помогать пожилым родителям, которые живут отдельно.</p>
     <form id="friend-rhythm-form" class="friend-form">
       <label>Кому (синтетический профиль близкого)<input name="recipient" type="text" maxlength="80" value="${esc(r.recipient)}" required></label>
@@ -761,7 +761,7 @@
         day: d.get('day'),
         needPrint: d.get('needPrint') === 'on',
         quietVisit: d.get('quietVisit') === 'on',
-        sender: state.profile.displayName || 'Анна'
+        sender: state.profile.displayName || 'Галина Николаевна'
       });
     };
   }

@@ -17,11 +17,11 @@ if (resetLegacyDemo) {
   save('pp_schema',PRODUCT.version);
 }
 const customers = {
-  regular: {name:'Анна', age:34, gender:'женский', count:4, price:650, plan:'Комфорт', habit:'отправления близким', partner:'упаковка'},
-  rare: {name:'Павел', age:57, gender:'мужской', count:1, price:400, plan:'Комфорт', habit:'подарки к праздникам', partner:'открытки'},
-  gifts: {name:'Вера', age:42, gender:'женский', count:4, price:700, plan:'Комфорт', habit:'подарки семье и друзьям', partner:'открытки и подарочная упаковка'},
+  regular: {name:'Галина Николаевна', age:72, gender:'женский', count:4, price:650, plan:'Комфорт', habit:'посылки дочери и внукам', partner:'упаковка и открытки'},
+  rare: {name:'Галина Николаевна', age:72, gender:'женский', count:1, price:400, plan:'Комфорт', habit:'редкие поздравления', partner:'открытки'},
+  gifts: {name:'Анна', age:45, gender:'женский', count:4, price:700, plan:'Комфорт', habit:'подарки маме и детям', partner:'открытки и подарочная упаковка'},
   seller: {name:'Илья', age:31, gender:'мужской', count:9, price:380, plan:'Комфорт', habit:'регулярные отправления заказов', partner:'упаковка для небольших заказов'},
-  online: {name:'Саша', age:26, gender:'не указан', count:6, price:500, plan:'Комфорт', habit:'предварительное онлайн-оформление', partner:'многоразовая упаковка'}
+  online: {name:'Мария', age:19, gender:'женский', count:6, price:500, plan:'Комфорт', habit:'открытки бабушке и семье', partner:'многоразовая упаковка'}
 };
 
 let state = load('pp_v5_account', {
@@ -29,6 +29,7 @@ let state = load('pp_v5_account', {
   month:1, used:0, booked:'', customer:'regular', history:[], lastChargeKop:0
 });
 if (!customers[state.customer]) state.customer = 'regular';
+if (state.period && ['Анна', 'Валентина'].includes(state.period.person)) state.period.person = customers[state.customer].name;
 if (!Array.isArray(state.history)) state.history = [];
 if (!Number.isFinite(state.used)) state.used = 0;
 if (!Number.isFinite(state.wbUsedKop)) state.wbUsedKop = 0;

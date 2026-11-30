@@ -12,15 +12,16 @@
     care: { id: 'care', label: 'Помогать с заявками «Заботы»', sensitive: false }
   };
   const MEMBERS = [
-    { id: 'anna', name: 'Анна', role: 'owner', note: 'вы · владелец демо-профиля' },
-    { id: 'valentina', name: 'Валентина', role: 'relative', note: 'мама, 72 года · получатель помощи' },
-    { id: 'nikolay', name: 'Николай', role: 'relative', note: 'дядя, 68 лет · живёт отдельно' },
-    { id: 'maria', name: 'Мария', role: 'helper', note: 'сестра · помогает с заказами' }
+    { id: 'galina', name: 'Галина Николаевна', role: 'owner', note: 'вы · 72 года, пенсионерка' },
+    { id: 'anna', name: 'Анна', role: 'helper', note: 'дочь, 45 лет · помогает с заказами' },
+    { id: 'valentina', name: 'Валентина', role: 'relative', note: 'сестра, 74 года · живёт отдельно' },
+    { id: 'nikolay', name: 'Николай', role: 'relative', note: 'брат, 76 лет · живёт отдельно' },
+    { id: 'maria', name: 'Мария', role: 'relative', note: 'внучка, 19 лет · готовит открытки' }
   ];
   const MEMORY_SEED = [
-    { id: 'm1', title: 'Открытка ко Дню матери', text: 'Мама, спасибо за твою заботу. Обнимаю.', kind: 'Открытка', date: '2026-11-29', author: 'Анна' },
-    { id: 'm2', title: 'Письмо о первой посылке', text: 'Внучка прислала рисунок — теперь он висит на холодильнике.', kind: 'Письмо', date: '2026-10-12', author: 'Валентина' },
-    { id: 'm3', title: 'Визит в отделение', text: 'Вместе распечатали фотографии и отправили бабушке.', kind: 'Визит', date: '2026-09-18', author: 'Мария' }
+    { id: 'm1', title: 'Открытка дочери', text: 'Анна, спасибо, что помогаешь с посылками. Обнимаю, мама.', kind: 'Открытка', date: '2026-11-29', author: 'Галина Николаевна' },
+    { id: 'm2', title: 'Рисунки внуков', text: 'Внуки прислали рисунки — теперь они висят на холодильнике.', kind: 'Письмо', date: '2026-10-12', author: 'Галина Николаевна' },
+    { id: 'm3', title: 'Визит в отделение', text: 'Вместе с Анной распечатали фотографии и отправили родным.', kind: 'Визит', date: '2026-09-18', author: 'Мария' }
   ];
 
   function nowISO() { return new Date().toISOString(); }
@@ -28,10 +29,10 @@
 
   function defaults() {
     return {
-      version: 1,
+      version: 2,
       profile: {
-        displayName: 'Анна',
-        age: 34,
+        displayName: 'Галина Николаевна',
+        age: 72,
         spendKop: 260000,
         pages: 10,
         visits: 1,
@@ -45,7 +46,7 @@
       family: {
         members: clone(MEMBERS),
         grants: [
-          { memberId: 'valentina', scopes: ['status'], at: '2026-11-20T10:00:00.000Z' }
+          { memberId: 'anna', scopes: ['status'], at: '2026-11-20T10:00:00.000Z' }
         ],
         audit: []
       },
@@ -53,7 +54,7 @@
       visits: [],
       archive: clone(MEMORY_SEED),
       safety: { lessons: 0, checked: 0, history: [], codeword: 'Сосновый бор' },
-      rhythm: { recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, updatedAt: '2026-11-30' },
+      rhythm: { recipient: 'Анна и внуки (дочь и внуки)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, updatedAt: '2026-11-30' },
       corp: {
         company: 'Мастерская «Бумага» · демо',
         seats: 10,
@@ -112,7 +113,7 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return syncFromCabinet(defaults());
       const parsed = JSON.parse(raw);
-      if (!parsed || parsed.version !== 1) return syncFromCabinet(defaults());
+      if (!parsed || parsed.version !== 2) return syncFromCabinet(defaults());
       const base = defaults();
       return syncFromCabinet({
         ...base,
@@ -170,7 +171,8 @@
   }
 
   function can(state, memberId, scope) {
-    if (memberId === 'anna') return true;
+    const owner = state.family.members.find(member => member.role === 'owner');
+    if (owner && memberId === owner.id) return true;
     const grantItem = state.family.grants.find(g => g.memberId === memberId);
     return Boolean(grantItem && grantItem.scopes.includes(scope));
   }

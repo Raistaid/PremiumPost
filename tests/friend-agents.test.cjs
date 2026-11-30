@@ -91,7 +91,7 @@ test('SocialAgent: подарок и разрешение требуют под�
   assert.equal(done.ok, true);
   assert.equal(Store.can(ctx.state, 'valentina', 'status'), true);
 
-  const gift = Orchestrator.route('social', { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Валентина', seed: 3 }, ctx);
+  const gift = Orchestrator.route('social', { action: 'gift', plan: 'Комфорт', months: 1, recipient: 'Анна', seed: 3 }, ctx);
   assert.equal(gift.requiresConfirmation, true);
   assert.equal(ctx.state.gifts.length, 0);
   Orchestrator.confirm(ctx);
@@ -109,7 +109,7 @@ test('SocialAgent подбирает подарки задачей о рюкза
 
 test('Orchestrator: отмена подтверждения ничего не меняет', () => {
   const ctx = makeCtx();
-  Orchestrator.route('social', { action: 'gift', plan: 'Забота', months: 6, recipient: 'Валентина', seed: 5 }, ctx);
+  Orchestrator.route('social', { action: 'gift', plan: 'Забота', months: 6, recipient: 'Анна', seed: 5 }, ctx);
   const cancelled = Orchestrator.cancel(ctx);
   assert.equal(cancelled.ok, true);
   assert.equal(ctx.state.gifts.length, 0);
@@ -141,7 +141,7 @@ test('RAG находит официальную справку и отдаёт �
 
 test('Семейный архив добавляет и удаляет запись', () => {
   const ctx = makeCtx();
-  Orchestrator.route('social', { action: 'memory-add', title: 'Письмо', text: 'Тёплые слова', kind: 'Письмо', author: 'Анна' }, ctx);
+  Orchestrator.route('social', { action: 'memory-add', title: 'Письмо', text: 'Тёплые слова', kind: 'Письмо', author: 'Галина Николаевна' }, ctx);
   assert.equal(ctx.state.archive[0].title, 'Письмо');
   const id = ctx.state.archive[0].id;
   Orchestrator.route('social', { action: 'memory-remove', id }, ctx);
@@ -191,9 +191,9 @@ test('PlanningAgent выбирает Спокойный час для старш
 
 test('SocialAgent формирует ритм Связь поколений (регулярная весточка родителям) с подтверждением', () => {
   const ctx = makeCtx();
-  const r = Orchestrator.route('social', { action: 'rhythm', recipient: 'Валентина (мама, 72 года)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true }, ctx);
+  const r = Orchestrator.route('social', { action: 'rhythm', recipient: 'Анна и внуки', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true }, ctx);
   assert.equal(r.requiresConfirmation, true);
-  assert.ok(r.rhythm.sampleLetter.includes('Валентина'));
+  assert.ok(r.rhythm.sampleLetter.includes('Анна'));
   const done = Orchestrator.confirm(ctx);
   assert.equal(done.ok, true);
   assert.equal(ctx.state.rhythm.cadence, 'weekly');

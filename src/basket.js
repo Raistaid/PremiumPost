@@ -6,7 +6,7 @@ function currentBaskets() {
     baskets.calculator = {label:'Мой расчёт с лендинга', spend, credit:retailCredit(spend), charged:retailPriceKop};
   }
   for (const [index,period] of annaPeriods('undecided').entries()) {
-    baskets['anna'+index] = {label:index ? 'Анна · ноябрь' : 'Анна · октябрь',spend:period.spendKop,credit:period.creditKop,charged:period.chargedKop};
+    baskets['anna'+index] = {label:index ? 'Галина Николаевна · ноябрь' : 'Галина Николаевна · октябрь',spend:period.spendKop,credit:period.creditKop,charged:period.chargedKop};
   }
   if (state.period && state.period.plan !== care && !state.period.partial) {
     const p = state.period;
