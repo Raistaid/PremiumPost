@@ -93,8 +93,8 @@ function calculate() {
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
 const careBenefits = '<p>Отдельная гипотеза, не включённая в подписку. Состав, доступность и бюджет не согласованы.</p>';
 let selectedTerm=1;
-const termPrice=(monthly)=>monthly;
-function termOptions(monthly){return `<option value="1">1 месяц — ${money(monthly)}</option>`;}
+const termPrice=(monthly,months=1)=>Math.round(monthly*months*(months===12?0.8:months===6?0.9:1)*100)/100;
+function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
 function selectPlan(name) {
   if(name===care)return careView();
   selected = name;
@@ -109,12 +109,16 @@ function selectPlan(name) {
     <p class="purchase-lead">${isCare ? 'Помощь родителям и близким: доставки, Госуслуги, здоровье, пресса и куратор.' : 'Скидка на отправления и упаковку, открытка и честный итог перед продлением.'}</p>
     <div class="purchase-benefits">${isCare ? careBenefits : comfortBenefits}</div>
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
-    <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(fee(name))}</strong></div>
+    <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
     <p class="small">Ежемесячная плата. Следующее списание — в начале нового демо-месяца. Пауза и отмена отключают продление, льготы сохраняются до конца оплаченного периода. Платёж имитируется.</p>
     <label class="consent-row"><input id="payment-consent" type="checkbox"> Понимаю цену и ежемесячное продление в демо</label><p id="payment-message" role="status"></p><div class="modal-actions">${button('Оплатить в демо','pay')}</div>
   </div>`);
   const term = document.getElementById('retail-term');
-  if (term) term.onchange = () => { document.getElementById('purchase-total').textContent = money(termPrice(fee(name), Number(term.value))); };
+  if (term) term.onchange = () => {
+    selectedTerm = Number(term.value);
+    document.getElementById('purchase-total').textContent = money(termPrice(fee(name), selectedTerm));
+    updateTermDisplay();
+  };
 }
 const statuses = {inactive:'Бесплатно',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
 if (!statuses[state.status]) state.status = 'inactive';
@@ -213,7 +217,7 @@ function action(name) {
     if (!$('#payment-consent')?.checked) { $('#payment-message').textContent='Подтвердите цену и периодичность.'; return; }
     mark('paid');
     state.plan = selected;
-    const months = 1;
+    const months = Number($('#retail-term')?.value || selectedTerm || 1);
     state.termRemaining = months;
     state.termMonthlyKop = Math.round(inKopecks(termPrice(fee(selected), months)) / months);
     startPaidPeriod();
@@ -311,7 +315,9 @@ const termButtons = document.querySelectorAll('[data-term]');
 function updateTermDisplay() {
   termButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.term) === selectedTerm)));
   document.querySelectorAll('.plan-periods').forEach(periods => {
-    periods.querySelectorAll(':scope > span').forEach((item, index) => { item.hidden = [1, 6, 12][index] !== selectedTerm; });
+    const items = [...periods.querySelectorAll(':scope > span')];
+    if (items.length !== 3) return;
+    items.forEach((item, index) => { item.hidden = [1, 6, 12][index] !== selectedTerm; });
   });
 }
 termButtons.forEach(button => button.addEventListener('click', () => { selectedTerm = Number(button.dataset.term); updateTermDisplay(); }));
