@@ -168,3 +168,10 @@ body.friend-page{background:#fbfaf7}
 .friend-notice b{display:block;font-size:15px}
 .friend-notice p{margin:4px 0 6px;font-size:13.5px;line-height:1.4}
 .friend-notice .textbtn{font-size:14px;padding:0;color:#7a4a12}
+
+@media (max-width: 740px) {
+  body.friend-page header nav { flex-wrap: wrap; gap: 4px 14px; }
+}
+
+.friend-title-wrap h2 { overflow-wrap: anywhere; }
+.friend-voice-row label, .friend-voice-row select { min-width: 0; max-width: 100%; }
