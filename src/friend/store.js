@@ -54,7 +54,7 @@
       visits: [],
       archive: clone(MEMORY_SEED),
       safety: { lessons: 0, checked: 0, history: [], codeword: 'Сосновый бор' },
-      rhythm: { recipient: 'Анна и внуки (дочь и внуки)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, updatedAt: '2026-11-30' },
+      rhythm: { recipient: 'Анна и внуки', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true, updatedAt: '2026-11-30' },
       corp: {
         company: 'Мастерская «Бумага» · демо',
         seats: 10,

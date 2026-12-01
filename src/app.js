@@ -440,9 +440,9 @@ $('#close').onclick=()=>modal.close();
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
 $('#waitlist').onclick=()=>{
   display('Демо-предзапись','<p>Только демонстрационная отметка на этом устройстве. Контакты не собираем; связаться с вами по этой отметке нельзя.</p><label><input id="feedback" type="checkbox"> В реальном пилоте согласился бы на обратную связь</label><div class="modal-actions"><button class="btn" id="register">Мне интересно</button></div><p id="registration" role="status"></p>');
-  const registered=()=>{$('#register').disabled=true;$('#registration').textContent='Интерес отмечен локально. Настоящая заявка не отправлена.';};
+  const registered=()=>{$('#feedback').disabled=true;$('#feedback').checked=Boolean(funnel.feedback_consent);$('#register').disabled=true;$('#registration').textContent='Интерес отмечен локально. Настоящая заявка не отправлена.';};
   if(load('pp_interest',false)) registered();
-  $('#register').onclick=()=>{if(!$('#feedback').checked){$('#registration').textContent='Для демо-предзаписи отметьте согласие.';return;}mark('interest');save('pp_interest',true);registered();};
+  $('#register').onclick=()=>{if($('#feedback').checked) mark('feedback_consent');mark('interest');save('pp_interest',true);registered();};
 };
 $('#price').value=PRODUCT.examples.regular.unitKop/100;
 calculate();

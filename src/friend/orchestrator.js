@@ -40,7 +40,7 @@
       };
     }
     if (intent === 'safety') return { text: String(text || '') };
-    if (intent === 'planning') return { reason: String(text || 'Печать и отправка'), people: 1, accessible: false, quiet: true, preferred: 'morning' };
+    if (intent === 'planning') return { reason: 'Печать и отправка', people: 1, accessible: false, quiet: true, preferred: 'morning' };
     if (intent === 'finance') return { seats: state.corp.seats, months: state.corp.months, budgetKop: state.corp.budgetKop, groups: state.corp.groups };
     if (intent === 'care') return { needs: ['print', 'visit'], availability: profile.availability, canPayForRelative: true };
     if (intent === 'social') {

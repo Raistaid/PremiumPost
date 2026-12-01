@@ -1,9 +1,9 @@
 // Optional QA dependency: Playwright. Runtime website has no npm dependencies.
-const {chromium}=require(process.env.PP_PLAYWRIGHT_MODULE||'playwright');
+const engines=require(process.env.PP_PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const output=process.env.PP_QA_DIR||'test-results';fs.mkdirSync(output,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.PP_CHROME_EXECUTABLE?{executablePath:process.env.PP_CHROME_EXECUTABLE}:{})});
+ const browser=await engines[process.env.PP_BROWSER_ENGINE || "chromium"].launch({headless:true,...(process.env.PP_CHROME_EXECUTABLE?{executablePath:process.env.PP_CHROME_EXECUTABLE}:{})});
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const p=await context.newPage();p.setDefaultTimeout(10000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const base=process.env.PP_BASE_URL||'http://127.0.0.1:8765/';await p.goto(base);
@@ -11,7 +11,7 @@ const output=process.env.PP_QA_DIR||'test-results';fs.mkdirSync(output,{recursiv
  assert.equal(await p.evaluate(()=>localStorage.getItem('pp_account_v3')),null);assert.equal(await p.evaluate(()=>localStorage.getItem('pp_print_orders')),null);assert.equal(await p.evaluate(()=>localStorage.getItem('unrelated')),'KEEP');
  assert.equal(await p.locator('#modal').evaluate(e=>e.open),false);assert.match(await p.locator('#net').innerText(),/51/);
  await p.locator('#price').fill('0');assert.match(await p.locator('#net').innerText(),/-99/);await p.locator('#price').fill('247.5');assert.match(await p.locator('#net').innerText(),/^0/);await p.locator('#price').fill('650');
- await p.locator('#joinCalc').click();assert.equal(await p.locator('#retail-term option').count(),3);for(const [term,price] of [['1',/99/],['6',/534/],['12',/1069/]]){await p.locator('#retail-term').selectOption(term);assert.match(await p.locator('#purchase-total').innerText(),price);}await p.locator('#retail-term').selectOption('1');await p.locator('[data-action="pay"]').click();assert.match(await p.locator('#payment-message').innerText(),/Подтвердите/);await p.locator('#payment-consent').check();await p.locator('[data-action="pay"]').click();
+ await p.locator('#joinCalc').click();assert.equal(await p.locator('#retail-term option').count(),3);for(const [term,price] of [['1',/99/],['6',/534/],['12',/1\s?069/]]){await p.locator('#retail-term').selectOption(term);assert.match(await p.locator('#purchase-total').innerText(),price);}await p.locator('#retail-term').selectOption('1');await p.locator('[data-action="pay"]').click();assert.match(await p.locator('#payment-message').innerText(),/Подтвердите/);await p.locator('#payment-consent').check();await p.locator('[data-action="pay"]').click();
  await p.locator('#retail-operation [name="quantity"]').fill('4');await p.locator('#retail-operation button').click();assert.match(await p.locator('.account-status').innerText(),/51/);
  await p.locator('#retail-operation button').click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.pp_v5_account).period.creditKop),15000);
  assert.equal(await p.locator('input[type="tel"],input[type="email"],textarea,#personal-form').count(),0);
@@ -27,7 +27,17 @@ const output=process.env.PP_QA_DIR||'test-results';fs.mkdirSync(output,{recursiv
  dl=p.waitForEvent('download');await p.locator('[data-biz="export"]').click();await (await dl).saveAs(output+'/report.csv');assert.match(fs.readFileSync(output+'/report.csv','utf8'),/40000;29900;10100/);
  await p.locator('#role').selectOption('member');assert.equal(await p.locator('[data-biz="member"],[data-biz="invoice"],[data-biz="next"]').count(),0);await p.locator('[data-biz="dispatch"]').click();assert.equal(await p.locator('#dispatch-form').count(),0);await p.locator('#modalContent [data-open="business"]').click();await p.locator('#role').selectOption('admin');
  await p.locator('[data-biz="cancel"]').click();await p.locator('[data-biz="next"]').click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.pp_v5_company).active),false);await p.locator('#modalContent details summary').click();dl=p.waitForEvent('download');await p.locator('[data-report="0"]').click();await (await dl).saveAs(output+'/archive.csv');assert.match(fs.readFileSync(output+'/archive.csv','utf8'),/40000;29900;10100/);await p.locator('#close').click();
- await p.locator('#waitlist').click();await p.locator('#register').click();assert.match(await p.locator('#registration').innerText(),/согласие/);await p.locator('#feedback').check();await p.locator('#register').click();assert.match(await p.locator('#registration').innerText(),/локально/);await p.locator('#close').click();
+ await p.locator('#waitlist').click();await p.locator('#register').click();assert.equal(await p.locator('#feedback').isChecked(),false);assert.match(await p.locator('#registration').innerText(),/локально/);await p.locator('#close').click();
+ const stages = page => page.evaluate(() => JSON.parse(localStorage.pp_events).map(event => event.stage));
+ assert.equal((await stages(p)).includes('feedback_consent'),false);
+ const optIn = await browser.newPage();
+ await optIn.goto(base);
+ await optIn.locator('#waitlist').click();
+ await optIn.locator('#feedback').check();
+ await optIn.locator('#register').click();
+ assert.ok((await stages(optIn)).includes('interest'));
+ assert.ok((await stages(optIn)).includes('feedback_consent'));
+ await optIn.close();
  await p.locator('[data-open="economics"]').first().click();assert.match(await p.locator('#basket-result').innerText(),/14/);await p.locator('#basket-margin').fill('0');assert.match(await p.locator('#basket-result').innerText(),/-66/);await p.locator('#basket-margin').fill('80');await p.locator('#basket-fee').selectOption('alternative');assert.match(await p.locator('#basket-result').innerText(),/-56/);assert.match(await p.locator('#eco-result').innerText(),/3.20/);await p.locator('#eco-churn').fill('0');assert.match(await p.locator('#eco-result').innerText(),/Нет оценки/);
  dl=p.waitForEvent('download');await p.locator('#export-events').click();await (await dl).saveAs(output+'/events.json');assert.equal(JSON.parse(fs.readFileSync(output+'/events.json')).scope,'single_synthetic_browser');await p.locator('#close').click();
  await p.locator('[data-open="postcard"]').first().click();assert.equal(await p.locator('textarea').count(),0);dl=p.waitForEvent('download');await p.locator('#download').click();assert.match((await dl).suggestedFilename(),/png/);await p.locator('#close').click();

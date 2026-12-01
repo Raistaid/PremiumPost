@@ -562,7 +562,7 @@
     </div>
     <form id="friend-safety-form" class="friend-form">
       <label>Текст СМС или слова звонящего<textarea name="text" rows="4" maxlength="1000" placeholder="Например: «Вам положен перерасчёт пенсии, назовите код из СМС…»" required></textarea></label>
-      <label>Семейное кодовое слово<input name="codeword" type="text" maxlength="40" value="${esc(cw)}"></label>
+      <label>Семейное кодовое слово<select name="codeword"><option>Сосновый бор</option><option ${cw === 'Синий конверт' ? 'selected' : ''}>Синий конверт</option></select></label>
       <button class="btn" type="submit">Проверить сообщение</button>
     </form>`, 'Бесплатно. Текст и слово остаются в браузере.'));
     workspace().querySelectorAll('[data-scam-preset]').forEach(btn => {
@@ -633,10 +633,10 @@
 
   function openLetter() {
     renderWorkspace(panel('Письмо или открытка', `<form id="friend-letter-form" class="friend-form">
-      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Анна" required></label>
-      <label>Повод<input name="occasion" type="text" maxlength="80" value="День матери"></label>
+      <label>Кому (синтетическое имя)<select name="recipient"><option>Анна</option><option>Анна и внуки</option><option>Мария</option></select></label>
+      <label>Повод<select name="occasion"><option>День матери</option><option>День рождения</option></select></label>
       <label>Тон<select name="tone"><option value="warm">Тёплый</option><option value="short">Короткий</option><option value="official">Официальный</option></select></label>
-      <label>От кого<input name="sender" type="text" maxlength="60" value="Галина Николаевна"></label>
+      <label>От кого<select name="sender"><option>Галина Николаевна</option><option>Анна</option></select></label>
       <button class="btn" type="submit">Создать черновик</button>
     </form>`, 'Текст создаётся локальным шаблоном. Перед отправкой проверьте обращение.'));
     workspace().querySelector('#friend-letter-form').onsubmit = event => {
@@ -650,7 +650,7 @@
     renderWorkspace(panel('Подарочная подписка', `<form id="friend-gift-form" class="friend-form">
       <label>Тариф<select name="plan"><option>Комфорт</option><option>Забота</option><option>Дело в конверте</option></select></label>
       <label>Срок<select name="months"><option value="1">1 месяц</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
-      <label>Кому (синтетическое имя)<input name="recipient" type="text" maxlength="60" value="Анна" required></label>
+      <label>Кому (синтетическое имя)<select name="recipient"><option>Анна</option><option>Анна и внуки</option><option>Мария</option></select></label>
       <label>Бюджет для подбора набора, ₽<input name="budget" type="number" min="0" step="0.01" value="300"></label>
       <button class="btn" type="submit">Подготовить один подарок</button>
       <button class="outline" type="button" id="friend-gift-budget">Подобрать набор на бюджет</button>
@@ -692,7 +692,7 @@
 
   function openArchive() {
     const items = state.archive.length ? state.archive.map(item => `<li><article><div><span>${esc(item.kind)} · ${esc(item.date)}</span><b>${esc(item.title)}</b><p>${esc(item.text)}</p><small>${esc(item.author)}</small></div><button type="button" class="outline" data-memory-delete="${esc(item.id)}">Удалить</button></article></li>`).join('') : '<li><p>Пока пусто. Добавьте первое воспоминание.</p></li>';
-    renderWorkspace(panel('Семейный архив воспоминаний', `<ul class="friend-archive">${items}</ul><form id="friend-memory-form" class="friend-form"><label>Заголовок<input name="title" type="text" maxlength="120" placeholder="Например: открытка от мамы" required></label><label>Тип<select name="kind"><option>Письмо</option><option>Открытка</option><option>Визит</option><option>Фотография</option></select></label><label>Текст<textarea name="text" rows="3" maxlength="1000" required></textarea></label><button class="btn" type="submit">Добавить в архив</button></form>`, 'Архив хранится локально в браузере. Реальные документы и фотографии не загружаются.'));
+    renderWorkspace(panel('Семейный архив воспоминаний', `<ul class="friend-archive">${items}</ul><form id="friend-memory-form" class="friend-form"><label>Заголовок<select name="title"><option>Открытка от мамы</option><option>Семейный праздник</option></select></label><label>Тип<select name="kind"><option>Письмо</option><option>Открытка</option><option>Визит</option><option>Фотография</option></select></label><label>Текст<select name="text"><option>Получили открытку и прочитали её всей семьёй.</option><option>Отправили внукам поздравление.</option></select></label><button class="btn" type="submit">Добавить в архив</button></form>`, 'Архив хранится локально в браузере. Реальные документы и фотографии не загружаются.'));
     workspace().querySelector('#friend-memory-form').onsubmit = event => {
       event.preventDefault();
       const d = new FormData(event.target);
@@ -744,7 +744,7 @@
     const r = state.rhythm || { recipient: 'Анна и внуки (дочь и внуки)', cadence: 'weekly', day: 'Воскресенье', needPrint: true, quietVisit: true };
     renderWorkspace(panel('Связь поколений · регулярная весточка', `<p>Напоминает регулярно писать и помогать пожилым родителям, которые живут отдельно.</p>
     <form id="friend-rhythm-form" class="friend-form">
-      <label>Кому (синтетический профиль близкого)<input name="recipient" type="text" maxlength="80" value="${esc(r.recipient)}" required></label>
+      <label>Кому (синтетический профиль близкого)<select name="recipient"><option>Анна</option><option ${r.recipient === 'Анна и внуки' ? 'selected' : ''}>Анна и внуки</option><option ${r.recipient === 'Мария' ? 'selected' : ''}>Мария</option></select></label>
       <label>Как часто писать<select name="cadence"><option value="weekly" ${r.cadence === 'weekly' ? 'selected' : ''}>Каждую неделю</option><option value="monthly" ${r.cadence === 'monthly' ? 'selected' : ''}>Раз в месяц</option></select></label>
       <label>День недели<select name="day"><option>Воскресенье</option><option>Суббота</option><option>Среда</option></select></label>
       <label class="friend-check"><input name="needPrint" type="checkbox" ${r.needPrint ? 'checked' : ''}> Проверять, нужно ли распечатать документы к врачу / в МФЦ</label>

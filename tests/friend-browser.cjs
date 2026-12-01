@@ -50,6 +50,7 @@ fs.mkdirSync(output, { recursive: true });
 
   // Семья: подтверждение обязательно, отмена ничего не меняет.
   await page.locator('[data-friend-quick="family"]').click();
+  await page.locator('input[data-member="valentina"][data-scope="status"]').check();
   await page.locator('[data-family-save="valentina"]').click();
   assert.match(await page.locator('#friend-answer').innerText(), /Нужно ваше подтверждение/);
   await page.locator('[data-friend-cancel]').click();
@@ -65,8 +66,8 @@ fs.mkdirSync(output, { recursive: true });
 
   // Архив и социальный эффект.
   await page.locator('[data-friend-quick="archive"]').click();
-  await page.locator('#friend-memory-form [name="title"]').fill('Тестовая запись');
-  await page.locator('#friend-memory-form [name="text"]').fill('Тёплые слова');
+  await page.locator('#friend-memory-form [name="title"]').selectOption('Открытка от мамы');
+  await page.locator('#friend-memory-form [name="text"]').selectOption({index: 0});
   await page.locator('#friend-memory-form button[type="submit"]').click();
   assert.match(await page.locator('#friend-answer').innerText(), /Сохранено в семейный архив/);
 

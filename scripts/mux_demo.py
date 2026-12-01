@@ -1,4 +1,3 @@
-# Legacy narration mux; current captioned recording is encoded without this audio.
 from pathlib import Path
 import json,os,wave,subprocess
 import imageio_ffmpeg
