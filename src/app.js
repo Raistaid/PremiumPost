@@ -60,19 +60,18 @@ function display(title, body) {
   modal.scrollTop = 0;
   if (headTitle) headTitle.focus({preventScroll:true});
 }
-function renderPlanProgress() {
-  const host=$('#plan-progress'); if(!host)return;
-  const steps=['Комфорт','Забота','Дело в конверте'];
-  const active=['active','pause_scheduled','cancel_scheduled'].includes(state.status);
-  const paused=state.status==='paused';
-  let index=-1,label='Без спешки',price=0,badge='Бесплатно',on=false;
-  if((active||paused)&&state.plan===care){index=1;label='Забота';price=199;badge=paused?'На паузе':'Оформлена';on=!paused;}
-  else if((active||paused)&&state.plan===profiles[0]){index=0;label='Комфорт';price=99;badge=paused?'На паузе':'Оформлена';on=!paused;}
-  else if(typeof company!=='undefined'&&company.active){index=2;label='Дело в конверте';price=299;badge='Оформлена';on=true;}
-  const fill=index<0?0:Math.round((index+1)/steps.length*100);
-  host.innerHTML=`<div class="plan-progress-head"><span>${label}${price?' · '+price+' ₽':''}</span><span class="plan-progress-badge${on?' is-on':''}">${badge}</span></div>
-    <div class="plan-progress-track" role="progressbar" aria-label="Текущая подписка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}"><span style="width:${fill}%"></span></div>
-    <div class="plan-progress-steps">${steps.map((step,i)=>`<span class="${i===index?'is-current':i<index?'is-done':''}">${step}</span>`).join('')}</div>`;
+function renderPlanStatus() {
+  const personalPlan = state.status === 'inactive' ? 'Без спешки' : state.plan;
+  const labels = {
+    inactive: 'Бесплатный профиль',
+    active: 'Активна',
+    paused: 'На паузе',
+    pause_scheduled: 'Пауза со следующего периода',
+    cancel_scheduled: 'Отмена со следующего периода'
+  };
+  const business = company.active ? `<span>Компания <strong>${PRODUCT.business.name}</strong></span>` : '';
+  $('#plan-status').innerHTML = `<span>Ваш профиль <strong>${personalPlan}</strong></span>
+    <span class="plan-state">${labels[state.status]}</span>${business}`;
 }
 function renderPlanCards() {
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
@@ -110,7 +109,7 @@ function calculate() {
   $('#net').textContent = (net > 0 ? '+' : '') + money(net);
   $('.calc-result').classList.toggle('result-bad', net < 0);
   $('#resultLabel').textContent = net > 0 ? 'Ваша экономия за месяц' : net < 0 ? 'Подписка пока невыгодна' : 'Скидка покрывает подписку';
-  $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфорт»' : 'Остаться на «Без спешки»';
+  $('#joinCalc').textContent = net > 0 ? 'Подключить «Комфорт» в демо' : 'Остаться на «Без спешки»';
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
@@ -218,7 +217,13 @@ function compareView(){
     [PRODUCT.business.name, formatKop(PRODUCT.business.feeKop), `До ${PRODUCT.business.members} участников, ${PRODUCT.business.percent}%, лимит ${formatKop(PRODUCT.business.capKop)}`, 'Для команды или мастерской'],
     ['Праздничная', '99 ₽', 'Открытка и скидка на один месяц, без продления', 'К ближайшему празднику']
   ];
-  display('Сравнение тарифов', `<p class="purchase-lead">Коротко: что входит и кому подходит. Все цены — гипотезы пилота.</p><div class="compare-wrap"><table class="compare-table"><caption class="compare-caption">Тарифы «Почтовёнка»</caption><thead><tr><th scope="col">Тариф</th><th scope="col">Цена</th><th scope="col">Что даёт</th><th scope="col">Кому</th></tr></thead><tbody>${rows.map(row => `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
+  const plans = rows.map(([name, price, benefit, audience]) => `<li>
+    <div><h3>${name}</h3><span>${price}</span></div>
+    <p>${benefit}</p><small>${audience}</small>
+  </li>`).join('');
+  display('Сравнение тарифов', `<p class="purchase-lead">Демонстрационные цены за один месяц. Для команды действует общий лимит, а сезонная подписка заканчивается автоматически.</p>
+    <ul class="compare-plans">${plans}</ul>
+    <div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
 }
 function postcard(holidayId) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
@@ -422,7 +427,7 @@ function action(name) {
     record('Подписка завершена');
   }
   account();
-  renderPlanProgress();
+  renderPlanStatus();
   renderPlanCards();
 }
 document.addEventListener('click', event=>{
@@ -446,7 +451,7 @@ $('#waitlist').onclick=()=>{
 };
 $('#price').value=PRODUCT.examples.regular.unitKop/100;
 calculate();
-renderPlanProgress();
+renderPlanStatus();
 renderPlanCards();
 initLetterExample();
 if (typeof initHolidayBanner === 'function') initHolidayBanner();
@@ -475,7 +480,7 @@ window.addEventListener('storage',event=>{
     company = load('pp_v5_company',company);
     if (screen === 'Дело в конверте') businessView();
     if (screen === 'Одна сдача для мастерской') dispatchView();
-    renderPlanProgress();
+    renderPlanStatus();
   }
   if (event.key === 'pp_v5_account') {
     state = load('pp_v5_account',state);
@@ -483,7 +488,7 @@ window.addEventListener('storage',event=>{
     if (window.refreshAccountLetter) window.refreshAccountLetter();
     restorePeriods(state);
     if (screen === 'Мой кабинет' || (screen && state.status !== 'inactive' && document.querySelector('[data-action="pay"]'))) account();
-    renderPlanProgress();
+    renderPlanStatus();
     renderPlanCards();
   }
 });
