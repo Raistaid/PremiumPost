@@ -224,3 +224,8 @@ test('Свободный запрос «архив» открывает дейс
   assert.equal(result.title, 'Семейный архив');
   assert.equal(result.actions[0].id, 'open-archive');
 });
+
+test('гипотетический бонус WB не выбирается без Комфорта', () => {
+  const result = Agents.BenefitAgent.handle({ spendKop: 0, budgetKop: 0, wbSpendKop: 100000, pages: 0, visits: 0, priceKop: 1500, availability: 'pilot' }, makeCtx());
+  assert.deepEqual(result.bundle.items, []);
+});

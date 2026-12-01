@@ -61,7 +61,7 @@
       const A = [
         items.map(item => item.costKop),                                       // бюджет
         items.map(item => item.id === 'comfort' || item.id === 'care' ? 1 : 0), // альтернативы
-        items.map(item => hasWb ? (item.id === 'wb' ? -1 : item.id === 'comfort' ? 1 : 0) : 0), // WB только с Комфортом
+        items.map(item => hasWb ? (item.id === 'wb' ? 1 : item.id === 'comfort' ? -1 : 0) : 0), // WB только с Комфортом
         items.map(item => item.id === 'care' ? 1 : 0)                          // Забота только при доступности
       ];
       const b = [budgetKop, 1, 0, availability === 'pilot' ? 1 : 0];
@@ -481,7 +481,7 @@
         const needPrint = Boolean(input.needPrint);
         const quietVisit = Boolean(input.quietVisit);
         const letter = this.composeLetter({ recipient: recipient.split(' ')[0], sender: input.sender || 'Анна', occasion: 'весточка недели', tone: 'warm' });
-        const planText = `Ритм заботы для «${recipient}»: ${cadence === 'weekly' ? 'каждую неделю' : 'раз в месяц'} (${day}) — тёплая открытка${needPrint ? ', проверка нужных распечаток (до 20 стр. в «Заботе»)' : ''}${quietVisit ? ' и запись в «Спокойный час» без очереди' : ''}.`;
+        const planText = `Ритм заботы для «${recipient}»: ${cadence === 'weekly' ? 'каждую неделю' : 'раз в месяц'} (${day}) — тёплая открытка${needPrint ? ', проверка нужных распечаток (до 20 стр. в «Заботе»)' : ''}${quietVisit ? ' и рекомендация спокойного времени для визита' : ''}.`;
         return {
           agent: this.id,
           title: 'Связь поколений · регулярная весточка',

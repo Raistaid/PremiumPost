@@ -613,7 +613,7 @@
       <label>Сколько человек<input name="people" type="number" min="1" max="10" step="1" value="1"></label>
       <label>Удобное время<select name="preferred"><option value="morning">Утро · Спокойный час для старших (10:00–12:00)</option><option value="evening">Вечер</option></select></label>
       <label class="friend-check"><input name="senior" type="checkbox" checked> Я пенсионер или иду с пожилым родственником</label>
-      <label class="friend-check"><input name="quiet" type="checkbox" checked> Спокойное время без очереди</label>
+      <label class="friend-check"><input name="quiet" type="checkbox" checked> Рекомендовать спокойное время визита</label>
       <label class="friend-check"><input name="accessible" type="checkbox" checked> Нужен пандус и поручни</label>
       <button class="btn" type="submit">Подобрать отделение</button>
     </form>`, 'Это демонстрация. Реальная очередь не резервируется.'));
