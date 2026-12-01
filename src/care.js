@@ -6,7 +6,7 @@ function careSetupView(){
   <label>Как подключить<select class="field" id="care-channel"><option value="web">Самостоятельно</option><option value="office">Через сотрудника · без смартфона</option></select></label>
  </div>
  <label>Где получать услугу<select class="field" id="care-location"><option value="pilot">Сосновое · пилот</option><option value="unavailable">Заречное · недоступно</option></select></label>
- <p class="care-setup-note">Сосновое — демо-пакет. Заречное — недоступно.</p>
+ <p class="care-setup-note">Сосновое — демо-пакет. Заречное — недоступно. Если услуга нужна редко, оплатите её разово — подписка не обязательна.</p>
  <label class="care-consent"><input type="checkbox" id="care-notify"> Передавать дочери статусы заявок — с моего согласия.</label>
  <p id="care-setup-message" role="status"></p></section>`;
 }
