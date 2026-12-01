@@ -581,3 +581,24 @@ dialog:focus{outline:0}
 .care-bill {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .care-bill strong {font-size:1.5rem;white-space:nowrap}
 .care-checkout [role=status]:empty {display:none}
+
+.checkout-simple,.company-panel{display:grid;gap:12px}
+.checkout-summary,.company-start{padding:18px;border-radius:14px}
+.checkout-summary{display:flex;align-items:center;gap:14px;background:#edf1fc}
+.checkout-summary img{object-fit:cover;border-radius:8px;flex:none}
+.checkout-summary strong,.company-panel .company-start h3{font-size:1.45rem;line-height:1.2}
+.checkout-simple .checkout-summary p,.company-panel .company-start p{margin:5px 0;line-height:1.45}
+.checkout-simple .checkout-term{font-weight:700;margin:4px 0 -7px}
+.checkout-simple .field,.company-panel .field{margin:0;width:100%}
+.checkout-simple .checkout-agree{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.95rem;margin:0;padding:6px 0}
+.checkout-agree input{flex:none;width:21px;height:21px}
+.checkout-simple .btn,.company-start .btn{width:100%;min-height:48px;display:block}
+.checkout-simple .checkout-caption,.company-start small{font-size:.85rem;color:#495564;line-height:1.45}
+.checkout-simple .checkout-caption,.checkout-simple #payment-message{margin:0}
+.checkout-simple #payment-message:empty,.company-panel #biz-message:empty{display:none}
+.company-start{display:grid;gap:9px;background:#eaf3ec;border:1px solid #c8dcca}
+.company-panel .company-start h3{margin:0}
+.company-start .btn{background:#205b40;color:white}
+.company-tools h3{margin:20px 0 8px}
+.company-tools .modal-actions{margin-top:8px}
+#modal-head-title:focus{outline:none}

@@ -108,12 +108,9 @@ const termPrice = (monthly, months = 1) => {
   return PremiumModel.termEconomics(plan, months, 0, 0, 0).prepaidKop / 100;
 };
 function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −10%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
-function termNote(monthly, months){
-  if (months === 1) return `${money(monthly)} в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете. Платёж имитируется.`;
-  return `Оплата за ${months} мес. — ${money(termPrice(monthly, months))}. Следующее списание — после оплаченного срока. Пауза и отмена — в кабинете.`;
-}
 function termConsent(monthly, months){
-  return months === 1 ? `Понимаю: ${money(monthly)} в месяц, продление в демо` : `Понимаю: ${money(termPrice(monthly, months))} за ${months} мес., продление в демо`;
+  const period = months === 1 ? 'месяц' : months + ' мес.';
+  return `Согласен на демопродление за ${money(termPrice(monthly, months))} раз в ${period}`;
 }
 function selectPlan(name) {
   selected = name;
@@ -123,24 +120,24 @@ function selectPlan(name) {
     return;
   }
   if (name === care) return openCareCheckout();
-  display('Подключение', `<div class="purchase">
-    <div class="purchase-head"><div><span class="purchase-kicker">Для регулярных отправлений</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
-    <p class="purchase-lead">Скидка на отправления и упаковку. Итог — перед продлением.</p>
-    <p class="purchase-section-label">Что входит</p>
-    <div class="purchase-benefits">${comfortBenefits}</div>
-    <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
-    <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
-    <p class="purchase-note" id="purchase-note">${termNote(fee(name), selectedTerm)}</p>
-    <label class="consent-row"><input id="payment-consent" type="checkbox"> <span id="consent-label">${termConsent(fee(name), selectedTerm)}</span></label><p id="payment-message" role="status"></p><div class="modal-actions purchase-actions">${button('Оплатить в демо','pay','btn wide')}</div>
+  const total = money(termPrice(fee(name), selectedTerm));
+  display('Подключить «Комфорт»', `<div class="checkout-simple">
+    <div class="checkout-summary"><img src="assets/comfort.webp" width="64" height="64" alt=""><div><strong>Скидка ${PRODUCT.retail.percent}%</strong><p>На отправления и упаковку, до ${formatKop(PRODUCT.retail.capKop)} в месяц.</p></div></div>
+    <label class="checkout-term" for="retail-term">Выберите срок</label>
+    <select class="field" id="retail-term">${termOptions(fee(name))}</select>
+    <label class="checkout-agree"><input id="payment-consent" type="checkbox"><span id="consent-label">${termConsent(fee(name), selectedTerm)}</span></label>
+    <p id="payment-message" role="status"></p>
+    <button class="btn wide" data-action="pay">Подключить за <span id="purchase-total">${total}</span></button>
+    <p class="checkout-caption">Демооплата. Деньги с карты не спишутся. Продление можно отменить в кабинете.</p>
+    <details><summary>Все бонусы тарифа</summary>${comfortBenefits}</details>
   </div>`);
   const term = document.getElementById('retail-term');
   if (term) term.onchange = () => {
     selectedTerm = Number(term.value);
-    document.getElementById('purchase-total').textContent = money(termPrice(fee(name), selectedTerm));
-    const note = document.getElementById('purchase-note');
-    const consent = document.getElementById('consent-label');
-    if (note) note.textContent = termNote(fee(name), selectedTerm);
-    if (consent) consent.textContent = termConsent(fee(name), selectedTerm);
+    $('#payment-consent').checked = false;
+    $('#payment-message').textContent = '';
+    $('#purchase-total').textContent = money(termPrice(fee(name), selectedTerm));
+    $('#consent-label').textContent = termConsent(fee(name), selectedTerm);
     updateTermDisplay();
   };
 }
