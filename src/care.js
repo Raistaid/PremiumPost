@@ -1,14 +1,56 @@
 /* All people, locations and fulfilment transitions below are synthetic. */
-function careSetupView(){
- return `<section class="care-setup"><h3>Кому нужна помощь?</h3>
- <div class="care-setup-row">
-  <label>Кому нужна помощь<select class="field" id="care-person"><option value="self">Галина Николаевна, 72 года · для себя</option><option value="parent">Галина Николаевна, 72 года · оплачивает дочь</option></select></label>
-  <label>Как подключить<select class="field" id="care-channel"><option value="web">Самостоятельно</option><option value="office">Через сотрудника · без смартфона</option></select></label>
- </div>
- <label>Где получать услугу<select class="field" id="care-location"><option value="pilot">Сосновое · пилот</option><option value="unavailable">Заречное · недоступно</option></select></label>
- <p class="care-setup-note">Сосновое — демо-пакет. Заречное — недоступно. Если услуга нужна редко, оплатите её разово — подписка не обязательна.</p>
- <label class="care-consent"><input type="checkbox" id="care-notify"> Передавать дочери статусы заявок — с моего согласия.</label>
- <p id="care-setup-message" role="status"></p></section>`;
+function openCareCheckout(){
+ const monthly = fee(care);
+ display('Подключить «Заботу»', `<div class="care-checkout">
+ <section id="care-first"><p class="step-label">Шаг 1 из 2</p><h2 tabindex="-1">Для кого подписка?</h2>
+ <p class="care-description">До ${PRODUCT.care.pages} страниц печати или сканирования за ${PRODUCT.care.visits} посещения в месяц. Месячный тариф — ${money(monthly)}.</p>
+ <label>Получатель<select class="field" id="care-person"><option value="self">Для себя</option><option value="parent">Для мамы</option></select></label>
+ <label>Отделение<select class="field" id="care-location"><option value="pilot">Сосновое</option><option value="unavailable">Заречное — пока недоступно</option></select></label>
+ <p id="care-setup-message" role="status"></p>
+ <details><summary>Помощь сотрудника и семейный доступ</summary>
+ <label>Способ подключения<select class="field" id="care-channel"><option value="web">Самостоятельно</option><option value="office">Через сотрудника отделения</option></select></label>
+ <label class="choice"><input type="checkbox" id="care-notify"> Разрешаю дочери видеть статусы заявок</label></details>
+ <button class="btn care-primary" id="care-next">Далее: выбрать срок →</button></section>
+ <section id="care-second" hidden><p class="step-label">Шаг 2 из 2</p><h2 tabindex="-1">Проверьте подписку</h2>
+ <p class="care-description" id="care-summary"></p>
+ <label>Срок подписки<select class="field" id="retail-term">${termOptions(monthly)}</select></label>
+ <div class="care-bill"><span>Итого за выбранный срок</span><strong id="purchase-total"></strong></div>
+ <p class="care-description" id="purchase-note"></p>
+ <label class="choice"><input id="payment-consent" type="checkbox"> Принимаю цену и условия продления</label>
+ <button class="btn care-primary" data-action="pay"></button>
+ <button class="textbtn" id="care-back">← Изменить получателя или отделение</button>
+ <p id="payment-message" role="status"></p></section></div>`);
+ const first = $('#care-first'), second = $('#care-second'), term = $('#retail-term');
+ const pay = second.querySelector('[data-action="pay"]'), consent = $('#payment-consent');
+ function priceChanged(){
+   selectedTerm = Number(term.value);
+   const price = money(termPrice(monthly, selectedTerm));
+   $('#purchase-total').textContent = price;
+   $('#purchase-note').textContent = `После оплаченного срока — продление за ${money(monthly)} в месяц. Его можно отключить в кабинете. Деньги в демо не списываются.`;
+   pay.textContent = 'Подключить за ' + price + ' в демо';
+   consent.checked = false;
+   pay.disabled = true;
+   updateTermDisplay();
+ }
+ function step(review){
+   first.hidden = review;
+   second.hidden = !review;
+   modal.scrollTop = 0;
+   (review ? second : first).querySelector('h2').focus({preventScroll:true});
+ }
+ $('#care-location').onchange = () => {
+   const available = $('#care-location').value === 'pilot';
+   $('#care-next').disabled = !available;
+   $('#care-setup-message').textContent = available ? '' : 'Здесь пилот недоступен. Выберите отделение «Сосновое».';
+ };
+ $('#care-next').onclick = () => {
+   $('#care-summary').textContent = $('#care-person').selectedOptions[0].textContent + ' · отделение «Сосновое»';
+   priceChanged();
+   step(true);
+ };
+ $('#care-back').onclick = () => step(false);
+ term.onchange = priceChanged;
+ consent.onchange = () => { pay.disabled = !consent.checked; };
 }
 function saveCareSetup(){
  if($('#care-location')?.value!=='pilot'){$('#care-setup-message').textContent='В выбранном населённом пункте пилот недоступен. Выберите Сосновое или используйте обычные услуги без подписки.';return false;}

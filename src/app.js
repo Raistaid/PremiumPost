@@ -122,13 +122,12 @@ function selectPlan(name) {
     display('У вас уже есть подписка', `<div class="purchase"><div class="purchase-head"><div><span class="purchase-kicker">Активная подписка</span><strong>${escapeHTML(state.plan)}</strong></div></div><p class="purchase-lead">Управлять подпиской и завершением периода можно в кабинете.</p><div class="modal-actions">${button('В мой кабинет','account')}</div></div>`);
     return;
   }
-  const isCare = name === care;
+  if (name === care) return openCareCheckout();
   display('Подключение', `<div class="purchase">
-    <div class="purchase-head"><div><span class="purchase-kicker">${isCare ? 'Забота о близких' : 'Для регулярных отправлений'}</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
-    <p class="purchase-lead">${isCare ? 'Печать и сканирование для вас или близкого. Цена пилота, без обещания экономии.' : 'Скидка на отправления и упаковку. Итог — перед продлением.'}</p>
+    <div class="purchase-head"><div><span class="purchase-kicker">Для регулярных отправлений</span><strong>${escapeHTML(name)}</strong></div><div class="purchase-price"><b>${money(fee(name))}</b><span>/ месяц</span></div></div>
+    <p class="purchase-lead">Скидка на отправления и упаковку. Итог — перед продлением.</p>
     <p class="purchase-section-label">Что входит</p>
-    <div class="purchase-benefits">${isCare ? careBenefits : comfortBenefits}</div>
-    ${isCare ? careSetupView() : ''}
+    <div class="purchase-benefits">${comfortBenefits}</div>
     <label class="purchase-term">Срок подписки<select class="field" id="retail-term">${termOptions(fee(name))}</select></label>
     <div class="purchase-total"><span>К оплате в демо</span><strong id="purchase-total">${money(termPrice(fee(name),selectedTerm))}</strong></div>
     <p class="purchase-note" id="purchase-note">${termNote(fee(name), selectedTerm)}</p>
@@ -363,8 +362,8 @@ function action(name) {
   if (name === 'join-care') return careView();
   if (name === 'pay' && state.status === 'inactive') {
     if (!$('#payment-consent')?.checked) { $('#payment-message').textContent='Подтвердите цену и периодичность.'; return; }
-    mark('paid');
     if (selected === care && !saveCareSetup()) return;
+    mark('paid');
     state.plan = selected;
     if (state.plan !== care) delete state.queueTicket;
     const months = Number($('#retail-term')?.value || selectedTerm || 1);

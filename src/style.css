@@ -566,3 +566,18 @@ dialog:focus{outline:0}
 .care-links {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 22px;border-top:1px solid #ddcabe}
 .care-links .textbtn {color:#663d32;text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
 @media(max-width:640px){.care-intro{grid-template-columns:minmax(0,1fr);gap:14px}.care-offer{justify-items:start}}
+
+.care-checkout .step-label {color:#644b33;font-size:.875rem;font-weight:650;margin:0 0 6px}
+.care-checkout h2 {font-size:clamp(25px,4vw,32px);letter-spacing:-.035em}
+.care-checkout h2:focus {outline:0}
+.care-checkout label {display:block;margin:14px 0 0;font-weight:600}
+.care-checkout .field {min-height:44px;font-weight:400}
+.care-checkout details {border-block:1px solid var(--line);margin:14px 0;padding:10px 0}
+.care-checkout summary {color:var(--blue)}
+.care-checkout .care-description {color:#455263;line-height:1.45}
+.care-checkout .choice {display:flex;align-items:center;gap:10px;font-weight:500;min-height:44px}
+.care-checkout .choice input {width:22px;height:22px;flex:none}
+.care-checkout .care-primary {width:100%;margin-top:12px;min-height:48px}
+.care-bill {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.care-bill strong {font-size:1.5rem;white-space:nowrap}
+.care-checkout [role=status]:empty {display:none}

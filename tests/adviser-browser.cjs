@@ -18,7 +18,8 @@ const assert=require('node:assert/strict');
   await purchase().click();
   assert.equal(await page.locator('#modal').evaluate(el=>el.open),true);
   assert.equal(await page.locator('#care-person').count(),1);
-  assert.match(await page.locator('#modalContent').textContent(),/199/);
+  await page.locator('#care-next').click();
+  assert.match(await page.locator('#purchase-total').innerText(),/199/);
   assert.equal(await page.locator('[data-action="pay"]').count(),1);
   await page.locator('#close').click();
   // A pending explanation from an earlier questionnaire must never reappear.
