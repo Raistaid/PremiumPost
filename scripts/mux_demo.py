@@ -6,11 +6,7 @@ timeline=json.loads((d/'timeline.json').read_text());rate=24000;audio=bytearray(
 def stamp(t):
  ms=round(t*1000);return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
 sub = []
-filters = [
-    'setpts=' + os.environ.get('PP_RECORD_SPEED', '1') + '*PTS',
-    'pad=iw:ih+138:0:0:color=0x172341',
-    'drawbox=x=0:y=ih-138:w=8:h=138:color=0xDAC193:t=fill',
-]
+filters = ['setpts=' + os.environ.get('PP_RECORD_SPEED', '1') + '*PTS']
 font = f"fontfile='{ROOT}/assets/golos.ttf'"
 for i, scene in enumerate(timeline):
     with wave.open(scene['wav']) as source:
@@ -27,9 +23,6 @@ for i, scene in enumerate(timeline):
         raise ValueError(f"Check sentence boundaries in scene {i + 1}")
     starts = [0] + [gap.end() for gap in pauses]
     ends = [gap.start() for gap in pauses] + [len(frames)]
-    title = d / f'section-{i}.txt'
-    title.write_text(scene['title'])
-    filters.append(f"drawtext={font}:textfile='{title}':fontcolor=0xEBD4A5:fontsize=19:x=36:y=h-125:enable='between(t,{scene['start']},{scene['end']})'")
     for sentence, begin, end in zip(sentences, starts, ends, strict=True):
         begin = offset + begin / (2 * rate)
         end = offset + end / (2 * rate)
@@ -40,7 +33,7 @@ for i, scene in enumerate(timeline):
         sub.append(f'{cue}\n{stamp(begin)} --> {stamp(end)}\n{lines}\n')
         caption = d / f'speech-{cue}.txt'
         caption.write_text(lines)
-        filters.append(f"drawtext={font}:textfile='{caption}':fontcolor=white:fontsize=29:line_spacing=5:x=36:y=h-91:enable='between(t,{begin},{end})'")
+        filters.append(f"drawtext={font}:textfile='{caption}':fontcolor=white:fontsize=28:line_spacing=4:text_align=C:box=1:boxcolor=black@0.72:boxborderw=6|12|6|12:x=(w-tw)/2:y=h-th-24:enable='between(t,{begin},{end})'")
 with wave.open(str(d/'voice.wav'),'wb') as f:
     f.setparams((1,2,rate,0,'NONE','not compressed'))
     f.writeframes(audio)
