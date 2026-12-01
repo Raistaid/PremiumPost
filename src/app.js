@@ -60,18 +60,19 @@ function display(title, body) {
   modal.scrollTop = 0;
   if (headTitle) headTitle.focus({preventScroll:true});
 }
-function renderPlanStatus() {
-  const personalPlan = state.status === 'inactive' ? 'Без спешки' : state.plan;
-  const labels = {
-    inactive: 'Бесплатный профиль',
-    active: 'Активна',
-    paused: 'На паузе',
-    pause_scheduled: 'Пауза со следующего периода',
-    cancel_scheduled: 'Отмена со следующего периода'
-  };
-  const business = company.active ? `<span>Компания <strong>${PRODUCT.business.name}</strong></span>` : '';
-  $('#plan-status').innerHTML = `<span>Ваш профиль <strong>${personalPlan}</strong></span>
-    <span class="plan-state">${labels[state.status]}</span>${business}`;
+function renderPlanProgress() {
+  const host=$('#plan-progress'); if(!host)return;
+  const steps=['Комфорт','Забота','Дело в конверте'];
+  const active=['active','pause_scheduled','cancel_scheduled'].includes(state.status);
+  const paused=state.status==='paused';
+  let index=-1,label='Без спешки',price=0,badge='Бесплатно',on=false;
+  if((active||paused)&&state.plan===care){index=1;label='Забота';price=199;badge=paused?'На паузе':'Оформлена';on=!paused;}
+  else if((active||paused)&&state.plan===profiles[0]){index=0;label='Комфорт';price=99;badge=paused?'На паузе':'Оформлена';on=!paused;}
+  else if(typeof company!=='undefined'&&company.active){index=2;label='Дело в конверте';price=299;badge='Оформлена';on=true;}
+  const fill=index<0?0:Math.round((index+1)/steps.length*100);
+  host.innerHTML=`<div class="plan-progress-head"><span>${label}${price?' · '+price+' ₽':''}</span><span class="plan-progress-badge${on?' is-on':''}">${badge}</span></div>
+    <div class="plan-progress-track" role="progressbar" aria-label="Текущая подписка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}"><span style="width:${fill}%"></span></div>
+    <div class="plan-progress-steps">${steps.map((step,i)=>`<span class="${i===index?'is-current':i<index?'is-done':''}">${step}</span>`).join('')}</div>`;
 }
 function renderPlanCards() {
   const active = ['active','pause_scheduled','cancel_scheduled'].includes(state.status);
@@ -109,7 +110,7 @@ function calculate() {
   $('#net').textContent = (net > 0 ? '+' : '') + money(net);
   $('.calc-result').classList.toggle('result-bad', net < 0);
   $('#resultLabel').textContent = net > 0 ? 'Ваша экономия за месяц' : net < 0 ? 'Подписка пока невыгодна' : 'Скидка покрывает подписку';
-  $('#joinCalc').textContent = net > 0 ? 'Подключить «Комфорт» в демо' : 'Остаться на «Без спешки»';
+  $('#joinCalc').textContent = net > 0 ? 'Посмотреть «Комфорт»' : 'Остаться на «Без спешки»';
   $('#joinCalc').onclick = () => net > 0 ? selectPlan(profiles[0]) : show('free');
 }
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
@@ -192,29 +193,15 @@ function account() {
   if (state.plan === care) current = careAccountView(active);
   else if (active) current = retailAccountTools();
   const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
-  const planName = state.status === 'inactive' ? 'Без спешки' : state.plan;
-  const monthlyCost = state.status === 'inactive' ? 0 : (state.termMonthlyKop ?? inKopecks(fee(state.plan))) / 100;
-  const accountStatus = `<div class="account-status">
-    <div class="membership-heading">
-      <div><span class="membership-caption">Ваш тариф</span><h3 id="subscription-heading">${escapeHTML(planName)}</h3>
-      <span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span></div>
-      <div class="membership-price"><strong>${money(monthlyCost)}</strong><span>в месяц</span></div>
-    </div>
-    <div class="account-status-rows">
-      ${row('При переходе в следующий месяц', money(nextCharge))}
-      ${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий', state.termRemaining) : ''}
-      ${active && state.plan !== care ? row('Применённые скидки', formatKop(state.period.creditKop)) +
-        row('Остаток лимита', formatKop(Math.max(0, retailCapKop - state.period.creditKop))) +
-        row('Итог после платы', signedKop(state.period.creditKop - state.period.chargedKop)) : ''}
-    </div></div>`;
-  if (state.status === 'inactive') choices = button('Выбрать тариф', 'plans');
+  const accountStatus = `<div class="account-status"><div class="account-status-topline"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${active&&state.plan!==care?row('Применённые скидки',formatKop(state.period.creditKop))+row('Остаток лимита',formatKop(Math.max(0,retailCapKop-state.period.creditKop)))+row('Итог после платы',signedKop(state.period.creditKop-state.period.chargedKop)):''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
+  const planSwitch = '';
   const postAccount = '<p>Фиксированный синтетический профиль. Настоящий аккаунт Почты не подключается.</p>';
   const personalForm = '<p class="small">Контакты, адреса и платёжные реквизиты не вводятся и не сохраняются.</p>';
   const orderItems = `${postOrders.length ? postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}`;
 
-  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading">${accountStatus}${current}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
+  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}${planSwitch}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
     
-    <details class="cabinet-section"><summary>Данные профиля</summary>${postAccount}${personalForm}</details>
+    <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.filter(item=>!item.includes('Забота · заявка')).slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
     <div class="modal-actions cabinet-actions">${button('Для вас · готовые примеры','recommend','outline')}<a class="outline" href="friend.html">Почтовёнок · Почта рядом →</a></div></div>`);
@@ -231,13 +218,7 @@ function compareView(){
     [PRODUCT.business.name, formatKop(PRODUCT.business.feeKop), `До ${PRODUCT.business.members} участников, ${PRODUCT.business.percent}%, лимит ${formatKop(PRODUCT.business.capKop)}`, 'Для команды или мастерской'],
     ['Праздничная', '99 ₽', 'Открытка и скидка на один месяц, без продления', 'К ближайшему празднику']
   ];
-  const plans = rows.map(([name, price, benefit, audience]) => `<li>
-    <div><h3>${name}</h3><span>${price}</span></div>
-    <p>${benefit}</p><small>${audience}</small>
-  </li>`).join('');
-  display('Сравнение тарифов', `<p class="purchase-lead">Демонстрационные цены за один месяц. Для команды действует общий лимит, а сезонная подписка заканчивается автоматически.</p>
-    <ul class="compare-plans">${plans}</ul>
-    <div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
+  display('Сравнение тарифов', `<p class="purchase-lead">Коротко: что входит и кому подходит. Все цены — гипотезы пилота.</p><div class="compare-wrap"><table class="compare-table"><caption class="compare-caption">Тарифы «Почтовёнка»</caption><thead><tr><th scope="col">Тариф</th><th scope="col">Цена</th><th scope="col">Что даёт</th><th scope="col">Кому</th></tr></thead><tbody>${rows.map(row => `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions"><button class="btn" data-action="plans">Выбрать тариф</button><button class="outline" data-open="free">Остаться без подписки</button></div>`);
 }
 function postcard(holidayId) {
   const holiday = (holidayId && typeof holidayPlans !== 'undefined') ? holidayPlans.find(plan => plan.id === holidayId) : null;
@@ -441,7 +422,7 @@ function action(name) {
     record('Подписка завершена');
   }
   account();
-  renderPlanStatus();
+  renderPlanProgress();
   renderPlanCards();
 }
 document.addEventListener('click', event=>{
@@ -465,7 +446,7 @@ $('#waitlist').onclick=()=>{
 };
 $('#price').value=PRODUCT.examples.regular.unitKop/100;
 calculate();
-renderPlanStatus();
+renderPlanProgress();
 renderPlanCards();
 initLetterExample();
 if (typeof initHolidayBanner === 'function') initHolidayBanner();
@@ -494,7 +475,7 @@ window.addEventListener('storage',event=>{
     company = load('pp_v5_company',company);
     if (screen === 'Дело в конверте') businessView();
     if (screen === 'Одна сдача для мастерской') dispatchView();
-    renderPlanStatus();
+    renderPlanProgress();
   }
   if (event.key === 'pp_v5_account') {
     state = load('pp_v5_account',state);
@@ -502,7 +483,7 @@ window.addEventListener('storage',event=>{
     if (window.refreshAccountLetter) window.refreshAccountLetter();
     restorePeriods(state);
     if (screen === 'Мой кабинет' || (screen && state.status !== 'inactive' && document.querySelector('[data-action="pay"]'))) account();
-    renderPlanStatus();
+    renderPlanProgress();
     renderPlanCards();
   }
 });
