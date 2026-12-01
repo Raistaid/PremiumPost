@@ -365,7 +365,7 @@
       <div class="friend-stats"><div><span>Стоимость</span><b>${rub(r.costKop)}</b></div><div><span>Бюджет</span><b>${rub(r.budgetKop)}</b></div><div><span>SROI (гипотеза)</span><b>${r.sroi.base.toFixed(2)}</b></div><div><span>Мин. покрытие</span><b>${Math.round(r.minSatisfaction * 100)}%</b></div></div>
       <b>Распределение бюджета мест</b><ul class="friend-alloc">${allocation}</ul>
       ${Array.isArray(r.seniorMetrics) ? `<div class="friend-explain"><b>Польза для старших · ориентиры пилота</b><ul>${r.seniorMetrics.map(m => `<li><b>${esc(m.label)}:</b> ${esc(m.value)}</li>`).join('')}</ul></div>` : ''}
-      <p class="small">SROI: ${r.sroi.base.toFixed(2)} · диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)}. Это оценка, не гарантия.</p>
+      <p class="small">SROI: ${r.sroi.base.toFixed(2)} · диапазон ${r.sroi.p05.toFixed(2)}–${r.sroi.p95.toFixed(2)}. Коэффициент 1,8 задан для примера. Симуляция использует равномерный диапазон 1,2–2,8 от затрат; это сценарные допущения, не измеренный эффект.</p>
       ${caveats(r.caveats)}${sources(r.sources)}`;
   }
 

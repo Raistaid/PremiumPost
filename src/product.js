@@ -8,7 +8,7 @@ const PRODUCT = {
     "capKop": 15000,
     "serviceCostKop": 1500,
     "term6Kop": 53460,
-    "term12Kop": 95040
+    "term12Kop": 106920
   },
   "business": {
     "name": "Дело в конверте",
@@ -18,7 +18,7 @@ const PRODUCT = {
     "members": 5,
     "serviceCostKop": 5000,
     "term6Kop": 161460,
-    "term12Kop": 287040
+    "term12Kop": 322920
   },
   "economics": {
     "incrementalMarginKop": 10000,
@@ -58,7 +58,7 @@ const PRODUCT = {
     "visitCostKop": 3000,
     "supportCostKop": 2000,
     "term6Kop": 107460,
-    "term12Kop": 191040
+    "term12Kop": 214920
   }
 };
 if (typeof module !== 'undefined') module.exports = PRODUCT;

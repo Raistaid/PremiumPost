@@ -225,7 +225,13 @@ test('Свободный запрос «архив» открывает дейс
   assert.equal(result.actions[0].id, 'open-archive');
 });
 
-test('гипотетический бонус WB не выбирается без Комфорта', () => {
+test('гипотетический бонус WB не выбирается без платного тарифа', () => {
   const result = Agents.BenefitAgent.handle({ spendKop: 0, budgetKop: 0, wbSpendKop: 100000, pages: 0, visits: 0, priceKop: 1500, availability: 'pilot' }, makeCtx());
   assert.deepEqual(result.bundle.items, []);
+});
+
+test('WB может идти с «Заботой», а не только с «Комфортом»', () => {
+  const result = Agents.BenefitAgent.handle({ spendKop: 0, pages: 20, visits: 1, priceKop: 1000, availability: 'pilot', wbSpendKop: 1000000, budgetKop: 30000 }, makeCtx());
+  assert.ok(result.bundle.items.includes('Забота'));
+  assert.ok(result.bundle.items.some(item => item.includes('Wildberries')));
 });

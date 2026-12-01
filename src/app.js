@@ -116,8 +116,12 @@ function calculate() {
 const comfortBenefits = `<ul class="plan-benefits"><li>${PRODUCT.retail.percent}% на отправления и упаковку</li><li>До ${formatKop(PRODUCT.retail.capKop)} за месяц</li><li>Итог фактических скидок перед продлением</li><li>Электронная открытка без печати и доставки</li></ul>`;
 const careBenefits = `<ul class="plan-benefits"><li>${PRODUCT.care.pages} страниц печати или сканирования</li><li>${PRODUCT.care.visits} посещения в пилотном отделении</li><li>Заявка и история</li><li>Можно оплатить за близкого</li></ul>`;
 let selectedTerm=1;
-const termPrice=(monthly,months=1)=>Math.round(monthly*months*(months===12?0.8:months===6?0.9:1)*100)/100;
-function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −20%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
+const termPrice = (monthly, months = 1) => {
+  const plan = [PRODUCT.retail, PRODUCT.care, PRODUCT.business].find(item => item.feeKop === inKopecks(monthly));
+  if (!plan) throw new RangeError('Неизвестный тариф');
+  return PremiumModel.termEconomics(plan, months, 0, 0, 0).prepaidKop / 100;
+};
+function termOptions(monthly){return [1,6,12].map(months=>`<option value="${months}" ${months===selectedTerm?'selected':''}>${months===1?'1 месяц':months===6?'6 месяцев · −10%':'12 месяцев · −10%'} — ${money(termPrice(monthly,months))}</option>`).join('');}
 function termNote(monthly, months){
   if (months === 1) return `${money(monthly)} в месяц. Следующее списание — в новом демо-месяце. Пауза и отмена — в кабинете. Платёж имитируется.`;
   return `Оплата за ${months} мес. — ${money(termPrice(monthly, months))}. Следующее списание — после оплаченного срока. Пауза и отмена — в кабинете.`;
@@ -155,7 +159,7 @@ function selectPlan(name) {
     updateTermDisplay();
   };
 }
-const statuses = {inactive:'Бесплатно',active:'Активна',pause_scheduled:'Пауза со следующего месяца',cancel_scheduled:'Отмена со следующего месяца',paused:'На паузе'};
+const statuses = {inactive:'Бесплатно',active:'Активна',pause_scheduled:'Пауза после оплаченного срока',cancel_scheduled:'Отмена после оплаченного срока',paused:'На паузе'};
 if (!statuses[state.status]) state.status = 'inactive';
 restorePeriods(state);
 function startPaidPeriod() {
@@ -386,19 +390,26 @@ function action(name) {
     mark(name);
 
     state.status = name === 'pause' ? 'pause_scheduled' : 'cancel_scheduled';
-    record(name === 'pause' ? 'Пауза с конца периода' : 'Отмена с конца периода');
+    record(name === 'pause' ? 'Пауза после оплаченного срока' : 'Отмена после оплаченного срока');
   } else if (name === 'next' && ['active','pause_scheduled','cancel_scheduled'].includes(state.status)) {
     closePeriod(state);
     state.month++;
     state.used=0;
     state.booked='';
-    if (state.status === 'cancel_scheduled') state.status='inactive';
-    if (state.status === 'pause_scheduled') state.status='paused';
+    if (!(state.termRemaining > 1)) {
+      if (state.status === 'cancel_scheduled') state.status='inactive';
+      if (state.status === 'pause_scheduled') state.status='paused';
+    }
     if (state.status === 'inactive' || state.status === 'paused') delete state.queueTicket;
     if (state.termRemaining > 1) state.termRemaining--; else { state.termRemaining = 1; state.termMonthlyKop = inKopecks(fee(state.plan)); }
-    if (state.status === 'active') {startPaidPeriod();mark('renewed');}
+    if (['active','pause_scheduled','cancel_scheduled'].includes(state.status)) {
+      const scheduledStatus = state.status;
+      startPaidPeriod();
+      state.status = scheduledStatus;
+      if (state.termRemaining === 1 && scheduledStatus === 'active') mark('renewed');
+    }
     else state.lastChargeKop=0;
-    record(state.status === 'active' ? (state.termRemaining > 1 ? 'Начат оплаченный демо-месяц · списано 0 ₽' : 'Следующий демо-месяц') : 'Наступил новый период · списано 0 ₽');
+    record(['active','pause_scheduled','cancel_scheduled'].includes(state.status) ? 'Начат следующий демо-месяц' : 'Наступил новый период · списано 0 ₽');
   } else if (name === 'resume' && state.status === 'paused') {
     startPaidPeriod();
     record('Возобновлена · демо-оплата '+money(fee(state.plan)));

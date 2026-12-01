@@ -25,3 +25,12 @@ test('invalid spend is rejected and zero never creates a discount',()=>{
  assert.equal(M.discount(0,P.retail),0);
  assert.equal(M.discount(Number.MAX_SAFE_INTEGER,P.retail),P.retail.capKop);
 });
+
+test('предоплата распределяется по сроку для расчёта вклада', () => {
+  const product = require('../src/product.js');
+  const annualCare = M.termEconomics(product.care, 12, 0, 0, 14000);
+  const annualComfort = M.termEconomics(product.retail, 12, 15000, 8000, 1500);
+  assert.equal(annualCare.prepaidKop, 214920);
+  assert.equal(annualCare.contributionKop, 3910);
+  assert.equal(annualComfort.contributionKop, 410);
+});

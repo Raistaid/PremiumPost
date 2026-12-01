@@ -168,3 +168,18 @@ body.friend-page{background:#fbfaf7}
 .friend-notice b{display:block;font-size:15px}
 .friend-notice p{margin:4px 0 6px;font-size:13.5px;line-height:1.4}
 .friend-notice .textbtn{font-size:14px;padding:0;color:#7a4a12}
+
+@media (max-width: 740px) {
+  body.friend-page header nav { flex-wrap: wrap; gap: 4px 14px; }
+}
+
+.friend-title-wrap h2 { overflow-wrap: anywhere; }
+.friend-voice-row label, .friend-voice-row select { min-width: 0; max-width: 100%; }
+
+/* Мобильный Почтовёнок: заголовок и поле ввода не вылезают за экран */
+@media(max-width:620px){
+  #friend-title{flex-wrap:wrap;gap:8px;font-size:clamp(34px,10vw,44px)}
+  .friend-avatar{width:52px;height:52px}
+  .friend-ask-row input{flex:1 1 100%;min-width:0}
+  .friend-ask-row .btn,.friend-mic{flex:1 1 auto}
+}
