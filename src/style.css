@@ -108,17 +108,7 @@ dialog{max-height:90dvh;width:min(600px,94vw);padding:0;border:0;border-radius:1
 .sticker-strip {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px;font-size:1.3rem}
 .sticker-strip span {display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff8e6;border:1px solid #ece2c9;transform:rotate(-3deg)}
 .sticker-strip span:nth-child(even) {transform:rotate(3deg)}
-.plan-progress {margin:16px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.plan-progress-head {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:.95rem}
-.plan-progress-badge {font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#ecebe3;color:#6a6252;border-radius:999px;padding:4px 9px;white-space:nowrap}
-.plan-progress-badge.is-on {background:#e3f2e3;color:#25622c}
-.plan-progress-track {height:16px;border-radius:999px;background:#ecebe3;margin:10px 0 10px;overflow:hidden}
-.plan-progress-track span {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#243aa1,#3b57c9);transition:width .4s ease}
-.plan-progress-steps {display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:600;color:var(--soft)}
-.plan-progress-steps .is-current {color:#243aa1;font-weight:800}
-.plan-progress-steps .is-done {color:#25622c;font-weight:800}
 .hero-actions .btn b {display:inline-flex;align-items:center}
-@media(max-width:740px){.plan-progress-steps{flex-wrap:wrap;gap:4px 10px}}
 .calculator > .overline.calc-kicker {grid-column:1/-1;justify-self:start;display:inline-block;width:max-content;font-size:.82rem;letter-spacing:.08em;color:#fff;background:var(--blue);padding:6px 12px;border-radius:999px;margin:0}
 .service-row a {display:flex;align-items:center;gap:8px}
 .service-icon {display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef1fb;font-size:1rem;flex:none}
@@ -565,3 +555,14 @@ dialog:focus{outline:0}
 .main-plans .plan-benefits,.how-it-works,.adviser {color:#17243a}
 .how-grid p {font-size:1rem}
 @media(max-width:740px){.main-plans{grid-template-columns:1fr}}
+
+.care-intro {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 36px;align-items:center;background:#faf0e9;border:1px solid #e6d5ca}
+.care-intro p {margin-top:10px;max-width:51ch}
+.care-allowance {font-weight:600;color:#663d32}
+.care-offer {display:grid;gap:10px}
+.care-offer strong {font-size:2rem;color:#663d32}
+.care-offer small {font-size:1rem;font-weight:500}
+.care-offer .btn {background:#803f34;color:white}
+.care-links {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 22px;border-top:1px solid #ddcabe}
+.care-links .textbtn {color:#663d32;text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
+@media(max-width:640px){.care-intro{grid-template-columns:minmax(0,1fr);gap:14px}.care-offer{justify-items:start}}
