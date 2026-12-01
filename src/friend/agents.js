@@ -61,7 +61,7 @@
       const A = [
         items.map(item => item.costKop),                                       // бюджет
         items.map(item => item.id === 'comfort' || item.id === 'care' ? 1 : 0), // альтернативы
-        items.map(item => hasWb ? (item.id === 'wb' ? -1 : item.id === 'comfort' ? 1 : 0) : 0), // WB только с Комфортом
+        items.map(item => hasWb ? (item.id === 'wb' ? 1 : item.id === 'comfort' ? -1 : 0) : 0), // WB только с Комфортом
         items.map(item => item.id === 'care' ? 1 : 0)                          // Забота только при доступности
       ];
       const b = [budgetKop, 1, 0, availability === 'pilot' ? 1 : 0];
