@@ -192,15 +192,29 @@ function account() {
   if (state.plan === care) current = careAccountView(active);
   else if (active) current = retailAccountTools();
   const nextCharge = state.status === 'active' && !(state.termRemaining > 1) ? fee(state.plan) : 0;
-  const accountStatus = `<div class="account-status"><div class="account-status-topline"><span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span><span class="account-status-price">${state.status === 'inactive' ? '0 ₽' : money(fee(state.plan)) + ' / мес'}</span></div><div class="account-status-head"><div><span class="account-status-label">Название</span><strong>${state.status === 'inactive' ? 'Без спешки' : escapeHTML(state.plan)}</strong></div></div><div class="account-status-rows">${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий',state.termRemaining) : ''}${active&&state.plan!==care?row('Применённые скидки',formatKop(state.period.creditKop))+row('Остаток лимита',formatKop(Math.max(0,retailCapKop-state.period.creditKop)))+row('Итог после платы',signedKop(state.period.creditKop-state.period.chargedKop)):''}${row('Списание при переходе в следующий месяц',money(nextCharge))}${!active && state.lastChargeKop === 0 ? row('Списано за месяц '+state.month,'0 ₽') : ''}</div></div>`;
-  const planSwitch = '';
+  const planName = state.status === 'inactive' ? 'Без спешки' : state.plan;
+  const monthlyCost = state.status === 'inactive' ? 0 : (state.termMonthlyKop ?? inKopecks(fee(state.plan))) / 100;
+  const accountStatus = `<div class="account-status">
+    <div class="membership-heading">
+      <div><span class="membership-caption">Ваш тариф</span><h3 id="subscription-heading">${escapeHTML(planName)}</h3>
+      <span class="account-status-badge${active ? ' is-on' : ''}">${statuses[state.status]}</span></div>
+      <div class="membership-price"><strong>${money(monthlyCost)}</strong><span>в месяц</span></div>
+    </div>
+    <div class="account-status-rows">
+      ${row('При переходе в следующий месяц', money(nextCharge))}
+      ${state.termRemaining > 1 ? row('Оплачено месяцев, включая текущий', state.termRemaining) : ''}
+      ${active && state.plan !== care ? row('Применённые скидки', formatKop(state.period.creditKop)) +
+        row('Остаток лимита', formatKop(Math.max(0, retailCapKop - state.period.creditKop))) +
+        row('Итог после платы', signedKop(state.period.creditKop - state.period.chargedKop)) : ''}
+    </div></div>`;
+  if (state.status === 'inactive') choices = button('Выбрать тариф', 'plans');
   const postAccount = '<p>Фиксированный синтетический профиль. Настоящий аккаунт Почты не подключается.</p>';
   const personalForm = '<p class="small">Контакты, адреса и платёжные реквизиты не вводятся и не сохраняются.</p>';
   const orderItems = `${postOrders.length ? postOrders.map(order => `<article class="order-compact"><div class="order-compact-head"><b>${escapeHTML(order.description)}</b><strong>${formatKop(order.priceKop)}</strong></div><div class="order-compact-meta"><span>${escapeHTML(order.tracking)} · ${escapeHTML(order.date)}</span><span>${escapeHTML(order.status)}</span></div></article>`).join('') : ''}${(state.orders || []).length ? '<p class="small">Отправления, добавленные через форму применения скидки.</p>' : ''}${(state.orders || []).length ? state.orders.slice().reverse().map(order => `<article class="order-compact"><div class="order-compact-head"><b>Месяц ${order.month} · ${order.count} шт. × ${formatKop(order.unitKop)}</b><strong>${formatKop(order.count * order.unitKop)}</strong></div><div class="order-compact-meta">Скидка ${formatKop(order.creditKop)}</div></article>`).join('') : (postOrders.length ? '' : '<p>Отправлений пока нет.</p>')}`;
 
-  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading"><h3 id="subscription-heading">Моя подписка</h3>${accountStatus}${current}${planSwitch}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
+  display('Мой кабинет', `<div class="cabinet"><section class="account-subscription" aria-labelledby="subscription-heading">${accountStatus}${current}<div class="modal-actions">${choices}</div>${pastLetters(customer.name)}${typeof holidayAccountBlock === 'function' ? holidayAccountBlock() : ''}</section>
     
-    <details class="cabinet-section"><summary>Аккаунт и личные данные</summary>${postAccount}${personalForm}</details>
+    <details class="cabinet-section"><summary>Данные профиля</summary>${postAccount}${personalForm}</details>
     <details class="cabinet-section"><summary>История заказов · ${postOrders.length + (state.orders || []).length}</summary>${orderItems}</details>
     <details class="cabinet-section"><summary>История действий</summary>${state.history.length ? state.history.filter(item=>!item.includes('Забота · заявка')).slice(0,12).map(item=>`<div class="row">${escapeHTML(item)}</div>`).join('') : '<p>Здесь появятся подключение и использованные льготы.</p>'}</details>
     <div class="modal-actions cabinet-actions">${button('Для вас · готовые примеры','recommend','outline')}<a class="outline" href="friend.html">Почтовёнок · Почта рядом →</a></div></div>`);

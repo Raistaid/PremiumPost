@@ -615,3 +615,22 @@ header .account-btn {justify-self:end;margin:0;white-space:nowrap;min-height:44p
 .adviser form .btn {grid-column:1/-1;justify-self:start;margin:0}
 #adviser-result:not(:empty) {margin-top:16px;background:white;border-left:4px solid #213992}
 @media(max-width:600px){.how-grid li {padding:18px}.how-grid li::before {margin-bottom:12px}.adviser form .btn {width:100%}}
+
+/* Personal account */
+dialog:has(.cabinet) {width:min(720px,94vw);background:#f5f5f1}
+dialog:has(.cabinet) .modal-head {background:white;padding:14px clamp(16px,4vw,30px);box-shadow:0 2px 6px #1930500a}
+dialog:has(.cabinet) .modal-head strong {display:flex;align-items:center;gap:12px;font-size:1.35rem;color:#17243a}
+dialog:has(.cabinet) .modal-head strong::before {content:"";width:31px;height:31px;background:#e8edff url('../assets/post-wordmark.svg') center/23px auto no-repeat;border-radius:8px}
+.cabinet .account-subscription {margin:0;padding:0;border:0}
+.cabinet .account-status {padding:0;margin:0 0 16px;border:1px solid #d1d9e7;border-radius:18px;background:white;box-shadow:none}
+.cabinet .account-status::before,.cabinet .account-status::after {display:none}
+.membership-heading {display:flex;align-items:start;justify-content:space-between;gap:14px;background:#21378e;color:white;padding:clamp(18px,4vw,28px)}
+.membership-caption,.membership-price span {display:block;color:#e3eaff;font-size:.95rem}
+.cabinet .membership-heading h3 {margin:6px 0 14px;color:white;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}
+.membership-price {text-align:right}
+.membership-price strong {font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.cabinet .account-status-rows {padding:8px clamp(16px,4vw,28px)}
+.cabinet .account-status-rows .row {font-size:1rem;padding:10px 0;align-items:baseline}
+.cabinet .account-status-rows .row b {font-variant-numeric:tabular-nums;color:#193780}
+.cabinet .cabinet-section {border:1px solid #d5dce7;background:white;border-radius:12px;padding:8px 16px;margin:9px 0}
+.cabinet .cabinet-section summary {padding:8px 0}
