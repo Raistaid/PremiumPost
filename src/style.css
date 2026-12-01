@@ -519,3 +519,13 @@ dialog:focus{outline:0}
 @media(max-width:620px){.free-strip{padding:12px}.free-strip-actions{width:100%}.free-strip-actions .outline{flex:1}}
 
 .post-preview {display:block; width:100%; height:auto; border-radius:5px; cursor:crosshair; touch-action:none}
+
+/* Простой блок «Забота о близких» */
+.care-intro-lead{max-width:44ch;margin:12px 0 16px;font-size:clamp(17px,1.6vw,20px);line-height:1.45;color:#4f4439}
+.care-intro-lead b{color:#7a3e2f}
+.care-intro-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 18px}
+.care-intro-facts div{padding:14px 16px;border-radius:12px;background:#fff8f2;border:1px solid #e7cdbf}
+.care-intro-facts b{display:block;font-size:20px;line-height:1.1;color:#7a3e2f}
+.care-intro-facts span{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:#5b4b40}
+.care-intro-note{max-width:62ch;margin:14px 0 0;font-size:13px;line-height:1.45;color:#6a5d51}
+@media(max-width:620px){.care-intro-facts{grid-template-columns:1fr}}
